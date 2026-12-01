@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAT-8 Chemistry · Revision Quiz — Set 1</title>
+<style>
+  :root{
+    --bg:#0f1420; --card:#171e2e; --card2:#1e2739; --ink:#e8edf7; --muted:#9aa7bd;
+    --line:#2a3550; --brand:#5b8cff; --brand2:#7aa2ff; --accent:#25b06b;
+    --formula-bg:#12233a; --formula-line:#3a6ea5;
+    --bad:#e5484d; --bad-bg:#2a1416; --good:#25b06b; --good-bg:#10281b;
+    --warn:#e8a33d; --warn-bg:#2c2210; --chip:#243049; --sel:#1d2f55;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#eef1f7; --card:#ffffff; --card2:#f5f7fb; --ink:#141a27; --muted:#5c6880;
+      --line:#dde3ee; --brand:#2f6bff; --brand2:#2f6bff; --accent:#128a4f;
+      --formula-bg:#eaf1fb; --formula-line:#2f6bff;
+      --bad:#c8383c; --bad-bg:#fdeaeb; --good:#128a4f; --good-bg:#e6f6ec;
+      --warn:#b9791a; --warn-bg:#fdf4e3; --chip:#eef2fa; --sel:#e2ecff; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:900px;margin:0 auto;padding:22px 18px 90px}
+  header.hero{background:linear-gradient(135deg,#1a2a52,#12706a);border-radius:16px;padding:24px 26px;color:#eafff9}
+  header.hero h1{margin:.1rem 0;font-size:1.65rem}
+  header.hero p{margin:4px 0;opacity:.92;font-size:.9rem}
+
+  .bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:10px;padding:11px 2px;margin:14px 0 8px;flex-wrap:wrap}
+  .pill{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 13px;font-size:.8rem;font-weight:700;color:var(--muted)}
+  .pill b{color:var(--ink)}
+  .prog{flex:1 1 160px;height:8px;background:var(--chip);border-radius:999px;overflow:hidden;min-width:120px}
+  .prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+
+  .btn{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:999px;
+    padding:9px 20px;font-size:.9rem;font-weight:700;cursor:pointer}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.go{background:var(--accent);border-color:var(--accent)}
+  .btn.sm{padding:5px 14px;font-size:.8rem}
+  .btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+
+  /* lecture picker */
+  .lecpick{display:block;border:1px solid var(--line);background:var(--card2);border-radius:11px;
+    padding:11px 14px;margin:8px 0;cursor:pointer;display:flex;gap:11px;align-items:flex-start}
+  .lecpick:hover{border-color:var(--brand)}
+  .lecpick.on{background:var(--sel);border-color:var(--brand)}
+  .lecpick input{margin-top:6px;accent-color:var(--brand);flex:none;width:16px;height:16px}
+  .lecpick .nm{font-weight:700;font-size:.95rem}
+  .lecpick .ds{font-size:.82rem;color:var(--muted)}
+  .lecpick .ct{margin-left:auto;flex:none;font-size:.78rem;font-weight:800;color:var(--brand2);
+    background:var(--chip);border-radius:999px;padding:2px 10px;white-space:nowrap}
+
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0;scroll-margin-top:70px}
+  .q.unans{border-color:var(--warn)}
+  /* exam lock */
+  .lock{position:fixed;inset:0;z-index:9999;background:rgba(8,4,6,.975);display:flex;align-items:center;justify-content:center;padding:24px}
+  .lock.hide{display:none}
+  .lockbox{max-width:580px;text-align:center;background:var(--bad-bg);border:2px solid var(--bad);border-radius:14px;padding:30px 26px}
+  .lockicon{font-size:2.8rem;line-height:1}
+  .lockbox h2{margin:10px 0 10px;color:var(--bad);font-size:1.35rem}
+  .lockbox p{margin:0 0 12px;color:var(--ink);font-size:1rem;line-height:1.55}
+  .lockbox .locksub{color:var(--muted);font-size:.85rem;margin-bottom:16px}
+  .qhead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+  .qnum{font-weight:800;color:#fff;background:var(--brand);border-radius:7px;padding:2px 9px;font-size:.76rem}
+  .qlec{font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+  .qtopic{font-size:.76rem;color:var(--muted)}
+  .qtext{font-weight:600;margin:2px 0 12px;font-size:1rem}
+  .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--card2);
+    border-radius:10px;padding:9px 13px;margin:7px 0;cursor:pointer;font-size:.93rem}
+  .opt:hover{border-color:var(--brand)}
+  .opt.picked{background:var(--sel);border-color:var(--brand)}
+  .opt input{margin-top:5px;accent-color:var(--brand);flex:none}
+  .opt .lt{font-weight:800;color:var(--muted);flex:none;width:1.1em}
+  .opt.picked .lt{color:var(--brand2)}
+  .sechead{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;
+    color:var(--brand2);border-bottom:1px solid var(--line);padding:14px 0 6px;margin-top:20px}
+
+  .banner{border-radius:14px;padding:18px 20px;margin:16px 0;border:1px solid var(--line);background:var(--card)}
+  .banner h2{margin:0 0 6px;font-size:1.2rem}
+  .banner.ok{background:var(--good-bg);border-color:var(--good)}
+  .banner.mix{background:var(--warn-bg);border-color:var(--warn)}
+  .banner .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .score{font-size:2rem;font-weight:800;letter-spacing:-.02em}
+
+  .rv{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:14px;padding:16px 18px;margin:14px 0}
+  .rv.left{border-left-color:var(--warn)}
+  .tagbad{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    color:#fff;background:var(--bad);border-radius:6px;padding:2px 8px}
+  .tagleft{background:var(--warn)}
+  .orow{border:1px solid var(--line);border-radius:10px;padding:9px 13px;margin:7px 0;font-size:.92rem;background:var(--card2)}
+  .orow.correct{background:var(--good-bg);border-color:var(--good)}
+  .orow.yours{background:var(--bad-bg);border-color:var(--bad)}
+  .orow .mark{font-weight:800;margin-right:6px}
+  .orow.correct .mark{color:var(--good)} .orow.yours .mark{color:var(--bad)}
+  .orow .txt{font-weight:600}
+  .orow .why{display:block;margin-top:4px;font-size:.87rem;color:var(--muted);font-weight:400}
+  .orow.correct .why,.orow.yours .why{color:var(--ink);opacity:.88}
+  .sol{background:var(--formula-bg);border-left:4px solid var(--formula-line);border-radius:9px;padding:11px 15px;margin:11px 0 0;font-size:.9rem}
+  .sol .h{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--brand2);display:block;margin-bottom:4px}
+  .yourans{font-size:.85rem;color:var(--muted);margin:6px 0 10px}
+
+  .done{text-align:center;padding:40px 20px}
+  .done .big{font-size:3rem}
+  .hist{margin-top:16px;font-size:.85rem;color:var(--muted)}
+  .hist table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.85rem}
+  .hist th,.hist td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+  .hist th{background:var(--card2);color:var(--brand2)}
+  .foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:34px}
+  .hide{display:none}
+  sub,sup{line-height:0}
+  /* v2: palette · single-question view · soft timer */
+  .pal{display:flex;flex-wrap:wrap;gap:10px 18px;margin:10px 0 4px}
+  .pgrp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .plab{font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-right:3px}
+  .pb{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-weight:700;font-size:.8rem;cursor:pointer}
+  .pb:hover{border-color:var(--brand)}
+  .pb.ans{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+  .pb.cur{outline:2px solid var(--brand);outline-offset:1px;color:var(--ink)}
+  .pb.over{box-shadow:inset 0 -3px 0 var(--bad)}
+  .clock{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800;font-size:.82rem;border-radius:999px;padding:2px 11px;background:var(--chip);border:1px solid var(--line);color:var(--muted)}
+  .clock.warn,.q.warn{border-color:var(--warn)} .clock.warn{color:var(--warn);background:var(--warn-bg)}
+  .clock.over,.q.over{border-color:var(--bad)} .clock.over{color:var(--bad);background:var(--bad-bg)}
+  .nav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 14px;flex-wrap:wrap}
+  .nav .mid{font-size:.78rem;color:var(--muted)}
+  .slowrow{font-size:.88rem;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .tover{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p>ICAD · CAT-8 (Mon 28 Dec 2026) · Chemistry revision</p>
+    <h1>CAT-8 Chemistry · Set 1</h1>
+    <p id="heroSub">25 fresh book exercises · 14 from LEVEL-5/6 and the Strong Box · 13 JEE PYQs · one of 3 non-overlapping sets · loop until every answer is right.</p>
+  </header>
+
+  <!-- ================= INTRO ================= -->
+  <div id="scr-intro">
+    <div class="banner">
+      <h2>1 · Choose the chapters to be quizzed on</h2>
+      <div style="font-size:.88rem;color:var(--muted)">All chapters are selected by default — that runs the full 25-question set.</div>
+      <div id="lecPicker" style="margin-top:10px"></div>
+      <div class="row">
+        <button class="btn ghost sm" onclick="setAllLectures(true)">Select all</button>
+        <button class="btn ghost sm" onclick="setAllLectures(false)">Clear all</button>
+        <span class="pill" id="selCount">136 questions selected</span>
+      </div>
+    </div>
+    <div class="banner mix">
+      <h2>2 · How the loop works</h2>
+      <ol style="margin:6px 0 0;padding-left:20px;font-size:.92rem">
+        <li>Answer every question in the round and hit <b>Submit</b>.</li>
+        <li>You then go to the <b>review</b> — this step is <b>compulsory</b>, there is no skip.</li>
+        <li>The review shows every question you got <b>wrong</b> or <b>left blank</b>, with why the right option is right <i>and</i> why each wrong option is wrong.</li>
+        <li>You are then <b>re-quizzed on exactly those questions</b>, options reshuffled.</li>
+        <li>This repeats until <b>every selected question is correct</b>.</li>
+        <li>Every question carries a <b>soft time budget</b> (1:00 recall &middot; 1:30 standard &middot; 3:00 calculation). The clock turns amber at 75% and red when over, but <b>never cuts you off</b> &mdash; slow-but-correct answers are flagged in the review.</li>
+        <li>When the selection is mastered a <b>result page is downloaded</b> automatically (rounds, timings, every missed question with its working) &mdash; keep it in <code>Quiz/Results/</code>.</li>
+      </ol>
+      <div class="row"><button class="btn go" id="startBtn" onclick="startQuiz()">Start Quiz →</button></div>
+    </div>
+  </div>
+
+  <!-- ================= QUIZ ================= -->
+  <div id="scr-quiz" class="hide">
+    <div class="bar">
+      <span class="pill">Round <b id="pRound">1</b></span>
+      <span class="pill">Q <b id="pCur">1</b>/<b id="pCount">0</b></span>
+      <span class="pill">Answered <b id="pAns">0</b>/<b id="pTot">0</b></span>
+      <div class="prog"><i id="pBar"></i></div>
+      <span class="pill">Mastered <b id="pMast">0</b>/<b id="pSel">0</b></span>
+      <span class="pill">&#9201; Round <b id="pTime">0:00</b></span>
+    </div>
+    <div class="pal" id="palette"></div>
+    <div id="qcard"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prevBtn" onclick="showQ(cur-1)">&larr; Previous</button>
+      <span class="mid">&larr; &rarr; keys move between questions &middot; 1&ndash;4 picks an option &middot; the clock is a soft budget, it never cuts you off</span>
+      <button class="btn" id="nextBtn" onclick="showQ(cur+1)">Next &rarr;</button>
+    </div>
+    <div class="banner mix" id="submitBox">
+      <h2>Finished?</h2>
+      <div style="font-size:.92rem" id="submitHint"></div>
+      <div class="row"><button class="btn go" onclick="submitRound()">Submit answers</button></div>
+    </div>
+  </div>
+
+  <!-- ================= SUBMITTED (review is compulsory) ================= -->
+  <div id="scr-sub" class="hide">
+    <div class="banner mix">
+      <h2 id="subTitle">Round 1 submitted</h2>
+      <div class="score" id="subScore">—</div>
+      <div id="subDetail" style="font-size:.93rem;margin-top:4px"></div>
+      <div style="margin-top:14px;font-weight:700">Next step: the review. Work through it before the questions come back.</div>
+      <div class="row"><button class="btn go" id="subBtn" onclick="showReview()">Review the missed questions →</button></div>
+    </div>
+  </div>
+
+  <!-- ================= REVIEW ================= -->
+  <div id="scr-review" class="hide">
+    <div class="banner mix">
+      <h2>Review · Round <span id="rvRound">1</span></h2>
+      <div style="font-size:.93rem" id="rvHead"></div>
+    </div>
+    <div id="rvlist"></div>
+    <div class="banner mix">
+      <h2>Ready to try again?</h2>
+      <div style="font-size:.92rem">Only the questions above come back, with the options reshuffled.</div>
+      <div class="row"><button class="btn go" id="rvBtn" onclick="nextRound()">Re-quiz these questions →</button> <button class="btn ghost" onclick="downloadResult()">&#128229; Download result so far</button></div>
+    </div>
+  </div>
+
+  <!-- ================= DONE ================= -->
+  <div id="scr-done" class="hide">
+    <div class="banner ok done">
+      <div class="big">🏆</div>
+      <h2 id="dnTitle">Mastered</h2>
+      <div style="font-size:.95rem" id="dnLine"></div>
+      <div class="hist" id="dnHist"></div>
+      <div class="row" style="justify-content:center">
+        <button class="btn go" onclick="downloadResult()">&#128229; Download result page</button>
+        <button class="btn" onclick="backToIntro()">Choose different chapters</button>
+        <button class="btn ghost" onclick="backToIntro()">Restart</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">ICAD · CAT-8 revision · Chemistry Set 1 of 3 · every question is an ICAD book exercise not used in the chapter mastery quizzes; each answer was independently re-derived — mismatches against the printed key are flagged &#9888; in the working.</div>
+</div>
+
+<div id="lockOverlay" class="lock hide">
+  <div class="lockbox">
+    <div class="lockicon" id="lockIcon">&#9888;</div>
+    <h2 id="lockTitle">You left the quiz</h2>
+    <p id="lockMsg"></p>
+    <p class="locksub" id="lockSub"></p>
+    <button class="btn go" onclick="resumeQuiz()">Return to the quiz</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   C-6 THERMODYNAMICS — lecture units
+   ============================================================ */
+const LECTURES = [
+  {key:"C8", name:"C-8 Redox Reactions", desc:"CAT-8 chemistry, part 1 of 2"},
+  {key:"C9", name:"C-9 Hydrogen", desc:"CAT-8 chemistry, part 2 of 2"}
+];
+
+const QUIZ = [
+
+/* ---------------- C-8 Redox Reactions ---------------- */
+{id:1, lec:"C8", blk:"C-8 L-1 L4 · Redox concept", topic:"Incorrect statement about redox", t:60,
+ q:"Which statement is incorrect?",
+ opts:["Oxidation of a substance is followed by reduction of another", "Reduction of a substance is followed by oxidation of another", "Oxidation and reduction are complementary reactions", "It is not necessary that both oxidation and reduction should take place in the same reaction"],
+ ans:3,
+ why:["True statement: electrons lost by one species must be taken up by another, so oxidation is always accompanied by reduction.", "True statement: electrons gained by one species must come from another, so reduction is always accompanied by oxidation.", "True statement: oxidation and reduction are two halves of one electron-transfer event &mdash; they are complementary.", "Correct (this is the incorrect statement). Free electrons cannot accumulate, so oxidation and reduction must always occur together in the same reaction."],
+ sol:"Electrons lost by the reductant = electrons gained by the oxidant.<br>Free electrons do not exist in solution, so neither half can occur alone.<br>&rArr; Statement (d) is <b>incorrect</b>; (a), (b), (c) are true.", src:"C8L1V4Q1"},
+{id:2, lec:"C8", blk:"C-8 L-1 L4 · Oxidation number", topic:"PbSO<sub>4</sub> to PbS conversion", t:60,
+ q:"Conversion of PbSO<sub>4</sub> to PbS is:",
+ opts:["reduction of S", "oxidation of S", "dissociation", "none of these"],
+ ans:0,
+ why:["Correct. S goes from +6 in SO<sub>4</sub><sup>2&minus;</sup> to &minus;2 in S<sup>2&minus;</sup>: oxidation number falls by 8, i.e. reduction.", "Direction reversed: +6 &rarr; &minus;2 is a decrease in oxidation number, which is reduction, not oxidation.", "Dissociation splits a compound into ions/parts without change of oxidation state; here S changes from +6 to &minus;2.", "A definite classification exists: S is reduced (+6 &rarr; &minus;2)."],
+ sol:"PbSO<sub>4</sub>: +2 + x + 4(&minus;2) = 0 &rArr; S = +6<br>PbS: +2 + x = 0 &rArr; S = &minus;2<br>+6 &rarr; &minus;2 (gain of 8e<sup>&minus;</sup>) &rArr; <b>reduction of S</b>", src:"C8L1V4Q4"},
+{id:3, lec:"C8", blk:"C-8 L-1 L4 · Oxidation number", topic:"Oxidation numbers of iodine species", t:60,
+ q:"Oxidation number of iodine in IO<sub>3</sub><sup>&minus;</sup>, IO<sub>4</sub><sup>&minus;</sup>, KI and I<sub>2</sub> respectively are",
+ opts:["&minus;1, &minus;1, 0, +1", "+3, +5, +7, 0", "+5, +7, &minus;1, 0", "&minus;1, &minus;5, &minus;1, 0"],
+ ans:2,
+ why:["Takes the ion charge (&minus;1) as the I oxidation number and makes I<sub>2</sub> +1 &mdash; elements in free state are always 0.", "Shifted by one: +3, +5, +7 are I in IO<sub>2</sub><sup>&minus;</sup>, IO<sub>3</sub><sup>&minus;</sup>, IO<sub>4</sub><sup>&minus;</sup>, and KI has I = &minus;1, not +7.", "Correct. IO<sub>3</sub><sup>&minus;</sup>: x &minus; 6 = &minus;1 &rArr; +5; IO<sub>4</sub><sup>&minus;</sup>: x &minus; 8 = &minus;1 &rArr; +7; KI: &minus;1; I<sub>2</sub>: 0.", "Sign error on O: treating O as +2 gives negative values for I in the oxyanions."],
+ sol:"IO<sub>3</sub><sup>&minus;</sup>: x + 3(&minus;2) = &minus;1 &rArr; x = +5<br>IO<sub>4</sub><sup>&minus;</sup>: x + 4(&minus;2) = &minus;1 &rArr; x = +7<br>KI: +1 + x = 0 &rArr; x = &minus;1; I<sub>2</sub>: element &rArr; 0<br>&rArr; <b>+5, +7, &minus;1, 0</b>", src:"C8L1V4Q8"},
+{id:4, lec:"C8", blk:"C-8 L-1 L5 · Oxidation number", topic:"Iron O.S. in brown ring complex", t:90,
+ q:"The formula of brown ring complex is [Fe(H<sub>2</sub>O)<sub>5</sub>(NO)]SO<sub>4</sub>. The oxidation state of iron is <i>(&#128221; PYQ: IIT-JEE 1987)</i>",
+ opts:["+1", "+2", "+3", "0"],
+ ans:0,
+ why:["Correct. NO enters as nitrosonium NO<sup>+</sup> (charge +1), H<sub>2</sub>O is neutral, SO<sub>4</sub><sup>2&minus;</sup> outside makes the complex ion +2: x + 1 = +2 &rArr; x = +1.", "Slip: treating NO as a neutral ligand gives x = +2; in the brown ring complex an electron transfers from NO to Fe, so NO is NO<sup>+</sup>.", "Slip: assuming Fe stays as the Fe<sup>3+</sup> it might form on oxidation by nitrate; the charge balance with NO<sup>+</sup> gives +1, not +3.", "Slip: treating the whole complex as neutral Fe ignores the +2 charge of the complex cation balancing SO<sub>4</sub><sup>2&minus;</sup>."],
+ sol:"Complex cation [Fe(H<sub>2</sub>O)<sub>5</sub>(NO)]<sup>2+</sup> (balances SO<sub>4</sub><sup>2&minus;</sup>).<br>Ligands: H<sub>2</sub>O = 0, NO = NO<sup>+</sup> = +1.<br>x + 5(0) + (+1) = +2 &rArr; <b>x = +1</b>.", src:"C8L1V5Q4"},
+{id:5, lec:"C8", blk:"C-8 L-3 L5 · Mixed oxides", topic:"Oxidation states of Fe in Fe3O4", t:60,
+ q:"Oxidation states of Fe in Fe<sub>3</sub>O<sub>4</sub> are:",
+ opts:["+2 and +3", "+1 and +2", "+1 and +3", "none of these"],
+ ans:0,
+ why:["Correct. Fe<sub>3</sub>O<sub>4</sub> = FeO&middot;Fe<sub>2</sub>O<sub>3</sub>: one Fe<sup>2+</sup> and two Fe<sup>3+</sup>; average (2 + 3 + 3)/3 = 8/3.", "Slip: picking states below the average 8/3 &asymp; 2.67; no mix of +1 and +2 can total the required +8 for 3 Fe.", "Slip: +1 is not a normal oxide state of Fe; 1 + 3 + 3 = 7, not the required +8.", "Slip: choosing 'none' because the average 8/3 is fractional &mdash; the fraction is an average of real +2 and +3 states."],
+ sol:"Average: 3x + 4(&minus;2) = 0 &rArr; x = +8/3 (fractional &rArr; mixed oxide).<br>Fe<sub>3</sub>O<sub>4</sub> = FeO&middot;Fe<sub>2</sub>O<sub>3</sub> &rArr; 1 Fe<sup>2+</sup> + 2 Fe<sup>3+</sup>: 2 + 3 + 3 = 8 &#10003;<br>&rArr; <b>+2 and +3</b>.", src:"C8L3V5Q10"},
+{id:6, lec:"C8", blk:"C-8 L-3 L5 · Types of redox", topic:"KClO3 decomposition as intramolecular redox", t:60,
+ q:"The decomposition of KClO<sub>3</sub> to KCl and O<sub>2</sub> on heating is an example of",
+ opts:["intermolecular redox change", "intramolecular redox change", "disproportionation or auto redox change", "All the above"],
+ ans:1,
+ why:["Slip: intermolecular needs oxidant and reductant in different molecules; here both Cl and O are in the same KClO<sub>3</sub> unit.", "Correct. Within one KClO<sub>3</sub>, Cl is reduced (+5 &rarr; &minus;1) and O is oxidised (&minus;2 &rarr; 0) &mdash; two different atoms of one molecule.", "Slip: disproportionation needs the SAME element going both up and down; here Cl goes only down and O only up.", "Slip: (a) and (c) are both false, so 'all the above' cannot hold."],
+ sol:"2KClO<sub>3</sub> &rarr; 2KCl + 3O<sub>2</sub><br>Cl: +5 &rarr; &minus;1 (reduced); O: &minus;2 &rarr; 0 (oxidised).<br>Different elements, same molecule &rArr; <b>intramolecular redox</b> (not disproportionation).", src:"C8L3V5Q4"},
+{id:7, lec:"C8", blk:"C-8 L-4 L4 · n-factor", topic:"Electrons transferred by KMnO<sub>4</sub>", t:90,
+ q:"When KMnO<sub>4</sub> acts as an oxidising agent and ultimately forms MnO<sub>4</sub><sup>2&minus;</sup>, MnO<sub>2</sub>, Mn<sub>2</sub>O<sub>3</sub> and Mn<sup>2+</sup>, then the number of electrons transferred per molecule of KMnO<sub>4</sub> in each case respectively is : <i>(&#128221; PYQ: AIEEE 2002)</i>",
+ opts:["4, 3, 1, 5", "1, 5, 3, 7", "1, 3, 4, 5", "3, 5, 7, 1"],
+ ans:2,
+ why:["Order scrambled: MnO<sub>4</sub><sup>2&minus;</sup> needs only 1e<sup>&minus;</sup> (+7 &rarr; +6), not 4.", "Products mismatched: 5e<sup>&minus;</sup> belongs to Mn<sup>2+</sup>, not MnO<sub>2</sub> (which needs 3), and 7e<sup>&minus;</sup> would mean Mn reduced all the way to 0.", "Correct. Mn +7 &rarr; +6, +4, +3, +2 gives 1, 3, 4, 5 electrons per Mn respectively.", "Random set: +7 &rarr; +6 is a 1-electron change, not 3; the sequence must start with 1."],
+ sol:"Mn in KMnO<sub>4</sub> = +7<br>MnO<sub>4</sub><sup>2&minus;</sup> (+6): 7 &minus; 6 = 1<br>MnO<sub>2</sub> (+4): 7 &minus; 4 = 3<br>Mn<sub>2</sub>O<sub>3</sub> (+3): 7 &minus; 3 = 4<br>Mn<sup>2+</sup> (+2): 7 &minus; 2 = 5 &rArr; <b>1, 3, 4, 5</b>", src:"C8L4V4Q2"},
+{id:8, lec:"C8", blk:"C-8 L-4 L4 · Thermal decomposition", topic:"Nitrate that leaves metal on heating", t:60,
+ q:"Which one of the following nitrates will leave behind a metal on strong heating <i>(&#128221; PYQ: AIEEE 2003)</i>",
+ opts:["Ferric nitrate", "Copper nitrate", "Manganese nitrate", "Silver nitrate"],
+ ans:3,
+ why:["Fe(NO<sub>3</sub>)<sub>3</sub> decomposes to the oxide Fe<sub>2</sub>O<sub>3</sub>, not to metallic iron.", "Cu(NO<sub>3</sub>)<sub>2</sub> gives black CuO + NO<sub>2</sub> + O<sub>2</sub>; CuO is stable at that temperature.", "Mn(NO<sub>3</sub>)<sub>2</sub> gives MnO<sub>2</sub> (an oxide), not the metal.", "Correct. 2AgNO<sub>3</sub> &rarr; 2Ag + 2NO<sub>2</sub> + O<sub>2</sub>; Ag<sub>2</sub>O is thermally unstable, so metallic silver is left."],
+ sol:"Nitrates of most metals &rarr; metal oxide + NO<sub>2</sub> + O<sub>2</sub><br>Noble metals (Ag, Hg, Au) have unstable oxides, so they go to the metal:<br>2AgNO<sub>3</sub> &rarr;(&Delta;) 2Ag + 2NO<sub>2</sub> + O<sub>2</sub> &rArr; <b>Silver nitrate</b>", src:"C8L4V4Q4"},
+{id:9, lec:"C8", blk:"C-8 L-4 L5 · Mole concept", topic:"Moles of KMnO4 per mole of sulphide", t:90,
+ q:"The number of moles of KMnO<sub>4</sub> that will be needed to react with one mole of sulphide ion in acidic solution is",
+ opts:["3/5", "4/5", "2/5", "1"],
+ ans:2,
+ why:["Slip: using n = 3 for sulphide (e.g. confusing with MnO<sub>4</sub><sup>&minus;</sup> &rarr; MnO<sub>2</sub>) gives 3/5.", "Slip: taking sulphide &rarr; S with n = 4 instead of 2 gives 4/5.", "Correct. S<sup>2&minus;</sup> &rarr; S loses 2e<sup>&minus;</sup>; MnO<sub>4</sub><sup>&minus;</sup> &rarr; Mn<sup>2+</sup> gains 5e<sup>&minus;</sup> &rArr; 1 &times; 2 = n &times; 5 &rArr; n = 2/5.", "Slip: assuming 1 : 1 mole ratio without matching electrons (equating moles instead of equivalents)."],
+ sol:"Oxidation: S<sup>2&minus;</sup> &rarr; S + 2e<sup>&minus;</sup> (n = 2).<br>Reduction (acid): MnO<sub>4</sub><sup>&minus;</sup> + 8H<sup>+</sup> + 5e<sup>&minus;</sup> &rarr; Mn<sup>2+</sup> + 4H<sub>2</sub>O (n = 5).<br>Equivalents equal: 1 &times; 2 = n<sub>KMnO4</sub> &times; 5 &rArr; <b>2/5 mol</b>.<br>(2MnO<sub>4</sub><sup>&minus;</sup> + 5S<sup>2&minus;</sup> + 16H<sup>+</sup> &rarr; 2Mn<sup>2+</sup> + 5S + 8H<sub>2</sub>O)", src:"C8L4V5Q1"},
+{id:10, lec:"C8", blk:"C-8 L-5 L4 · Equivalent mass", topic:"Equivalent mass of KMnO<sub>4</sub> converted to K<sub>2</sub>MnO<sub>4</sub>", t:60,
+ q:"M is the molar mass of KMnO<sub>4</sub>. The equivalent mass of KMnO<sub>4</sub> when it is converted into K<sub>2</sub>MnO<sub>4</sub> is: <i>(&#128221; PYQ: IIT-JEE 1980)</i>",
+ opts:["M", "M/3", "M/5", "M/7"],
+ ans:0,
+ why:["Correct. Mn +7 &rarr; +6 in K<sub>2</sub>MnO<sub>4</sub> (alkaline/manganate), n-factor = 1, so E = M/1 = M.", "M/3 is the neutral-medium value (MnO<sub>4</sub><sup>&minus;</sup> &rarr; MnO<sub>2</sub>, +7 &rarr; +4).", "M/5 is the acidic-medium value (MnO<sub>4</sub><sup>&minus;</sup> &rarr; Mn<sup>2+</sup>), not the manganate product.", "M/7 uses the whole oxidation state +7 as n-factor, as if Mn went to 0."],
+ sol:"KMnO<sub>4</sub>: Mn = +7; K<sub>2</sub>MnO<sub>4</sub>: 2(+1) + x + 4(&minus;2) = 0 &rArr; x = +6<br>n-factor = 7 &minus; 6 = 1<br>E = M/n = M/1 = <b>M</b>", src:"C8L5V4Q4"},
+{id:11, lec:"C8", blk:"C-8 L-6 L6 · Redox titration", topic:"KMnO4 in acidic vs basic medium", t:90,
+ q:"A volume of 100 mL of H<sub>2</sub>O<sub>2</sub> is oxidised by 100 mL of 1 M KMnO<sub>4</sub> in acidic medium (MnO<sub>4</sub><sup>&minus;</sup> reduced to Mn<sup>2+</sup>). A volume of 100 mL of the same H<sub>2</sub>O<sub>2</sub> is oxidised by 'V' mL of 1 M KMnO<sub>4</sub> in basic medium (MnO<sub>4</sub><sup>&minus;</sup> reduced to MnO<sub>2</sub>). The value of 'V' is",
+ opts:["500", "100", "33.33", "166.67"],
+ ans:3,
+ why:["Slip: using n = 1 in basic medium (as for MnO<sub>4</sub><sup>2&minus;</sup>) gives 500/1 = 500 mL; the stated product is MnO<sub>2</sub> (n = 3).", "Slip: ignoring the change of n-factor and equating moles of KMnO<sub>4</sub> in both media.", "Slip: dividing 100 by 3 &mdash; fewer electrons accepted per MnO<sub>4</sub><sup>&minus;</sup> (3 instead of 5) means MORE volume is needed, not less.", "Correct. Equivalents of H<sub>2</sub>O<sub>2</sub> fixed: 100 &times; 1 &times; 5 = V &times; 1 &times; 3 &rArr; V = 500/3 = 166.67 mL."],
+ sol:"Same H<sub>2</sub>O<sub>2</sub> &rArr; same milliequivalents of oxidant needed.<br>Acidic: meq = 100 &times; 1 &times; 5 = 500 (Mn +7 &rarr; +2).<br>Basic: meq = V &times; 1 &times; 3 (Mn +7 &rarr; +4).<br>3V = 500 &rArr; <b>V = 166.67 mL</b>.", src:"C8L6V6Q2"},
+{id:12, lec:"C8", blk:"C-8 SB SB · Redox catalysis", topic:"Fe(III)-catalysed iodide-persulphate reaction", t:90,
+ q:"Iron (III) catalyses the reaction between iodide and persulphate ions, in which<br>A. Fe<sup>3+</sup> oxidises the iodide ion<br>B. Fe<sup>3+</sup> oxidises the persulphate ion<br>C. Fe<sup>2+</sup> reduces the iodide ion<br>D. Fe<sup>2+</sup> reduces the persulphate ion<br>Choose the most appropriate answer from the options given below: <i>(&#128221; PYQ: JEE Main 2024 · 8 Apr · Morning)</i>",
+ opts:["B only", "A only", "B and C only", "A and D only"],
+ ans:3,
+ why:["Slip: persulphate holds peroxide O (&minus;1) and is itself a powerful oxidant; Fe<sup>3+</sup> cannot oxidise it, so B is false.", "Incomplete: Fe<sup>3+</sup> does oxidise I<sup>&minus;</sup>, but the catalyst must be regenerated &mdash; Fe<sup>2+</sup> reducing persulphate (D) is also true.", "Slip: reversing both roles &mdash; I<sup>&minus;</sup> is already the lowest state of iodine and cannot be reduced; B is also false.", "Correct. Step 1: 2Fe<sup>3+</sup> + 2I<sup>&minus;</sup> &rarr; 2Fe<sup>2+</sup> + I<sub>2</sub> (A); Step 2: 2Fe<sup>2+</sup> + S<sub>2</sub>O<sub>8</sub><sup>2&minus;</sup> &rarr; 2Fe<sup>3+</sup> + 2SO<sub>4</sub><sup>2&minus;</sup> (D)."],
+ sol:"Homogeneous catalysis by a redox couple Fe<sup>3+</sup>/Fe<sup>2+</sup>:<br>2Fe<sup>3+</sup> + 2I<sup>&minus;</sup> &rarr; 2Fe<sup>2+</sup> + I<sub>2</sub> &rArr; Fe<sup>3+</sup> oxidises I<sup>&minus;</sup> (A)<br>2Fe<sup>2+</sup> + S<sub>2</sub>O<sub>8</sub><sup>2&minus;</sup> &rarr; 2Fe<sup>3+</sup> + 2SO<sub>4</sub><sup>2&minus;</sup> &rArr; Fe<sup>2+</sup> reduces persulphate (D)<br>Fe<sup>3+</sup> regenerated &rArr; <b>A and D only</b>.", src:"C8SBVPYQQ10"},
+{id:13, lec:"C8", blk:"C-8 SB SB · Disproportionation", topic:"Example of disproportionation (manganate)", t:90,
+ q:"Which one of the following is an example of disproportionation reaction? <i>(&#128221; PYQ: JEE Main 2022 · 26 Jun · Evening)</i>",
+ opts:["3MnO<sub>4</sub><sup>2&minus;</sup> + 4H<sup>+</sup> &rarr; 2MnO<sub>4</sub><sup>&minus;</sup> + MnO<sub>2</sub> + 2H<sub>2</sub>O", "MnO<sub>4</sub><sup>&minus;</sup> + 4H<sup>+</sup> + 4e<sup>&minus;</sup> &rarr; MnO<sub>2</sub> + 2H<sub>2</sub>O", "10I<sup>&minus;</sup> + 2MnO<sub>4</sub><sup>&minus;</sup> + 16H<sup>+</sup> &rarr; 2Mn<sup>2+</sup> + 8H<sub>2</sub>O + 5I<sub>2</sub>", "8MnO<sub>4</sub><sup>&minus;</sup> + 3S<sub>2</sub>O<sub>3</sub><sup>2&minus;</sup> + H<sub>2</sub>O &rarr; 8MnO<sub>2</sub> + 6SO<sub>4</sub><sup>2&minus;</sup> + 2OH<sup>&minus;</sup>"],
+ ans:0,
+ why:["Correct. Mn (+6) in MnO<sub>4</sub><sup>2&minus;</sup> goes up to +7 (MnO<sub>4</sub><sup>&minus;</sup>) and down to +4 (MnO<sub>2</sub>) &mdash; one species, both directions.", "Slip: this is only a reduction half-reaction (Mn +7 &rarr; +4); no element is oxidised.", "Slip: an ordinary intermolecular redox &mdash; I (&minus;1 &rarr; 0) is oxidised and a different element Mn (+7 &rarr; +2) is reduced.", "Slip: ordinary redox between two species &mdash; S (+2 &rarr; +6) oxidised, Mn (+7 &rarr; +4) reduced; different elements change."],
+ sol:"Disproportionation: same element, same initial state, goes up AND down.<br>(a) MnO<sub>4</sub><sup>2&minus;</sup> Mn +6 &rarr; +7 (MnO<sub>4</sub><sup>&minus;</sup>) and +4 (MnO<sub>2</sub>) &#10003;; 2 &times; 1e<sup>&minus;</sup> lost = 1 &times; 2e<sup>&minus;</sup> gained.<br>(b) half-reaction only; (c) I<sup>&minus;</sup>/MnO<sub>4</sub><sup>&minus;</sup> and (d) S<sub>2</sub>O<sub>3</sub><sup>2&minus;</sup>/MnO<sub>4</sub><sup>&minus;</sup> are two-element redox.<br>&rArr; <b>(a)</b>.<br>(Book misprints fixed: 5I<sub>2</sub> in (c), 2OH<sup>&minus;</sup> in (d).)", src:"C8SBVPYQQ63"},
+
+/* ---------------- C-9 Hydrogen ---------------- */
+{id:14, lec:"C9", blk:"C-9 L-1 L4 · Uses of H<sub>2</sub>", topic:"Methanol from syngas", t:60,
+ q:"CO + 2H<sub>2</sub> &rarr; CH<sub>3</sub>OH (300&deg;C / 300 atm, X (catalyst))<br>The catalyst X is :",
+ opts:["Fe", "Cr<sub>2</sub>O<sub>3</sub>/ZnO", "V<sub>2</sub>O<sub>5</sub>", "Al<sub>2</sub>O<sub>3</sub>"],
+ ans:1,
+ why:["Fe (with Mo/K<sub>2</sub>O promoters) is the Haber-process catalyst for NH<sub>3</sub>, not methanol synthesis.", "Correct. Methanol is made from syngas over a ZnO&ndash;Cr<sub>2</sub>O<sub>3</sub> mixed-oxide catalyst at about 300 atm and 300&deg;C.", "V<sub>2</sub>O<sub>5</sub> is the contact-process catalyst (SO<sub>2</sub> &rarr; SO<sub>3</sub>), unrelated to CO hydrogenation.", "Al<sub>2</sub>O<sub>3</sub> is a dehydration catalyst/support (e.g. alcohol &rarr; alkene), not the methanol catalyst."],
+ sol:"Syngas route: CO + 2H<sub>2</sub> &rarr; CH<sub>3</sub>OH at 300 atm, ~300&deg;C, catalyst Cr<sub>2</sub>O<sub>3</sub>/ZnO.<br>Fe = Haber; V<sub>2</sub>O<sub>5</sub> = contact process; Al<sub>2</sub>O<sub>3</sub> = dehydration.<br>Answer: X = Cr<sub>2</sub>O<sub>3</sub>/ZnO.", src:"C9L1V4Q1"},
+{id:15, lec:"C9", blk:"C-9 L-1 L4 · Reducing action of H<sub>2</sub>", topic:"Reduction of metal oxides by H<sub>2</sub>", t:60,
+ q:"Hydrogen gas will not reduce : <i>(&#128221; PYQ: IIT-JEE 1985)</i>",
+ opts:["heated cupric oxide", "heated ferric oxide", "heated stannic oxide", "heated aluminium oxide"],
+ ans:3,
+ why:["Cu is low in the activity series; CuO + H<sub>2</sub> &rarr; Cu + H<sub>2</sub>O goes readily on heating.", "Fe<sub>2</sub>O<sub>3</sub> is reduced to Fe by hot H<sub>2</sub>; Fe is below Al and its oxide is less stable than water at high T.", "SnO<sub>2</sub> is reduced to tin by H<sub>2</sub> (or C) on heating; Sn is a weakly electropositive metal.", "Correct. Al<sub>2</sub>O<sub>3</sub> is far more stable than H<sub>2</sub>O (very negative &Delta;G<sub>f</sub>&deg;), so H<sub>2</sub> cannot remove its oxygen."],
+ sol:"H<sub>2</sub> reduces MO only if the oxide is less stable than H<sub>2</sub>O: MO + H<sub>2</sub> &rarr; M + H<sub>2</sub>O.<br>CuO, Fe<sub>2</sub>O<sub>3</sub>, SnO<sub>2</sub>: metals low/middle in activity series &rarr; reduced on heating.<br>Al<sub>2</sub>O<sub>3</sub>: Al highly electropositive, oxide extremely stable &rarr; not reduced (Al is made by electrolysis).<br>Answer: heated aluminium oxide.", src:"C9L1V4Q8"},
+{id:16, lec:"C9", blk:"C-9 L-1 L5 · Water-gas shift", topic:"H<sub>2</sub> from water gas", t:60,
+ q:"In context with the industrial preparation of hydrogen from water gas (CO + H<sub>2</sub>), which of the following is the correct statement? <i>(&#128221; PYQ: AIEEE 2008)</i>",
+ opts:["CO is oxidised to CO<sub>2</sub> with steam in the presence of a catalyst followed by absorption of CO<sub>2</sub> in alkali", "CO and H<sub>2</sub> are fractionally separated using difference in their densities", "CO is removed by absorption in aqueous Cu<sub>2</sub>Cl<sub>2</sub>", "H<sub>2</sub> is removed through occlusion with Pd"],
+ ans:0,
+ why:["Correct. Water-gas shift: CO + H<sub>2</sub>O &rarr; CO<sub>2</sub> + H<sub>2</sub> (Fe/Cr oxide catalyst, ~673 K) boosts H<sub>2</sub>, and CO<sub>2</sub> is scrubbed out by alkali (or water under pressure).", "CO (28) and H<sub>2</sub> (2) are not separated industrially by density/fractionation; this ignores the shift-reaction route actually used.", "Ammoniacal Cu<sub>2</sub>Cl<sub>2</sub> removes only residual traces of CO in the lab; it is not the industrial method for water gas.", "Pd occlusion is a lab purification trick for tiny volumes; industrially the CO is converted, not the H<sub>2</sub> pulled out by Pd."],
+ sol:"Water gas: C + H<sub>2</sub>O &rarr; CO + H<sub>2</sub> (~1270 K).<br>Shift: CO + H<sub>2</sub>O &rarr;(Fe<sub>2</sub>O<sub>3</sub>/Cr<sub>2</sub>O<sub>3</sub>, 673 K) CO<sub>2</sub> + H<sub>2</sub>.<br>CO<sub>2</sub> removed by alkali / water under pressure (scrubbing) &rarr; pure H<sub>2</sub>.<br>Answer: (a).", src:"C9L1V5Q1"},
+{id:17, lec:"C9", blk:"C-9 L-1 L6 · Ionic hydrides", topic:"Electrolysis of molten NaH", t:60,
+ q:"During electrolysis of molten sodium hydride, the electrode reaction is: 2H<sup>&minus;</sup> &rarr; H<sub>2</sub> + 2e<sup>&minus;</sup>. Hydrogen gas is liberated at the: <i>(&#128221; PYQ: IIT-JEE 1989)</i>",
+ opts:["Cathode, like electrolysis of water", "Anode, unlike aqueous electrolysis", "Cathode, due to reduction of H<sup>+</sup>", "Both electrodes simultaneously"],
+ ans:1,
+ why:["Carries over the aqueous picture (H<sup>+</sup> reduced at cathode); in NaH hydrogen is present as H<sup>&minus;</sup>, which loses electrons.", "Correct. 2H<sup>&minus;</sup> &rarr; H<sub>2</sub> + 2e<sup>&minus;</sup> is an oxidation, so it occurs at the anode; Na<sup>+</sup> + e<sup>&minus;</sup> &rarr; Na at the cathode.", "There is no H<sup>+</sup> in molten NaH; the hydrogen is the anion H<sup>&minus;</sup>, so cathodic reduction of H<sup>+</sup> cannot happen.", "Only one electrode process involves hydrogen: the cathode deposits Na metal, not H<sub>2</sub>."],
+ sol:"Molten NaH &rarr; Na<sup>+</sup> + H<sup>&minus;</sup> (ionic hydride).<br>Anode (oxidation): 2H<sup>&minus;</sup> &rarr; H<sub>2</sub> + 2e<sup>&minus;</sup>; Cathode: Na<sup>+</sup> + e<sup>&minus;</sup> &rarr; Na.<br>This proves the H<sup>&minus;</sup> ion exists &rarr; Answer: (b).", src:"C9L1V6Q2"},
+{id:18, lec:"C9", blk:"C-9 L-2 L4 · Redox of H<sub>2</sub>", topic:"H<sub>2</sub> as oxidising agent", t:60,
+ q:"In which of the following reaction dihydrogen acts as an oxidising agent?",
+ opts:["Ca + H<sub>2</sub> &rarr; CaH<sub>2</sub>", "2H<sub>2</sub> + O<sub>2</sub> &rarr; 2H<sub>2</sub>O", "H<sub>2</sub> + F<sub>2</sub> &rarr; 2HF", "CuO + H<sub>2</sub> &rarr; Cu + H<sub>2</sub>O"],
+ ans:0,
+ why:["Correct. In CaH<sub>2</sub> hydrogen is H<sup>&minus;</sup>: O.N. falls 0 &rarr; &minus;1, so H<sub>2</sub> is reduced and acts as the oxidant (Ca is oxidised).", "H goes 0 &rarr; +1 in H<sub>2</sub>O; H<sub>2</sub> is oxidised, so it is the reducing agent here.", "H goes 0 &rarr; +1 in HF (F more electronegative); H<sub>2</sub> is the reductant.", "H<sub>2</sub> removes O from CuO, going 0 &rarr; +1; this is its classic reducing action."],
+ sol:"Oxidising agent = species that is reduced (O.N. decreases).<br>CaH<sub>2</sub>: H = &minus;1 (0 &rarr; &minus;1, reduced) &rArr; oxidant.<br>H<sub>2</sub>O, HF, H<sub>2</sub>O from CuO: H = +1 (0 &rarr; +1, oxidised) &rArr; reductant.<br>Answer: Ca + H<sub>2</sub> &rarr; CaH<sub>2</sub>.", src:"C9L2V4Q5"},
+{id:19, lec:"C9", blk:"C-9 L-2 L5 · Uses of H<sub>2</sub>", topic:"Hydrogen as rocket fuel", t:60,
+ q:"Which of the following could act as propellant for rockets? <i>(&#128221; PYQ: AIEEE 2003)</i>",
+ opts:["Liquid oxygen + liquid argon", "Liquid nitrogen + liquid oxygen", "Liquid hydrogen + liquid oxygen", "Liquid hydrogen + liquid nitrogen"],
+ ans:2,
+ why:["Argon is a noble gas: there is no fuel here at all, only an oxidiser with an inert gas, so no combustion energy is released.", "N<sub>2</sub> + O<sub>2</sub> reaction is endothermic (NO formation absorbs heat) &mdash; no useful thrust; neither is a real fuel.", "Correct. LH<sub>2</sub> is the fuel and LOX the oxidiser: 2H<sub>2</sub> + O<sub>2</sub> &rarr; 2H<sub>2</sub>O, highly exothermic per unit mass (used in cryogenic stages).", "N<sub>2</sub> is inert and does not support combustion; H<sub>2</sub> needs an oxidiser such as O<sub>2</sub> to burn."],
+ sol:"A propellant needs a fuel + an oxidiser.<br>Fuel = liquid H<sub>2</sub> (highest heat of combustion per gram); oxidiser = liquid O<sub>2</sub>.<br>2H<sub>2</sub> + O<sub>2</sub> &rarr; 2H<sub>2</sub>O, &Delta;H &asymp; &minus;572 kJ.<br>Ar and N<sub>2</sub> are inert &rarr; Answer: (c).", src:"C9L2V5Q3"},
+{id:20, lec:"C9", blk:"C-9 L-3 L4 · Zeolite softening", topic:"Zeolite ion exchange", t:60,
+ q:"When zeolite, which is hydrated sodium aluminium silicate, is treated with hard water the sodium ions are exchanged with: <i>(&#128221; PYQ: IIT-JEE 1990)</i>",
+ opts:["H<sup>+</sup> ions", "Ca<sup>2+</sup> ions", "SO<sub>4</sub><sup>2&minus;</sup> ions", "OH<sup>&minus;</sup> ions"],
+ ans:1,
+ why:["H<sup>+</sup> exchange is the job of a cation-exchange resin (RCOOH/RSO<sub>3</sub>H) in deionisation, not zeolite.", "Correct. 2NaZ + Ca<sup>2+</sup> &rarr; CaZ<sub>2</sub> + 2Na<sup>+</sup>; the hardness cation is trapped in the zeolite.", "Na<sup>+</sup> is a cation and can only be exchanged for a cation; SO<sub>4</sub><sup>2&minus;</sup> is an anion.", "OH<sup>&minus;</sup> is an anion (anion-exchange resins swap it), so it cannot replace Na<sup>+</sup>."],
+ sol:"Zeolite = Na<sub>2</sub>Al<sub>2</sub>Si<sub>2</sub>O<sub>8</sub>&middot;xH<sub>2</sub>O, written NaZ; it is a cation exchanger.<br>2NaZ + Ca<sup>2+</sup> (or Mg<sup>2+</sup>) &rarr; CaZ<sub>2</sub> + 2Na<sup>+</sup>.<br>Na<sup>+</sup> is exchanged for the hardness cations Ca<sup>2+</sup>/Mg<sup>2+</sup>.", src:"C9L3V4Q4"},
+{id:21, lec:"C9", blk:"C-9 L-3 L5 · Clark&rsquo;s method", topic:"Excess lime in Clark&rsquo;s process", t:90,
+ q:"In Clark&rsquo;s process, temporary hardness due to calcium bicarbonate is removed using slaked lime: Ca(HCO<sub>3</sub>)<sub>2</sub> + Ca(OH)<sub>2</sub> &rarr; 2CaCO<sub>3</sub>&darr; + 2H<sub>2</sub>O<br>Addition of excess Ca(OH)<sub>2</sub> results in artificial hardness because:",
+ opts:["Excess lime increases bicarbonate concentration", "Excess Ca<sup>2+</sup> ions remain dissolved in water", "Calcium carbonate becomes soluble in alkaline medium", "Carbon dioxide regenerates calcium bicarbonate"],
+ ans:1,
+ why:["Lime consumes bicarbonate (HCO<sub>3</sub><sup>&minus;</sup> + OH<sup>&minus;</sup> &rarr; CO<sub>3</sub><sup>2&minus;</sup> + H<sub>2</sub>O); it cannot raise it.", "Correct. Unreacted Ca(OH)<sub>2</sub> is fairly soluble, so its Ca<sup>2+</sup> stays in solution and itself causes hardness &mdash; hence lime is added in the calculated amount only.", "CaCO<sub>3</sub> is even less soluble in alkaline medium (high CO<sub>3</sub><sup>2&minus;</sup>); it dissolves only in acid / CO<sub>2</sub>-water.", "Excess lime absorbs CO<sub>2</sub> rather than releasing it, so bicarbonate is not regenerated; this confuses it with CO<sub>2</sub> re-dissolving CaCO<sub>3</sub>."],
+ sol:"Clark: Ca(HCO<sub>3</sub>)<sub>2</sub> + Ca(OH)<sub>2</sub> &rarr; 2CaCO<sub>3</sub>&darr; + 2H<sub>2</sub>O (calculated lime only).<br>Excess Ca(OH)<sub>2</sub> (solubility ~1.7 g/L) &rarr; Ca<sup>2+</sup> + 2OH<sup>&minus;</sup> remains dissolved.<br>Dissolved Ca<sup>2+</sup> reacts with soap &rarr; new (artificial) hardness &rarr; Answer: (b).", src:"C9L3V5Q8"},
+{id:22, lec:"C9", blk:"C-9 L-4 L4 · Structure of H<sub>2</sub>O<sub>2</sub>", topic:"Properties of H<sub>2</sub>O<sub>2</sub>", t:60,
+ q:"Which is false about H<sub>2</sub>O<sub>2</sub>?",
+ opts:["Acts both as oxidising and reducing agent", "Two OH bonds lie in the same plane", "Pale blue liquid", "Can be oxidised by O<sub>3</sub>"],
+ ans:1,
+ why:["True statement: O in H<sub>2</sub>O<sub>2</sub> is &minus;1, between &minus;2 and 0, so it can be reduced or oxidised.", "Correct (this is the false one). H<sub>2</sub>O<sub>2</sub> has an open-book, non-planar shape; dihedral angle 111.5&deg; (gas), 90.2&deg; (solid).", "True statement: pure H<sub>2</sub>O<sub>2</sub> is a pale blue, syrupy liquid.", "True statement: O<sub>3</sub> is stronger, so H<sub>2</sub>O<sub>2</sub> + O<sub>3</sub> &rarr; H<sub>2</sub>O + 2O<sub>2</sub> (H<sub>2</sub>O<sub>2</sub> acts as reductant)."],
+ sol:"O.N. of O = &minus;1 &rArr; both oxidant and reductant (true).<br>Pure H<sub>2</sub>O<sub>2</sub>: pale blue liquid (true); H<sub>2</sub>O<sub>2</sub> + O<sub>3</sub> &rarr; H<sub>2</sub>O + 2O<sub>2</sub> (true).<br>Structure is non-planar open book, O&ndash;H bonds in different planes &rArr; statement 2 is false.", src:"C9L4V4Q2"},
+{id:23, lec:"C9", blk:"C-9 L-4 L5 · Tests for H<sub>2</sub>O<sub>2</sub>", topic:"Blue CrO<sub>5</sub> test", t:60,
+ q:"When hydrogen peroxide is added to acidified potassium dichromate, a blue colour is produced due to the formation of :",
+ opts:["CrO<sub>3</sub>", "Cr<sub>2</sub>O<sub>3</sub>", "CrO<sub>5</sub>", "CrO<sub>4</sub><sup>2&minus;</sup>"],
+ ans:2,
+ why:["CrO<sub>3</sub> (chromic anhydride) is red/orange, not blue, and is not formed by H<sub>2</sub>O<sub>2</sub> here.", "Cr<sub>2</sub>O<sub>3</sub> is a green solid; the blue colour is a peroxo-species, not chromium(III) oxide.", "Correct. Cr<sub>2</sub>O<sub>7</sub><sup>2&minus;</sup> + 2H<sup>+</sup> + 4H<sub>2</sub>O<sub>2</sub> &rarr; 2CrO<sub>5</sub> + 5H<sub>2</sub>O; CrO(O<sub>2</sub>)<sub>2</sub> (butterfly peroxide, Cr +6) is deep blue, extractable in ether.", "Chromate is yellow and exists in basic medium; in acid the dichromate gives the blue peroxide CrO<sub>5</sub>."],
+ sol:"Cr<sub>2</sub>O<sub>7</sub><sup>2&minus;</sup> + 2H<sup>+</sup> + 4H<sub>2</sub>O<sub>2</sub> &rarr; 2CrO<sub>5</sub> + 5H<sub>2</sub>O.<br>CrO<sub>5</sub> = CrO(O<sub>2</sub>)<sub>2</sub>: one oxo + two peroxo groups, Cr stays +6 (6 = 2 + 2&times;2 from O<sup>2&minus;</sup> and two O<sub>2</sub><sup>2&minus;</sup>).<br>Deep blue colour, stabilised in ether layer &rarr; Answer: (c).", src:"C9L4V5Q1"},
+{id:24, lec:"C9", blk:"C-9 SB SB · Reducing action of H<sub>2</sub>", topic:"H<sub>2</sub> reduces CuO", t:60,
+ q:"Dihydrogen reacts with CuO to give <i>(&#128221; PYQ: JEE Main 2022 · 28 Jun · Morning)</i>",
+ opts:["Cu(OH)<sub>2</sub>", "Cu(s)", "Cu<sub>2</sub>O", "CuH<sub>2</sub>"],
+ ans:1,
+ why:["H<sub>2</sub> removes oxygen as water; it does not add OH groups &mdash; Cu(OH)<sub>2</sub> would itself lose water on heating.", "Correct. CuO + H<sub>2</sub> &rarr;(heat) Cu + H<sub>2</sub>O: hot H<sub>2</sub> fully reduces copper oxide to the metal.", "Stops at a partial reduction; with H<sub>2</sub> on heating the reduction goes all the way to metallic Cu.", "Copper does not form a stable CuH<sub>2</sub>; Cu lies in the hydride gap region for binary hydrides of this kind."],
+ sol:"CuO + H<sub>2</sub> &rarr;(&Delta;) Cu(s) + H<sub>2</sub>O.<br>Cu is below H in reactivity, so H<sub>2</sub> reduces its oxide to the metal.<br>Answer: (b).", src:"C9SBVPYQQ19"},
+{id:25, lec:"C9", blk:"C-9 SB SB · Isotopes", topic:"Isotopes differ in mass", t:60,
+ q:"Hydrogen has three isotopes : protium (<sup>1</sup>H), deuterium (<sup>2</sup>H or D) and tritium (<sup>3</sup>H or T). They have nearly same chemical properties but different physical properties. They differ in <i>(&#128221; PYQ: JEE Main 2022 · 28 Jun · Evening)</i>",
+ opts:["Number of protons", "Atomic number", "Electronic configuration", "Atomic mass"],
+ ans:3,
+ why:["All three isotopes have exactly 1 proton &mdash; that is what makes them hydrogen.", "Atomic number = number of protons = 1 for all three; same element, same Z.", "Each has one electron (1s<sup>1</sup>), so the configuration is identical &mdash; which is why chemistry is nearly the same.", "Correct. They differ in neutrons (0, 1, 2), so mass numbers are 1, 2, 3 &mdash; different atomic masses."],
+ sol:"Isotopes: same Z (1 proton, 1 electron), different neutrons.<br>n: H = 0, D = 1, T = 2 &rarr; masses 1, 2, 3 u.<br>Answer: atomic mass (d).", src:"C9SBVPYQQ20"},
+];
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+/* ============================================================
+   ENGINE  v2 — one question at a time · soft per-question timer ·
+   downloadable result page.  Identical across chapters.
+   ============================================================ */
+const BY_ID = {}; QUIZ.forEach(q => BY_ID[q.id] = q);
+const LETTERS = ["A","B","C","D","E","F"];
+const DEFAULT_T = 90;                       // seconds, for a question with no t
+const CH_TITLE = document.querySelector("header.hero h1").textContent.trim();
+const CH_TAG   = CH_TITLE.split("·")[0].trim();
+const DONE_TITLE = "CAT-8 Chemistry Set 1 complete";
+const FILE_TAG = (decodeURIComponent(location.pathname.split("/").pop() || "").replace(/\.html?$/i, "") || CH_TAG + "_Quiz").replace(/[^\w-]+/g, "");
+
+let selected = LECTURES.map(l => l.key);   // all lectures on by default
+let selIds   = [];                          // ids in the chosen lectures
+let round = 0, pool = [], order = {}, picked = {};
+let wrongIds = [], leftIds = [], attempts = {}, history = [];
+let cur = 0, spent = {}, roundSecs = 0, totalSecs = 0, log = [];
+let startedAt = null, autoSaved = false;
+
+function $(id){ return document.getElementById(id); }
+function show(scr){
+  ["intro","quiz","sub","review","done"].forEach(s => $("scr-"+s).classList.add("hide"));
+  $("scr-"+scr).classList.remove("hide");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function lecName(key){ const l = LECTURES.find(x => x.key === key); return l ? l.name : key; }
+function countIn(key){ return QUIZ.filter(q => q.lec === key).length; }
+function budget(q){ return q.t || DEFAULT_T; }
+function fmt(s){ s = Math.round(s || 0); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* ---------- lecture picker ---------- */
+function renderPicker(){
+  const box = $("lecPicker");
+  box.innerHTML = "";
+  LECTURES.forEach(l => {
+    const on = selected.indexOf(l.key) !== -1;
+    const lab = document.createElement("label");
+    lab.className = "lecpick" + (on ? " on" : "");
+    lab.id = "lp_" + l.key;
+    lab.onclick = function(e){ if (e.target.tagName !== "INPUT") { e.preventDefault(); } toggleLecture(l.key); };
+    lab.innerHTML = '<input type="checkbox" ' + (on ? "checked" : "") + '>' +
+      '<span><span class="nm">' + l.name + '</span><br><span class="ds">' + l.desc + '</span></span>' +
+      '<span class="ct">' + countIn(l.key) + ' Q</span>';
+    box.appendChild(lab);
+  });
+  const n = QUIZ.filter(q => selected.indexOf(q.lec) !== -1).length;
+  $("selCount").textContent = n + " question" + (n === 1 ? "" : "s") + " selected";
+  $("startBtn").disabled = (n === 0);
+}
+function toggleLecture(key){
+  const i = selected.indexOf(key);
+  if (i === -1) selected.push(key); else selected.splice(i, 1);
+  renderPicker();
+}
+function setAllLectures(on){
+  selected = on ? LECTURES.map(l => l.key) : [];
+  renderPicker();
+}
+
+/* ---------- rounds ---------- */
+function startQuiz(){
+  selIds = QUIZ.filter(q => selected.indexOf(q.lec) !== -1).map(q => q.id);
+  if (!selIds.length) return;
+  round = 0; pool = selIds.slice(); attempts = {}; history = []; log = [];
+  totalSecs = 0; startedAt = new Date(); autoSaved = false;
+  $("pSel").textContent = selIds.length;
+  examStart();
+  nextRound();
+}
+function backToIntro(){
+  examStop();
+  round = 0; pool = []; picked = {}; order = {}; spent = {};
+  wrongIds = []; leftIds = []; attempts = {}; history = []; log = [];
+  renderPicker();
+  show("intro");
+}
+
+function nextRound(){
+  round++;
+  pool.forEach(id => { attempts[id] = (attempts[id] || 0) + 1; });
+  renderPool();
+}
+
+function renderPool(){
+  picked = {}; order = {}; spent = {}; roundSecs = 0; cur = 0;
+  pool.forEach(id => { order[id] = shuffle(BY_ID[id].opts.map((_, k) => k)); });
+  $("pRound").textContent = round;
+  $("pCount").textContent = pool.length;
+  $("pTot").textContent = pool.length;
+  $("pMast").textContent = selIds.length - pool.length;
+  $("pSel").textContent = selIds.length;
+  $("pTime").textContent = "0:00";
+
+  // palette: one button per question, grouped by lecture
+  const pal = $("palette");
+  pal.innerHTML = "";
+  let grp = null, curLec = null;
+  pool.forEach((id, i) => {
+    const q = BY_ID[id];
+    if (q.lec !== curLec){
+      curLec = q.lec;
+      grp = document.createElement("div"); grp.className = "pgrp";
+      grp.innerHTML = '<span class="plab">' + q.lec + '</span>';
+      pal.appendChild(grp);
+    }
+    const b = document.createElement("button");
+    b.className = "pb"; b.id = "pb" + id; b.textContent = i + 1;
+    b.title = q.blk + " · " + q.topic;
+    b.onclick = function(){ showQ(i); };
+    grp.appendChild(b);
+  });
+  showQ(0);
+  updateProgress();
+  show("quiz");
+}
+
+function showQ(i){
+  if (i < 0 || i >= pool.length) return;
+  cur = i;
+  const id = pool[i], q = BY_ID[id];
+  let h = '<div class="sechead" style="margin-top:0">' + lecName(q.lec) + '</div>' +
+          '<div class="q" id="q' + id + '">' +
+          '<div class="qhead"><span class="qnum">Q' + (i + 1) + '</span>' +
+          '<span class="qlec">' + q.lec + '</span>' +
+          '<span class="qtopic">' + q.blk + ' · ' + q.topic + '</span>';
+  if (attempts[id] > 1) h += '<span class="qtopic">· attempt ' + attempts[id] + '</span>';
+  h += '<span class="clock" id="clock" title="time on this question / soft budget">0:00 / ' + fmt(budget(q)) + '</span>' +
+       '</div><div class="qtext">' + q.q + '</div>';
+  order[id].forEach((orig, k) => {
+    const on = picked[id] === orig;
+    h += '<label class="opt' + (on ? ' picked' : '') + '" id="o' + id + '_' + orig + '" onclick="pick(' + id + ',' + orig + ')">' +
+         '<input type="radio" name="q' + id + '"' + (on ? ' checked' : '') + '>' +
+         '<span class="lt">' + LETTERS[k] + '.</span>' +
+         '<span>' + q.opts[orig] + '</span></label>';
+  });
+  h += '</div>';
+  $("qcard").innerHTML = h;
+  $("pCur").textContent = i + 1;
+  $("prevBtn").disabled = (i === 0);
+  $("nextBtn").disabled = (i === pool.length - 1);
+  pool.forEach(x => { const b = $("pb" + x); if (b) b.classList.toggle("cur", x === id); });
+  paintClock();
+}
+
+function pick(id, orig){
+  dirty = true;
+  picked[id] = orig;
+  BY_ID[id].opts.forEach((_, k) => {
+    const el = $("o" + id + "_" + k);
+    if (el) el.classList.toggle("picked", k === orig);
+  });
+  const b = $("pb" + id); if (b) b.classList.add("ans");
+  updateProgress();
+}
+
+function updateProgress(){
+  const n = Object.keys(picked).length, left = pool.length - n;
+  $("pAns").textContent = n;
+  $("pBar").style.width = (pool.length ? (n / pool.length * 100) : 0) + "%";
+  $("submitHint").innerHTML = left
+    ? "<b>" + left + "</b> question" + (left === 1 ? "" : "s") + " still unanswered — unanswered counts as wrong and comes back in the next round."
+    : "Every question in this round has an answer. Submit to see your score and the review.";
+}
+
+/* ---------- soft timer: counts only while the question screen is up ---------- */
+function timerOn(){
+  return examActive && !examPaused && !$("scr-quiz").classList.contains("hide") && !isAway();
+}
+function tick(){
+  if (!timerOn()) return;
+  const id = pool[cur];
+  if (id === undefined) return;
+  spent[id] = (spent[id] || 0) + 1;
+  roundSecs++; totalSecs++;
+  $("pTime").textContent = fmt(roundSecs);
+  paintClock();
+}
+function paintClock(){
+  const id = pool[cur]; if (id === undefined) return;
+  const s = spent[id] || 0, b = budget(BY_ID[id]);
+  const c = $("clock"), card = $("q" + id), pb = $("pb" + id);
+  if (!c) return;
+  c.textContent = fmt(s) + " / " + fmt(b);
+  const over = s >= b, warn = !over && s >= 0.75 * b;
+  c.classList.toggle("warn", warn); c.classList.toggle("over", over);
+  if (card){ card.classList.toggle("warn", warn); card.classList.toggle("over", over); }
+  if (pb) pb.classList.toggle("over", over);
+}
+setInterval(tick, 1000);
+
+document.addEventListener("keydown", e => {
+  if ($("scr-quiz").classList.contains("hide") || examPaused) return;
+  if (e.key === "ArrowRight"){ showQ(cur + 1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft"){ showQ(cur - 1); e.preventDefault(); }
+  else if (/^[1-6]$/.test(e.key)){
+    const id = pool[cur]; if (id === undefined) return;
+    const orig = order[id][+e.key - 1];
+    if (orig !== undefined) pick(id, orig);
+  }
+});
+
+/* ---------- submit → review is compulsory ---------- */
+function submitRound(){
+  wrongIds = []; leftIds = [];
+  let right = 0, slow = 0;
+  pool.forEach(id => {
+    const q = BY_ID[id], secs = spent[id] || 0, b = budget(q);
+    const has = (id in picked), ok = has && picked[id] === q.ans;
+    if (!has) leftIds.push(id);
+    else if (ok) right++;
+    else wrongIds.push(id);
+    if (ok && secs > b) slow++;
+    log.push({ round: round, id: id, pick: has ? picked[id] : null, ok: ok,
+               secs: secs, budget: b, over: secs > b });
+  });
+
+  const missed = wrongIds.concat(leftIds);
+  history.push({ round: round, asked: pool.length, right: right,
+                 wrong: wrongIds.length, left: leftIds.length, secs: roundSecs, slow: slow });
+  pool = pool.filter(id => missed.indexOf(id) !== -1);
+
+  if (pool.length === 0){ finish(); return; }
+
+  $("subTitle").textContent = "Round " + round + " submitted";
+  $("subScore").textContent = right + " / " + history[history.length - 1].asked + " correct";
+  $("subDetail").innerHTML =
+    "<b>" + wrongIds.length + "</b> answered wrong · <b>" + leftIds.length + "</b> left blank · " +
+    "<b>" + (selIds.length - pool.length) + "/" + selIds.length + "</b> of the selection now mastered.<br>" +
+    "Round time <b>" + fmt(roundSecs) + "</b> · <b>" + slow + "</b> correct answer" + (slow === 1 ? "" : "s") +
+    " ran over the time budget.";
+  $("subBtn").textContent = "Review the " + pool.length + " missed question(s) →";
+  show("sub");
+}
+
+function showReview(){
+  $("rvRound").textContent = round;
+  $("rvHead").innerHTML = "Showing the <b>" + wrongIds.length + " wrong</b> and <b>" +
+    leftIds.length + " unanswered</b> question(s). For each one: why the correct option is correct, and why every other option is wrong.";
+  $("rvBtn").textContent = "Re-quiz these " + pool.length + " question(s) →";
+
+  const list = $("rvlist");
+  list.innerHTML = "";
+
+  // correct but over budget — no solutions, just the flag
+  const slowOnes = log.filter(e => e.round === round && e.ok && e.over);
+  if (slowOnes.length){
+    const d = document.createElement("div");
+    d.className = "banner";
+    let h = '<h2>⏱ Correct, but over time (' + slowOnes.length + ')</h2>' +
+            '<div style="font-size:.88rem;color:var(--muted)">Right answer, slow route. Worth a second look at the ⚡ shortcut before the exam.</div>';
+    slowOnes.forEach(e => {
+      const q = BY_ID[e.id];
+      h += '<div class="slowrow"><span class="qlec">' + q.lec + '</span> ' + q.blk + ' · ' + q.topic +
+           ' — <span class="tover">' + fmt(e.secs) + '</span> of ' + fmt(e.budget) + '</div>';
+    });
+    d.innerHTML = h;
+    list.appendChild(d);
+  }
+
+  wrongIds.concat(leftIds).forEach(id => {
+    const q = BY_ID[id];
+    const wasLeft = leftIds.indexOf(id) !== -1;
+    const secs = spent[id] || 0, b = budget(q);
+    const div = document.createElement("div");
+    div.className = "rv" + (wasLeft ? " left" : "");
+    let h = '<div class="qhead"><span class="tagbad' + (wasLeft ? ' tagleft' : '') + '">' +
+            (wasLeft ? 'Left blank' : 'Wrong') + '</span>' +
+            '<span class="qlec">' + q.lec + '</span>' +
+            '<span class="qtopic">' + q.blk + ' · ' + q.topic + '</span></div>' +
+            '<div class="qtext">' + q.q + '</div>' +
+            '<div class="yourans">Your answer: <b>' +
+            (wasLeft ? "— nothing selected —" : q.opts[picked[id]]) + '</b> · ⏱ ' +
+            (secs > b ? '<span class="tover">' + fmt(secs) + '</span>' : fmt(secs)) + ' of ' + fmt(b) + ' budget</div>';
+    order[id].forEach((orig, k) => {
+      const isAns = (orig === q.ans);
+      const isYours = (!wasLeft && picked[id] === orig);
+      h += '<div class="orow' + (isAns ? " correct" : (isYours ? " yours" : "")) + '">' +
+           '<span class="mark">' + (isAns ? "✓" : (isYours ? "✗" : "·")) + '</span>' +
+           '<span class="txt">' + LETTERS[k] + '. ' + q.opts[orig] + '</span>' +
+           (isAns ? ' <b style="color:var(--good);font-size:.8rem">CORRECT</b>' : '') +
+           (isYours ? ' <b style="color:var(--bad);font-size:.8rem">YOUR PICK</b>' : '') +
+           '<span class="why">' + q.why[orig] + '</span></div>';
+    });
+    h += '<div class="sol"><span class="h">Full working</span>' + q.sol + '</div>';
+    div.innerHTML = h;
+    list.appendChild(div);
+  });
+  show("review");
+}
+
+function finish(){
+  const names = selected.map(k => k).join(", ");
+  $("dnTitle").textContent = (selected.length === LECTURES.length)
+    ? DONE_TITLE : "Selection mastered";
+  $("dnLine").innerHTML = "All <b>" + selIds.length + "</b> question(s) across <b>" + names +
+    "</b> answered correctly, in <b>" + round + "</b> round(s) and <b>" + fmt(totalSecs) + "</b>.";
+  $("dnHist").innerHTML = historyTable() + '<p style="margin-top:10px">' + summaryLine() +
+    (leaveCount ? ' <b style="color:var(--bad)">Left the quiz ' + leaveCount + ' time(s).</b>' : '') +
+    '</p><p style="margin-top:6px">A result page has been downloaded for later review — keep it in <b>Quiz/Results/</b>.</p>';
+  examStop();
+  show("done");
+  if (!autoSaved){ autoSaved = true; downloadResult(); }
+}
+
+function historyTable(){
+  let t = '<table><tr><th>Round</th><th>Asked</th><th>Correct</th><th>Wrong</th><th>Blank</th><th>Time</th><th>Correct but slow</th></tr>';
+  history.forEach(h => {
+    t += '<tr><td>' + h.round + '</td><td>' + h.asked + '</td><td>' + h.right +
+         '</td><td>' + h.wrong + '</td><td>' + h.left + '</td><td>' + fmt(h.secs) + '</td><td>' + h.slow + '</td></tr>';
+  });
+  return t + '</table>';
+}
+function summaryLine(){
+  const repeats = Object.keys(attempts).filter(k => attempts[k] > 1).length;
+  const overAny = selIds.filter(id => log.some(e => e.id === id && e.over)).length;
+  return repeats + ' of the ' + selIds.length + ' questions needed more than one attempt; ' +
+         overAny + ' went over the time budget at least once.';
+}
+
+/* ============================================================
+   RESULT PAGE — self-contained HTML, downloaded for later review
+   ============================================================ */
+function buildResultHTML(){
+  const now = new Date();
+  const when = now.toLocaleString();
+  const done = pool.length === 0 && history.length > 0;
+  const lecs = selected.map(k => lecName(k)).join(" · ");
+  const idx = {}; selIds.forEach((id, i) => idx[id] = i + 1);
+  const byId = {}; log.forEach(e => { (byId[e.id] = byId[e.id] || []).push(e); });
+
+  let h = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+    '<title>' + esc(CH_TAG) + ' Quiz Result · ' + esc(when) + '</title>' +
+    '<style>' + document.querySelector("style").textContent +
+    '\n.rs table{width:100%;border-collapse:collapse;font-size:.85rem;margin:8px 0}' +
+    '.rs th,.rs td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}' +
+    '.rs th{background:var(--card2);color:var(--brand2)}' +
+    'tr.miss td{background:var(--bad-bg)} tr.slowq td:first-child{box-shadow:inset 4px 0 0 var(--warn)}' +
+    '.ok{color:var(--good);font-weight:700}.bad{color:var(--bad);font-weight:700}.ovr{color:var(--warn);font-weight:700}' +
+    '.tag{display:inline-block;font-size:.68rem;font-weight:800;border-radius:6px;padding:1px 7px;color:#fff;margin-left:6px}' +
+    '</style></head><body><div class="wrap rs">';
+
+  h += '<header class="hero"><p>ICAD · Chapter Mastery Quiz · result sheet</p><h1>' + CH_TITLE + '</h1>' +
+       '<p>' + esc(when) + ' · ' + (done ? '🏆 mastered' : '⏳ in progress — ' + pool.length + ' question(s) still open') +
+       ' · ' + selIds.length + ' questions · ' + round + ' round(s) · total time ' + fmt(totalSecs) + '</p>' +
+       '<p style="font-size:.82rem">Lectures: ' + lecs + '</p></header>';
+
+  h += '<div class="banner"><h2>Rounds</h2>' + historyTable() + '<p style="margin:8px 0 0;font-size:.9rem">' + summaryLine() +
+       (leaveCount ? ' Left the quiz ' + leaveCount + ' time(s).' : '') + '</p></div>';
+
+  // per-lecture summary
+  h += '<div class="banner"><h2>By lecture</h2><table><tr><th>Lecture</th><th>Q</th><th>Right first time</th><th>Over budget (any round)</th><th>Avg time, 1st attempt</th><th>Total time</th></tr>';
+  selected.forEach(k => {
+    const ids = selIds.filter(id => BY_ID[id].lec === k);
+    if (!ids.length) return;
+    let first = 0, over = 0, firstSecs = 0, tot = 0;
+    ids.forEach(id => {
+      const es = byId[id] || [];
+      if (es.length && es[0].ok) first++;
+      if (es.some(e => e.over)) over++;
+      if (es.length) firstSecs += es[0].secs;
+      es.forEach(e => tot += e.secs);
+    });
+    h += '<tr><td>' + lecName(k) + '</td><td>' + ids.length + '</td><td>' + first + ' / ' + ids.length +
+         ' (' + Math.round(100 * first / ids.length) + '%)</td><td>' + over + '</td><td>' +
+         fmt(ids.length ? firstSecs / ids.length : 0) + '</td><td>' + fmt(tot) + '</td></tr>';
+  });
+  h += '</table></div>';
+
+  // per-question table
+  h += '<div class="banner"><h2>Every question</h2><table><tr><th>#</th><th>Lecture · topic</th><th>Budget</th><th>Round by round</th><th>Status</th></tr>';
+  selIds.forEach(id => {
+    const q = BY_ID[id], es = byId[id] || [];
+    const missed = es.some(e => !e.ok), slow = es.some(e => e.ok && e.over);
+    const cells = es.map(e => 'R' + e.round + ' ' + (e.pick === null ? '<span class="bad">— blank</span>' : (e.ok ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>')) +
+                               ' ' + (e.over ? '<span class="ovr">' + fmt(e.secs) + '</span>' : fmt(e.secs))).join(' · ');
+    const last = es[es.length - 1];
+    const status = !es.length ? 'not reached' : (last.ok ? '<span class="ok">mastered</span>' : '<span class="bad">open</span>');
+    h += '<tr class="' + (missed ? 'miss ' : '') + (slow ? 'slowq' : '') + '"><td>' + idx[id] + '</td><td><span class="qlec">' + q.lec +
+         '</span> ' + q.blk + ' · ' + q.topic + '</td><td>' + fmt(budget(q)) + '</td><td>' + (cells || '—') + '</td><td>' + status + '</td></tr>';
+  });
+  h += '</table><p style="font-size:.8rem;color:var(--muted)">Red rows were missed at least once; an amber bar marks a correct answer that ran over its budget.</p></div>';
+
+  // full revision cards for everything missed at least once
+  const missedIds = selIds.filter(id => (byId[id] || []).some(e => !e.ok));
+  h += '<div class="banner mix"><h2>Revision sheet · ' + missedIds.length + ' question(s) missed at least once</h2>' +
+       '<div style="font-size:.9rem">Options are in the book order here. Every option carries its reason, followed by the full working.</div></div>';
+  missedIds.forEach(id => {
+    const q = BY_ID[id], es = byId[id] || [];
+    h += '<div class="rv"><div class="qhead"><span class="qnum">#' + idx[id] + '</span><span class="qlec">' + q.lec + '</span>' +
+         '<span class="qtopic">' + q.blk + ' · ' + q.topic + ' · budget ' + fmt(budget(q)) + '</span></div>' +
+         '<div class="qtext">' + q.q + '</div>' +
+         '<div class="yourans">' + es.map(e => 'Round ' + e.round + ': ' + (e.pick === null ? 'left blank' : (e.ok ? 'correct' : 'wrong')) + ' in ' + fmt(e.secs)).join(' · ') + '</div>';
+    q.opts.forEach((o, k) => {
+      const isAns = (k === q.ans);
+      const yours = es.filter(e => e.pick === k && !e.ok).map(e => 'R' + e.round);
+      h += '<div class="orow' + (isAns ? ' correct' : (yours.length ? ' yours' : '')) + '">' +
+           '<span class="mark">' + (isAns ? '✓' : (yours.length ? '✗' : '·')) + '</span>' +
+           '<span class="txt">' + LETTERS[k] + '. ' + o + '</span>' +
+           (isAns ? ' <b style="color:var(--good);font-size:.8rem">CORRECT</b>' : '') +
+           (yours.length ? ' <b style="color:var(--bad);font-size:.8rem">YOUR PICK ' + yours.join(', ') + '</b>' : '') +
+           '<span class="why">' + q.why[k] + '</span></div>';
+    });
+    h += '<div class="sol"><span class="h">Full working</span>' + q.sol + '</div></div>';
+  });
+
+  h += '<div class="foot">Generated by ' + esc(CH_TAG) + ' mastery quiz · ' + esc(when) +
+       ' · started ' + esc(startedAt ? startedAt.toLocaleString() : '—') + '</div></div></body></html>';
+  return h;
+}
+
+function downloadResult(){
+  if (!history.length && !Object.keys(picked).length){ return; }
+  const html = buildResultHTML();
+  const d = new Date(), p = n => ("0" + n).slice(-2);
+  const stamp = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  const name = "Result_" + FILE_TAG + "_" + stamp + ".html";   // Result_M8A_Quiz_20261104_183045.html
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+/* ============================================================
+   EXAM LOCK — fullscreen + leave detection
+   Always on. Leaving is only scored if they stay away longer than
+   LEAVE_GRACE_MS. First scored leave warns; every one after that
+   clears the current round. Mastered questions are never touched.
+   ============================================================ */
+const LEAVE_GRACE_MS = 5000;   // come back inside this and it never happened
+
+let examActive = false, examPaused = false, strikes = 0, leaveCount = 0;
+let fsOk = false, dirty = false, pendingLeave = null;
+
+function enterFullscreen(){
+  const el = document.documentElement;
+  if (!el.requestFullscreen) return;                 // unsupported: lock still works, minus fullscreen
+  el.requestFullscreen().then(() => { fsOk = true; }).catch(() => {});
+}
+function examStart(){
+  examActive = true; examPaused = false;
+  strikes = 0; leaveCount = 0; fsOk = false; dirty = false;
+  cancelLeave();
+  enterFullscreen();
+}
+function examStop(){
+  examActive = false; examPaused = false; dirty = false;
+  cancelLeave();
+  $("lockOverlay").classList.add("hide");
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+function restartRound(){ picked = {}; renderPool(); }
+
+/* The single source of truth for "they are not sitting the quiz right now".
+   Alt-Tabbing to another app leaves the tab VISIBLE but unfocused, so
+   document.hidden alone is not enough — hasFocus() is what catches it. */
+function isAway(){
+  return document.hidden || !document.hasFocus() || (fsOk && !document.fullscreenElement);
+}
+function reassess(){
+  if (!examActive || examPaused) return;
+  isAway() ? scheduleLeave() : cancelLeave();
+}
+
+/* away → start the clock. One Alt-Tab fires blur + visibilitychange +
+   fullscreenchange together; the pendingLeave guard collapses them into one. */
+function scheduleLeave(){
+  if (!examActive || examPaused || pendingLeave) return;
+  pendingLeave = setTimeout(commitLeave, LEAVE_GRACE_MS);
+}
+function cancelLeave(){
+  if (pendingLeave){ clearTimeout(pendingLeave); pendingLeave = null; }
+}
+function commitLeave(){
+  pendingLeave = null;
+  if (!examActive || examPaused) return;
+  if (!isAway()) return;              // came back without firing an event — no penalty
+  leaveCount++; strikes++;
+  examPaused = true;
+
+  // the round can only be cleared while the question screen is up — not mid-review
+  const onQuiz  = !$("scr-quiz").classList.contains("hide");
+  const penalty = strikes >= 2 && onQuiz;
+  if (penalty) restartRound();
+
+  $("lockIcon").innerHTML  = penalty ? "&#9940;" : "&#9888;";
+  $("lockTitle").textContent = penalty ? "This round has been restarted" : "You left the quiz";
+  $("lockMsg").innerHTML = penalty
+    ? "You left again, so <b>every answer in this round has been cleared</b> and you sit it again. Questions you had already mastered in earlier rounds are untouched."
+    : "This quiz is meant to be sat in one go, without leaving the window. <b>Leave again and this round restarts</b> \u2014 every answer in it is cleared and you sit it again.";
+  $("lockSub").textContent = "Times you have left: " + leaveCount;
+  $("lockOverlay").classList.remove("hide");
+}
+function resumeQuiz(){
+  $("lockOverlay").classList.add("hide");
+  examPaused = false;
+  cancelLeave();
+  enterFullscreen();
+}
+
+window.addEventListener("blur",  reassess);
+window.addEventListener("focus", reassess);
+document.addEventListener("visibilitychange", reassess);
+document.addEventListener("fullscreenchange", reassess);
+window.addEventListener("beforeunload", e => {
+  if (examActive && dirty){ e.preventDefault(); e.returnValue = ""; return ""; }
+});
+
+renderPicker();
+</script>
+</body>
+</html>

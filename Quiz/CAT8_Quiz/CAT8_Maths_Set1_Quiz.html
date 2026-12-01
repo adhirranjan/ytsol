@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAT-8 Maths · Revision Quiz — Set 1</title>
+<style>
+  :root{
+    --bg:#0f1420; --card:#171e2e; --card2:#1e2739; --ink:#e8edf7; --muted:#9aa7bd;
+    --line:#2a3550; --brand:#5b8cff; --brand2:#7aa2ff; --accent:#25b06b;
+    --formula-bg:#12233a; --formula-line:#3a6ea5;
+    --bad:#e5484d; --bad-bg:#2a1416; --good:#25b06b; --good-bg:#10281b;
+    --warn:#e8a33d; --warn-bg:#2c2210; --chip:#243049; --sel:#1d2f55;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#eef1f7; --card:#ffffff; --card2:#f5f7fb; --ink:#141a27; --muted:#5c6880;
+      --line:#dde3ee; --brand:#2f6bff; --brand2:#2f6bff; --accent:#128a4f;
+      --formula-bg:#eaf1fb; --formula-line:#2f6bff;
+      --bad:#c8383c; --bad-bg:#fdeaeb; --good:#128a4f; --good-bg:#e6f6ec;
+      --warn:#b9791a; --warn-bg:#fdf4e3; --chip:#eef2fa; --sel:#e2ecff; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:900px;margin:0 auto;padding:22px 18px 90px}
+  header.hero{background:linear-gradient(135deg,#1a2a52,#12706a);border-radius:16px;padding:24px 26px;color:#eafff9}
+  header.hero h1{margin:.1rem 0;font-size:1.65rem}
+  header.hero p{margin:4px 0;opacity:.92;font-size:.9rem}
+
+  .bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:10px;padding:11px 2px;margin:14px 0 8px;flex-wrap:wrap}
+  .pill{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 13px;font-size:.8rem;font-weight:700;color:var(--muted)}
+  .pill b{color:var(--ink)}
+  .prog{flex:1 1 160px;height:8px;background:var(--chip);border-radius:999px;overflow:hidden;min-width:120px}
+  .prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+
+  .btn{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:999px;
+    padding:9px 20px;font-size:.9rem;font-weight:700;cursor:pointer}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.go{background:var(--accent);border-color:var(--accent)}
+  .btn.sm{padding:5px 14px;font-size:.8rem}
+  .btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+
+  /* lecture picker */
+  .lecpick{display:block;border:1px solid var(--line);background:var(--card2);border-radius:11px;
+    padding:11px 14px;margin:8px 0;cursor:pointer;display:flex;gap:11px;align-items:flex-start}
+  .lecpick:hover{border-color:var(--brand)}
+  .lecpick.on{background:var(--sel);border-color:var(--brand)}
+  .lecpick input{margin-top:6px;accent-color:var(--brand);flex:none;width:16px;height:16px}
+  .lecpick .nm{font-weight:700;font-size:.95rem}
+  .lecpick .ds{font-size:.82rem;color:var(--muted)}
+  .lecpick .ct{margin-left:auto;flex:none;font-size:.78rem;font-weight:800;color:var(--brand2);
+    background:var(--chip);border-radius:999px;padding:2px 10px;white-space:nowrap}
+
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0;scroll-margin-top:70px}
+  .q.unans{border-color:var(--warn)}
+  /* exam lock */
+  .lock{position:fixed;inset:0;z-index:9999;background:rgba(8,4,6,.975);display:flex;align-items:center;justify-content:center;padding:24px}
+  .lock.hide{display:none}
+  .lockbox{max-width:580px;text-align:center;background:var(--bad-bg);border:2px solid var(--bad);border-radius:14px;padding:30px 26px}
+  .lockicon{font-size:2.8rem;line-height:1}
+  .lockbox h2{margin:10px 0 10px;color:var(--bad);font-size:1.35rem}
+  .lockbox p{margin:0 0 12px;color:var(--ink);font-size:1rem;line-height:1.55}
+  .lockbox .locksub{color:var(--muted);font-size:.85rem;margin-bottom:16px}
+  .qhead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+  .qnum{font-weight:800;color:#fff;background:var(--brand);border-radius:7px;padding:2px 9px;font-size:.76rem}
+  .qlec{font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+  .qtopic{font-size:.76rem;color:var(--muted)}
+  .qtext{font-weight:600;margin:2px 0 12px;font-size:1rem}
+  .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--card2);
+    border-radius:10px;padding:9px 13px;margin:7px 0;cursor:pointer;font-size:.93rem}
+  .opt:hover{border-color:var(--brand)}
+  .opt.picked{background:var(--sel);border-color:var(--brand)}
+  .opt input{margin-top:5px;accent-color:var(--brand);flex:none}
+  .opt .lt{font-weight:800;color:var(--muted);flex:none;width:1.1em}
+  .opt.picked .lt{color:var(--brand2)}
+  .sechead{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;
+    color:var(--brand2);border-bottom:1px solid var(--line);padding:14px 0 6px;margin-top:20px}
+
+  .banner{border-radius:14px;padding:18px 20px;margin:16px 0;border:1px solid var(--line);background:var(--card)}
+  .banner h2{margin:0 0 6px;font-size:1.2rem}
+  .banner.ok{background:var(--good-bg);border-color:var(--good)}
+  .banner.mix{background:var(--warn-bg);border-color:var(--warn)}
+  .banner .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .score{font-size:2rem;font-weight:800;letter-spacing:-.02em}
+
+  .rv{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:14px;padding:16px 18px;margin:14px 0}
+  .rv.left{border-left-color:var(--warn)}
+  .tagbad{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    color:#fff;background:var(--bad);border-radius:6px;padding:2px 8px}
+  .tagleft{background:var(--warn)}
+  .orow{border:1px solid var(--line);border-radius:10px;padding:9px 13px;margin:7px 0;font-size:.92rem;background:var(--card2)}
+  .orow.correct{background:var(--good-bg);border-color:var(--good)}
+  .orow.yours{background:var(--bad-bg);border-color:var(--bad)}
+  .orow .mark{font-weight:800;margin-right:6px}
+  .orow.correct .mark{color:var(--good)} .orow.yours .mark{color:var(--bad)}
+  .orow .txt{font-weight:600}
+  .orow .why{display:block;margin-top:4px;font-size:.87rem;color:var(--muted);font-weight:400}
+  .orow.correct .why,.orow.yours .why{color:var(--ink);opacity:.88}
+  .sol{background:var(--formula-bg);border-left:4px solid var(--formula-line);border-radius:9px;padding:11px 15px;margin:11px 0 0;font-size:.9rem}
+  .sol .h{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--brand2);display:block;margin-bottom:4px}
+  .yourans{font-size:.85rem;color:var(--muted);margin:6px 0 10px}
+
+  .done{text-align:center;padding:40px 20px}
+  .done .big{font-size:3rem}
+  .hist{margin-top:16px;font-size:.85rem;color:var(--muted)}
+  .hist table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.85rem}
+  .hist th,.hist td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+  .hist th{background:var(--card2);color:var(--brand2)}
+  .foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:34px}
+  .hide{display:none}
+  sub,sup{line-height:0}
+  /* v2: palette · single-question view · soft timer */
+  .pal{display:flex;flex-wrap:wrap;gap:10px 18px;margin:10px 0 4px}
+  .pgrp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .plab{font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-right:3px}
+  .pb{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-weight:700;font-size:.8rem;cursor:pointer}
+  .pb:hover{border-color:var(--brand)}
+  .pb.ans{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+  .pb.cur{outline:2px solid var(--brand);outline-offset:1px;color:var(--ink)}
+  .pb.over{box-shadow:inset 0 -3px 0 var(--bad)}
+  .clock{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800;font-size:.82rem;border-radius:999px;padding:2px 11px;background:var(--chip);border:1px solid var(--line);color:var(--muted)}
+  .clock.warn,.q.warn{border-color:var(--warn)} .clock.warn{color:var(--warn);background:var(--warn-bg)}
+  .clock.over,.q.over{border-color:var(--bad)} .clock.over{color:var(--bad);background:var(--bad-bg)}
+  .nav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 14px;flex-wrap:wrap}
+  .nav .mid{font-size:.78rem;color:var(--muted)}
+  .slowrow{font-size:.88rem;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .tover{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p>ICAD · CAT-8 (Mon 28 Dec 2026) · Maths revision</p>
+    <h1>CAT-8 Maths · Set 1</h1>
+    <p id="heroSub">25 fresh book exercises · 14 from LEVEL-5/6 and the Strong Box · 8 JEE PYQs · one of 3 non-overlapping sets · loop until every answer is right.</p>
+  </header>
+
+  <!-- ================= INTRO ================= -->
+  <div id="scr-intro">
+    <div class="banner">
+      <h2>1 · Choose the chapters to be quizzed on</h2>
+      <div style="font-size:.88rem;color:var(--muted)">All chapters are selected by default — that runs the full 25-question set.</div>
+      <div id="lecPicker" style="margin-top:10px"></div>
+      <div class="row">
+        <button class="btn ghost sm" onclick="setAllLectures(true)">Select all</button>
+        <button class="btn ghost sm" onclick="setAllLectures(false)">Clear all</button>
+        <span class="pill" id="selCount">136 questions selected</span>
+      </div>
+    </div>
+    <div class="banner mix">
+      <h2>2 · How the loop works</h2>
+      <ol style="margin:6px 0 0;padding-left:20px;font-size:.92rem">
+        <li>Answer every question in the round and hit <b>Submit</b>.</li>
+        <li>You then go to the <b>review</b> — this step is <b>compulsory</b>, there is no skip.</li>
+        <li>The review shows every question you got <b>wrong</b> or <b>left blank</b>, with why the right option is right <i>and</i> why each wrong option is wrong.</li>
+        <li>You are then <b>re-quizzed on exactly those questions</b>, options reshuffled.</li>
+        <li>This repeats until <b>every selected question is correct</b>.</li>
+        <li>Every question carries a <b>soft time budget</b> (1:00 recall &middot; 1:30 standard &middot; 3:00 calculation). The clock turns amber at 75% and red when over, but <b>never cuts you off</b> &mdash; slow-but-correct answers are flagged in the review.</li>
+        <li>When the selection is mastered a <b>result page is downloaded</b> automatically (rounds, timings, every missed question with its working) &mdash; keep it in <code>Quiz/Results/</code>.</li>
+      </ol>
+      <div class="row"><button class="btn go" id="startBtn" onclick="startQuiz()">Start Quiz →</button></div>
+    </div>
+  </div>
+
+  <!-- ================= QUIZ ================= -->
+  <div id="scr-quiz" class="hide">
+    <div class="bar">
+      <span class="pill">Round <b id="pRound">1</b></span>
+      <span class="pill">Q <b id="pCur">1</b>/<b id="pCount">0</b></span>
+      <span class="pill">Answered <b id="pAns">0</b>/<b id="pTot">0</b></span>
+      <div class="prog"><i id="pBar"></i></div>
+      <span class="pill">Mastered <b id="pMast">0</b>/<b id="pSel">0</b></span>
+      <span class="pill">&#9201; Round <b id="pTime">0:00</b></span>
+    </div>
+    <div class="pal" id="palette"></div>
+    <div id="qcard"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prevBtn" onclick="showQ(cur-1)">&larr; Previous</button>
+      <span class="mid">&larr; &rarr; keys move between questions &middot; 1&ndash;4 picks an option &middot; the clock is a soft budget, it never cuts you off</span>
+      <button class="btn" id="nextBtn" onclick="showQ(cur+1)">Next &rarr;</button>
+    </div>
+    <div class="banner mix" id="submitBox">
+      <h2>Finished?</h2>
+      <div style="font-size:.92rem" id="submitHint"></div>
+      <div class="row"><button class="btn go" onclick="submitRound()">Submit answers</button></div>
+    </div>
+  </div>
+
+  <!-- ================= SUBMITTED (review is compulsory) ================= -->
+  <div id="scr-sub" class="hide">
+    <div class="banner mix">
+      <h2 id="subTitle">Round 1 submitted</h2>
+      <div class="score" id="subScore">—</div>
+      <div id="subDetail" style="font-size:.93rem;margin-top:4px"></div>
+      <div style="margin-top:14px;font-weight:700">Next step: the review. Work through it before the questions come back.</div>
+      <div class="row"><button class="btn go" id="subBtn" onclick="showReview()">Review the missed questions →</button></div>
+    </div>
+  </div>
+
+  <!-- ================= REVIEW ================= -->
+  <div id="scr-review" class="hide">
+    <div class="banner mix">
+      <h2>Review · Round <span id="rvRound">1</span></h2>
+      <div style="font-size:.93rem" id="rvHead"></div>
+    </div>
+    <div id="rvlist"></div>
+    <div class="banner mix">
+      <h2>Ready to try again?</h2>
+      <div style="font-size:.92rem">Only the questions above come back, with the options reshuffled.</div>
+      <div class="row"><button class="btn go" id="rvBtn" onclick="nextRound()">Re-quiz these questions →</button> <button class="btn ghost" onclick="downloadResult()">&#128229; Download result so far</button></div>
+    </div>
+  </div>
+
+  <!-- ================= DONE ================= -->
+  <div id="scr-done" class="hide">
+    <div class="banner ok done">
+      <div class="big">🏆</div>
+      <h2 id="dnTitle">Mastered</h2>
+      <div style="font-size:.95rem" id="dnLine"></div>
+      <div class="hist" id="dnHist"></div>
+      <div class="row" style="justify-content:center">
+        <button class="btn go" onclick="downloadResult()">&#128229; Download result page</button>
+        <button class="btn" onclick="backToIntro()">Choose different chapters</button>
+        <button class="btn ghost" onclick="backToIntro()">Restart</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">ICAD · CAT-8 revision · Maths Set 1 of 3 · every question is an ICAD book exercise not used in the chapter mastery quizzes; each answer was independently re-derived — mismatches against the printed key are flagged &#9888; in the working.</div>
+</div>
+
+<div id="lockOverlay" class="lock hide">
+  <div class="lockbox">
+    <div class="lockicon" id="lockIcon">&#9888;</div>
+    <h2 id="lockTitle">You left the quiz</h2>
+    <p id="lockMsg"></p>
+    <p class="locksub" id="lockSub"></p>
+    <button class="btn go" onclick="resumeQuiz()">Return to the quiz</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   C-6 THERMODYNAMICS — lecture units
+   ============================================================ */
+const LECTURES = [
+  {key:"M12", name:"M-12 Properties of Triangle", desc:"CAT-8 maths, part 1 of 2"},
+  {key:"M13", name:"M-13 Review of Cartesian Co-ordinates", desc:"CAT-8 maths, part 2 of 2"}
+];
+
+const QUIZ = [
+
+/* ---------------- M-12 Properties of Triangle ---------------- */
+{id:1, lec:"M12", blk:"M-12 L-1 L4 · Sine rule", topic:"Largest side opposite largest angle", t:60,
+ q:"In a △ABC, if ∠A = 45°, ∠B = 70°, the largest side of the triangle is",
+ opts:["BC", "AB", "AC", "none of these"],
+ ans:2,
+ why:["BC = a is opposite ∠A = 45°, the smallest angle, so BC is the smallest side.", "AB = c is opposite ∠C = 65°, the middle angle — forgot to compute C = 65° and compare with B = 70°.", "Correct. ∠C = 180° − 45° − 70° = 65°, so ∠B = 70° is largest and the side opposite B is AC.", "The angles are distinct (45°, 70°, 65°), so a unique largest side exists — AC."],
+ sol:"∠C = 180° − 45° − 70° = 65°.<br>Largest angle ∠B = 70° → largest side is opposite B, i.e. b = <b>AC</b> (sine rule: side ∝ sin of opposite angle).", src:"M12L1V4Q10"},
+{id:2, lec:"M12", blk:"M-12 L-1 L6 · Triangle inequality", topic:"Quadratic with triangle sides, real distinct roots", t:180,
+ q:"Let a, b, c be the sides of a triangle. No two of them are equal and λ ∈ R. If the roots of the equation x<sup>2</sup> + 2(a + b + c)x + 3λ(ab + bc + ca) = 0 are real and distinct, then <i>(&#128221; PYQ: IIT-JEE 2006)</i>",
+ opts:["λ &lt; 4/3", "λ &gt; 5/3", "λ ∈ (1/3, 5/3)", "λ ∈ (4/3, 5/3)"],
+ ans:0,
+ why:["Correct. D &gt; 0 forces λ &lt; (t + 2)/3 with t = (a²+b²+c²)/(ab+bc+ca) &lt; 2 (triangle inequality), so λ must be below 4/3.", "Reversed the inequality from D &gt; 0; a large λ makes the discriminant negative, so λ &gt; 5/3 is impossible.", "Not implied: λ = 0 or any negative λ also gives real distinct roots, so λ need not exceed 1/3; and λ near 5/3 is impossible.", "Used the bound t &lt; 2 as a lower limit; in fact (t + 2)/3 &lt; 4/3 so λ can never reach the interval (4/3, 5/3)."],
+ sol:"D &gt; 0: 4(a+b+c)² − 12λ(ab+bc+ca) &gt; 0 ⇒ (a²+b²+c²) + 2S &gt; 3λS, S = ab+bc+ca<br>⇒ λ &lt; (t + 2)/3, where t = (a²+b²+c²)/S<br>Triangle: a &lt; b + c ⇒ a² &lt; ab + ac; adding all three ⇒ a²+b²+c² &lt; 2S ⇒ t &lt; 2<br>So λ &lt; (t + 2)/3 &lt; (2 + 2)/3 = 4/3<br><b>Answer: λ &lt; 4/3</b>", src:"M12L1V6Q3"},
+{id:3, lec:"M12", blk:"M-12 L-1 L6 · Sine rule", topic:"Sine rule on a cevian ratio", t:90,
+ q:"In a triangle ABC, ∠B = π/3 and ∠C = π/4, let D divide BC internally in the ratio 1 : 3. Then sin(∠BAD)/sin(∠CAD) is equal to <i>(&#128221; PYQ: IIT-JEE 1995 Screening)</i>",
+ opts:["1/√6", "1/3", "1/√3", "√(2/3)"],
+ ans:0,
+ why:["Correct. Sine rule in △ABD and △ACD with common AD: sin BAD/sin CAD = (BD sin B)/(DC sin C) = (1/3)(√3/2)(√2) = 1/√6.", "Took the angle ratio equal to the segment ratio BD/DC, ignoring the sin B and sin C factors.", "Used tan B/tan C in place of sin B/sin C: (1/3)·(√3/1) = 1/√3.", "Dropped the 1/2 of sin 60° (took it as √3): (1/3)·√3·√2 = √6/3 = √(2/3)."],
+ sol:"△ABD: BD/sin(BAD) = AD/sin B ⇒ sin(BAD) = BD sin B/AD<br>△ACD: DC/sin(CAD) = AD/sin C ⇒ sin(CAD) = DC sin C/AD<br>Ratio = (BD/DC)(sin B/sin C) = (1/3)·(√3/2)/(1/√2) = (1/3)(√6/2) = √6/6 = 1/√6<br><b>Answer: 1/√6</b>", src:"M12L1V6Q6"},
+{id:4, lec:"M12", blk:"M-12 L-2 L4 · Napier/Mollweide", topic:"Mollweide condition gives angle A", t:90,
+ q:"If in a triangle ABC, in the usual notation, 2a cos((B − C)/2) = b + c and B ≠ C, then the measure of the angle A is",
+ opts:["π/3", "π/4", "π/6", "π/2"],
+ ans:0,
+ why:["Correct. Mollweide: (b + c)/a = cos((B − C)/2)/sin(A/2); equating with 2cos((B − C)/2) gives sin(A/2) = 1/2, A/2 = π/6, A = π/3.", "Check fails: A = π/4 gives sin(π/8) ≈ 0.383, so (b + c)/a ≈ 2.61cos((B − C)/2), not 2cos((B − C)/2).", "Stops at A/2 = π/6 and forgets to double the half-angle to get A.", "Check fails: A = π/2 gives sin(π/4) = 1/√2, so the factor would be √2, not 2 — comes from using the cosine form of Mollweide by mistake."],
+ sol:"Mollweide: (b + c)/a = cos((B − C)/2)/sin(A/2).<br>Given (b + c)/a = 2cos((B − C)/2); cos((B − C)/2) ≠ 0 can be cancelled.<br>1/sin(A/2) = 2 → sin(A/2) = 1/2 → A/2 = π/6 → <b>A = π/3</b>.", src:"M12L2V4Q9"},
+{id:5, lec:"M12", blk:"M-12 L-2 L5 · Heron's formula", topic:"Heron's formula, triangle type", t:90,
+ q:"The perimetre of a triangle is 16 cm. One of the sides is of length 6 cm. If the area of the triangle is 12 sq. cm, then the triangle is",
+ opts:["Right angled", "Isosceles", "Equilateral", "Scalene"],
+ ans:1,
+ why:["Sides come out 5, 5, 6 and 5² + 5² = 50 ≠ 36, so no right angle; guessing from the area 12 = (1/2)·6·4 misleads.", "Correct. Heron gives bc = 25 with b + c = 10, so b = c = 5: sides 5, 5, 6.", "Needs all sides 16/3; one side is given as 6, so the triangle cannot be equilateral.", "Assumed b ≠ c without solving; b + c = 10 and bc = 25 force b = c = 5."],
+ sol:"s = 8, a = 6 ⇒ s − a = 2<br>Δ² = s(s−a)(s−b)(s−c) ⇒ 144 = 8·2·(8−b)(8−c) ⇒ (8−b)(8−c) = 9<br>b + c = 10 ⇒ 64 − 8(10) + bc = 9 ⇒ bc = 25<br>b, c roots of x² − 10x + 25 = 0 ⇒ b = c = 5<br><b>Sides 5, 5, 6 ⇒ Isosceles</b>", src:"M12L2V5Q8"},
+{id:6, lec:"M12", blk:"M-12 L-3 L4 · Sine rule", topic:"Data that fails to determine a triangle", t:90,
+ q:"Which of the following pieces of data does not uniquely determine an acute-angled triangle ABC (R being the radius of the circumcircle)? <i>(&#128221; PYQ: IIT-JEE 2002 Screening)</i>",
+ opts:["a, sin A, sin B", "a, b, c", "a, sin B, R", "a, sin A, R"],
+ ans:3,
+ why:["Acute triangle: sin A, sin B fix A and B, hence C; with side a the sine rule fixes b and c — unique.", "Three sides always fix a triangle (SSS) — unique.", "sin A = a/(2R) fixes A, sin B fixes B, so C is known; with a the triangle is fixed — unique.", "Correct. a = 2R sin A, so a, sin A, R carry only one independent fact (angle A and one side); B and C remain free."],
+ sol:"Sine rule: a/sin A = 2R.<br>(a) A, B known (acute) → C known; a fixes scale → unique.<br>(b) SSS → unique.<br>(c) sin A = a/2R → A; B given → unique.<br>(d) a = 2R sin A is the same relation — only A and a are known, B is free.<br>Answer: <b>a, sin A, R</b>.", src:"M12L3V4Q5"},
+{id:7, lec:"M12", blk:"M-12 L-4 L4 · Heights & distances", topic:"Pole height from two elevations", t:90,
+ q:"From a point on the level ground, the angle of elevation of the top of a pole is 30°. On moving 20 metres nearer, the angle of elevation is 45°. Then the height of the pole in metres is",
+ opts:["10(√3 − 1)", "10(√3 + 1)", "15", "20"],
+ ans:1,
+ why:["Sign slip while rationalising: 20/(√3 − 1) = 20(√3 + 1)/2 = 10(√3 + 1), not 10(√3 − 1) (≈ 7.3 m, too small).", "Correct. h√3 − h = 20 → h = 20/(√3 − 1) = 10(√3 + 1) ≈ 27.3 m.", "Guess-type answer; no consistent use of tan 30° = 1/√3 and tan 45° = 1 gives 15.", "Treats the 20 m shift as the height (as if the first point were at the foot); h = 20 would need x − 20 = 20 and x = 20√3, which conflict."],
+ sol:"Let height h, nearer distance h (tan 45° = 1), farther distance h√3 (tan 30° = 1/√3).<br>h√3 − h = 20 → h = 20/(√3 − 1) = 20(√3 + 1)/2 = <b>10(√3 + 1) m</b>.", src:"M12L4V4Q6"},
+{id:8, lec:"M12", blk:"M-12 L-4 L5 · Heights & distances", topic:"Shadow change and time lapse", t:90,
+ q:"At a particular instant the height of the tower is equal to the length of its shadow. After some time the length of the shadow is √3 times the height of the tower. Then the time lapsed between the two observations in hours is",
+ opts:["1", "1/2", "1/4", "24"],
+ ans:0,
+ why:["Correct. Shadow = h ⇒ sun at 45°; shadow = √3h ⇒ sun at 30°; change 15° and the sun moves 360°/24 = 15° per hour ⇒ 1 hour.", "Used the sun's rate as 30° per hour (360°/12, clock-hand thinking) ⇒ 15°/30° = (1/2) h.", "Used 60° per hour (confusing degrees with minutes) ⇒ 15°/60° = (1/4) h.", "Treated the change as a full day of the sun's motion (360°/15° per hour = 24 h); the sun moves only 15° here."],
+ sol:"tan θ<sub>1</sub> = h/h = 1 ⇒ θ<sub>1</sub> = 45°<br>tan θ<sub>2</sub> = h/(√3h) = 1/√3 ⇒ θ<sub>2</sub> = 30°<br>Change = 15°; sun's rate = 360°/24 h = 15° per hour<br>Time = 15°/15° = 1 hour<br><b>Answer: 1</b>", src:"M12L4V5Q10"},
+{id:9, lec:"M12", blk:"M-12 L-4 L5 · Heights & distances", topic:"Inclined pole shadow", t:90,
+ q:"The length of the shadow of a pole inclined at 10° to the vertical towards the sun is 2.05 meters, when the elevation of the sun is 38°. The length of the pole is",
+ opts:["2.05sin38°/sin42°", "2.05sin42°/sin38°", "2.05cos38°/cos42°", "None of these"],
+ ans:0,
+ why:["Correct. Pole makes 80° with the ground on the sun side, so the angle between pole and shadow is 100°; the sun ray at the shadow tip is 38°, leaving 42° at the pole top. Sine rule: L/sin 38° = 2.05/sin 42°.", "Inverted the sine-rule ratio: matched the pole with the 42° angle instead of the 38° angle opposite it.", "Used cosines in the sine rule; the side-to-opposite-angle relation needs sines.", "A clean sine-rule expression exists among the options: 2.05 sin 38°/sin 42°."],
+ sol:"Foot A, top B, shadow tip C. Pole leans 10° from vertical towards sun ⇒ ∠BAC = 90° + 10° = 100°<br>∠ACB = sun's elevation = 38° ⇒ ∠ABC = 180° − 100° − 38° = 42°<br>Sine rule: AB/sin 38° = AC/sin 42° ⇒ AB = 2.05 sin 38°/sin 42°<br><b>Answer: 2.05 sin38°/sin42°</b>", src:"M12L4V5Q6"},
+{id:10, lec:"M12", blk:"M-12 L-5 L6 · Ambiguous case", topic:"Ambiguous case: difference of areas", t:180,
+ q:"Let ABC and ABC′ be two non-congruent triangles with sides AB = 4, AC = AC′ = 2√2 and angle B = 30°. The absolute value of the difference between the areas of these triangles is <i>(&#128221; PYQ: IIT-JEE 2009 · Paper 2)</i>",
+ opts:["2", "4", "4√3", "8"],
+ ans:1,
+ why:["Took the root difference as only the ± term 2 instead of 2·2 = 4 (|a₁ − a₂| = √D/1 = 4).", "Correct. a² − 4√3a + 8 = 0 ⇒ a = 2√3 ± 2, |a₁ − a₂| = 4; area = (1/2)·a·4·sin 30° = a, so difference = 4.", "Used cos 30° instead of sin 30° in (1/2)ac·sin B, giving area √3a and difference 4√3.", "Dropped the (1/2) in the area formula: area = ac sin B = 2a, difference 8."],
+ sol:"Cosine rule at B: b² = a² + c² − 2ac cos B ⇒ 8 = a² + 16 − 2·a·4·(√3/2)<br>⇒ a² − 4√3a + 8 = 0 ⇒ a = 2√3 ± 2 ⇒ |a₁ − a₂| = 4<br>Area = (1/2)·a·c·sin B = (1/2)·a·4·(1/2) = a<br>|Δ₁ − Δ₂| = |a₁ − a₂| = 4<br><b>Answer: 4</b>", src:"M12L5V6Q10"},
+{id:11, lec:"M12", blk:"M-12 L-6 Sugg · In- & circumradius", topic:"Right triangle: 2(r + R)", t:60,
+ q:"In a △ABC, let ∠C = π/2. If r is the inradius and R is the circumradius of the △ABC, then 2(r + R) equals <i>(&#128221; PYQ: IIT-JEE 2000 Screening)</i>",
+ opts:["c + a", "a + b + c", "a + b", "b + c"],
+ ans:2,
+ why:["Mixes up which side is the hypotenuse: with ∠C = 90°, c is the hypotenuse and cancels out, leaving a + b, not c + a.", "Uses r = s instead of r = s − c (i.e. forgot r = (s − c) tan(C/2) with tan 45° = 1 subtracts c).", "Correct. r = (s − c) tan 45° = (a + b − c)/2 and R = c/2, so 2(r + R) = a + b − c + c = a + b.", "Treats a as the hypotenuse; with ∠C = 90° the hypotenuse is c, so b + c is wrong."],
+ sol:"∠C = 90° → hypotenuse c, R = c/(2 sin 90°) = c/2.<br>r = (s − c) tan(C/2) = s − c = (a + b − c)/2.<br>2(r + R) = (a + b − c) + c = <b>a + b</b>.", src:"M12L6VSuggQ4"},
+{id:12, lec:"M12", blk:"M-12 L-7 L4 · Exradii", topic:"r r₁ + r₂ r₃", t:90,
+ q:"r r<sub>1</sub> + r<sub>2</sub> r<sub>3</sub> =",
+ opts:["ab", "bc", "ac", "a/bc"],
+ ans:1,
+ why:["Pairs the wrong sides: r r<sub>1</sub> + r<sub>2</sub> r<sub>3</sub> is symmetric in b, c (the subscript-1 pair), so the answer excludes a.", "Correct. r r<sub>1</sub> = (s − b)(s − c), r<sub>2</sub> r<sub>3</sub> = s(s − a); sum = 2s<sup>2</sup> − s(a + b + c) + bc = bc.", "Wrong pairing: ac would come from r r<sub>2</sub> + r<sub>1</sub> r<sub>3</sub>, not from r r<sub>1</sub> + r<sub>2</sub> r<sub>3</sub>.", "Dimension check fails: r r<sub>1</sub> + r<sub>2</sub> r<sub>3</sub> is length<sup>2</sup>, while a/bc is 1/length."],
+ sol:"r r<sub>1</sub> = (Δ/s)(Δ/(s − a)) = Δ<sup>2</sup>/(s(s − a)) = (s − b)(s − c).<br>r<sub>2</sub> r<sub>3</sub> = Δ<sup>2</sup>/((s − b)(s − c)) = s(s − a).<br>Sum = s<sup>2</sup> − s(b + c) + bc + s<sup>2</sup> − sa = 2s<sup>2</sup> − 2s · s + bc = <b>bc</b>.<br>Check 3-4-5 (a = 3, b = 4, c = 5): r = 1, r<sub>1</sub> = 2, r<sub>2</sub> = 3, r<sub>3</sub> = 6 → 2 + 18 = 20 = bc.", src:"M12L7V4Q7"},
+{id:13, lec:"M12", blk:"M-12 L-7 L5 · Cyclic quadrilateral", topic:"Cyclic quadrilateral fourth side", t:90,
+ q:"The two adjacent sides of a cyclic quadrilateral are 2 and 5 and the angle between them is 60°. If the third side is 3, the remaining fourth side is",
+ opts:["2", "3", "4", "5"],
+ ans:0,
+ why:["Correct. AC² = 4 + 25 − 20 cos 60° = 19; opposite angle is 120°, so 19 = 9 + x² + 3x ⇒ x² + 3x − 10 = 0 ⇒ x = 2.", "Assumed the quadrilateral is symmetric (fourth side equals third side 3); check: 9 + 9 + 9 = 27 ≠ 19.", "Sign slip in the cosine rule for AC (used + 20 cos 60°): AC² = 39, then 39 = 9 + x² + 3x gives x ≈ 4.2, rounded to 4.", "Forgot cyclic ⇒ opposite angles supplementary and used ∠D = 60°: 19 = 9 + x² − 3x ⇒ x² − 3x − 10 = 0 ⇒ x = 5."],
+ sol:"ABCD cyclic, AB = 2, BC = 5, ∠B = 60°, CD = 3, DA = x<br>AC² = 2² + 5² − 2(2)(5)cos 60° = 19<br>∠D = 180° − 60° = 120° ⇒ AC² = 3² + x² − 2(3)x cos 120° = 9 + x² + 3x<br>19 = 9 + x² + 3x ⇒ x² + 3x − 10 = 0 ⇒ (x + 5)(x − 2) = 0 ⇒ x = 2<br><b>Answer: 2</b>", src:"M12L7V5Q8"},
+
+/* ---------------- M-13 Review of Cartesian Co-ordinates ---------------- */
+{id:14, lec:"M13", blk:"M-13 L-1 L4 · Collinearity", topic:"Collinearity gives a quadratic in p", t:90,
+ q:"The points (p+1, 1), (2p+1, 3), (2p+2, 2p) are collinear if",
+ opts:["p = &minus;1, 2", "p = 1/2, 2", "p = 2, 1", "p = &minus;1/2, 2"],
+ ans:3,
+ why:["Takes the factors of 2p<sup>2</sup> &minus; 3p &minus; 2 as (p + 1)(p &minus; 2): that product is p<sup>2</sup> &minus; p &minus; 2, not the right quadratic.", "Sign slip on the root of 2p + 1 = 0: it gives p = &minus;1/2, not +1/2.", "Gets 2p<sup>2</sup> &minus; 3p + 1 = 0 by a sign error in the constant term; p = 1 actually makes slopes 2 and &minus;1, not collinear.", "Correct. Equal slopes 2/p = (2p &minus; 3)/1 give 2p<sup>2</sup> &minus; 3p &minus; 2 = 0 = (2p + 1)(p &minus; 2), so p = &minus;1/2 or 2."],
+ sol:"Slope of first pair = (3 &minus; 1)/(2p+1 &minus; p &minus; 1) = 2/p.<br>Slope of second pair = (2p &minus; 3)/(2p+2 &minus; 2p &minus; 1) = 2p &minus; 3.<br>Collinear &rArr; 2/p = 2p &minus; 3 &rArr; 2p<sup>2</sup> &minus; 3p &minus; 2 = 0 &rArr; (2p + 1)(p &minus; 2) = 0.<br>p = &minus;1/2 or p = 2 (check p = 2: points (3,1), (5,3), (6,4), all slope 1). Answer (d).", src:"M13L1V4Q2"},
+{id:15, lec:"M13", blk:"M-13 L-1 L4 · Collinearity", topic:"Collinearity (constant coordinate sum)", t:60,
+ q:"The points (a, b+c), (b, c+a) and (c, a+b) are:",
+ opts:["vertices of an equilateral triangle", "collinear points", "vertices of a right angled triangle", "none of these"],
+ ans:1,
+ why:["Only checks that the coordinates look symmetric; symmetry does not make the sides equal, and in fact the points are collinear.", "Correct. For each point x + y = a + b + c, so all three lie on the single line x + y = a + b + c.", "Takes the two slopes as negative reciprocals; in fact every slope is &minus;1, so no right angle exists.", "Misses the shortcut x + y = constant; the determinant is 0, so 'collinear' is a listed, correct option."],
+ sol:"x + y for each point: a + b + c, b + c + a, c + a + b, all equal.<br>So every point lies on the line x + y = a + b + c.<br>(Determinant check: C<sub>1</sub> + C<sub>2</sub> makes a column of (a+b+c), proportional to the column of 1s &rArr; &Delta; = 0.)<br>Collinear. Answer (b).", src:"M13L1V4Q9"},
+{id:16, lec:"M13", blk:"M-13 L-1 L5 · Right triangle", topic:"Right angle at the centre of the unit circle", t:60,
+ q:"If the points O(0, 0), A(cos&alpha;, sin&alpha;), B(cos&beta;, sin&beta;) are the vertices of a right-angled triangle, then |sin((&alpha;&minus;&beta;)/2)| =",
+ opts:["1/2", "1/&radic;2", "1/&radic;3", "none of these"],
+ ans:1,
+ why:["1/2 gives AB = 1, i.e. OAB is equilateral (all sides 1) - angle 60&deg;, not 90&deg;.", "Correct. OA = OB = 1, so the right angle must be at O: AB<sup>2</sup> = 2 &rArr; 4 sin<sup>2</sup>((&alpha;&minus;&beta;)/2) = 2 &rArr; |sin((&alpha;&minus;&beta;)/2)| = 1/&radic;2.", "1/&radic;3 gives AB<sup>2</sup> = 4/3; with OA = OB = 1 Pythagoras needs AB<sup>2</sup> = 2, so this comes from a wrong factor (e.g. using 3 sin<sup>2</sup> instead of 4 sin<sup>2</sup>).", "Assumes the right angle can be at A or B; that would need OB<sup>2</sup> = OA<sup>2</sup> + AB<sup>2</sup>, i.e. AB = 0, so the right angle is forced at O and a definite value exists."],
+ sol:"OA = OB = 1 (both on the unit circle); a right angle at A or B would need AB = 0, so it is at O.<br>AB<sup>2</sup> = OA<sup>2</sup> + OB<sup>2</sup> = 2.<br>AB<sup>2</sup> = 2 &minus; 2cos(&alpha; &minus; &beta;) = 4 sin<sup>2</sup>((&alpha;&minus;&beta;)/2) = 2 &rArr; |sin((&alpha;&minus;&beta;)/2)| = 1/&radic;2 &rarr; (b).", src:"M13L1V5Q5"},
+{id:17, lec:"M13", blk:"M-13 L-1 L6 · Right triangle", topic:"Right angle not at the centre of a circle", t:90,
+ q:"P is the origin (0, 0) and the points X(cos&theta;, sin&theta;), Y(cos&phi;, sin&phi;) lie on the unit circle; P, X, Y form a right-angled triangle. The right angle does not occur at the origin. Which of the following values can |sin((&theta;&minus;&phi;)/2)| take?",
+ opts:["1/2", "1/&radic;2", "1/&radic;3", "none of these"],
+ ans:3,
+ why:["1/2 gives XY = 1, an equilateral triangle PXY (all sides 1) - no right angle at all.", "1/&radic;2 gives XY = &radic;2, which makes the right angle at P (the origin) - the case the question excludes.", "1/&radic;3 gives XY = 2/&radic;3; checking Pythagoras with PX = PY = 1 fails at every vertex.", "Correct. PX = PY = 1; a right angle at X would need PY<sup>2</sup> = PX<sup>2</sup> + XY<sup>2</sup>, i.e. XY = 0 - impossible. Same at Y, so no valid value exists."],
+ sol:"PX = PY = 1 (radii); XY = 2|sin((&theta;&minus;&phi;)/2)|.<br>Right angle at X: PY<sup>2</sup> = PX<sup>2</sup> + XY<sup>2</sup> &rArr; 1 = 1 + XY<sup>2</sup> &rArr; XY = 0 &rArr; X = Y - not a triangle. Same at Y.<br>Only possible right angle is at P (giving 1/&radic;2), which is excluded.<br>&rArr; none of these &rarr; (d).", src:"M13L1V6Q3"},
+{id:18, lec:"M13", blk:"M-13 L-1 L6 · Area by determinant", topic:"Determinant equals twice the signed area", t:60,
+ q:"If the determinant |x<sub>1</sub> y<sub>1</sub> 1; x<sub>2</sub> y<sub>2</sub> 1; x<sub>3</sub> y<sub>3</sub> 1| = |a<sub>1</sub> b<sub>1</sub> 1; a<sub>2</sub> b<sub>2</sub> 1; a<sub>3</sub> b<sub>3</sub> 1|, then the two triangles with vertices (x<sub>1</sub>,y<sub>1</sub>), (x<sub>2</sub>,y<sub>2</sub>), (x<sub>3</sub>,y<sub>3</sub>) and (a<sub>1</sub>,b<sub>1</sub>), (a<sub>2</sub>,b<sub>2</sub>), (a<sub>3</sub>,b<sub>3</sub>) are",
+ opts:["equal in area", "similar", "congruent", "none of these"],
+ ans:0,
+ why:["Correct. Each determinant equals 2 &times; (signed area); equal determinants &rArr; equal areas.", "Equal area says nothing about angles: a 1&times;4 right triangle and a 2&times;2 right triangle both have area 2 but are not similar.", "Congruence needs equal sides; triangles with base 4, height 1 and base 2, height 2 have equal determinants but different sides.", "Overlooks that the determinant is exactly twice the signed area, so equality of area is always guaranteed."],
+ sol:"Area = (1/2)|det[x<sub>i</sub> y<sub>i</sub> 1]|, so det = &plusmn;2&middot;Area.<br>Equal determinants &rArr; equal (signed) areas &rArr; triangles are equal in area &rarr; (a).<br>Counter-example for (b)/(c): (0,0),(4,0),(0,1) and (0,0),(2,0),(0,2) both give det = 4 but are neither similar nor congruent.", src:"M13L1V6Q6"},
+{id:19, lec:"M13", blk:"M-13 L-2 L4 · Orthocentre", topic:"Orthocentre of a right triangle", t:60,
+ q:"The vertices of a triangle are (6, 0), (0, 6) and (6, 6). Then the orthocentre is",
+ opts:["(6, 0)", "(0, 6)", "(6, 6)", "None of these"],
+ ans:2,
+ why:["(6, 0) is an acute-angle vertex; the angle there is 45&deg;, not the right angle, so altitudes do not meet there.", "(0, 6) is also a 45&deg; vertex; picking it confuses which vertex carries the right angle.", "Correct. At (6, 6) one side is vertical (to (6, 0)) and one horizontal (to (0, 6)), so the right angle is there and the orthocentre is that vertex.", "Overlooks the right-angle rule: the orthocentre of a right triangle is the right-angled vertex, which is listed."],
+ sol:"Side (6,6)&ndash;(6,0) is vertical (x = 6); side (6,6)&ndash;(0,6) is horizontal (y = 6).<br>So &ang; at (6, 6) = 90&deg;.<br>In a right triangle the two legs are themselves altitudes &rArr; they meet at the right-angle vertex.<br>Orthocentre = (6, 6). Answer (c).", src:"M13L2V4Q7"},
+{id:20, lec:"M13", blk:"M-13 L-2 L6 · Euler line", topic:"Euler line and a diameter", t:90,
+ q:"Let the orthocentre and centroid of a triangle be A(&minus;3, 5) and B(3, 3), respectively. If C is the circumcentre of this triangle, then the radius of the circle having line segment AC as diameter is <i>(&#128221; PYQ: JEE Main 2018 (Offline))</i>",
+ opts:["3&radic;5/2", "&radic;10", "2&radic;10", "3&radic;(5/2)"],
+ ans:3,
+ why:["Arithmetic slip in the circumcentre or in AC<sup>2</sup> (getting 45 instead of 90); 3&radic;5/2 is half of 3&radic;5, not of the true AC = 3&radic;10.", "Takes the circle on AB (orthocentre to centroid) as diameter: AB = &radic;40 = 2&radic;10, half of it is &radic;10 - wrong segment.", "Treats the centroid as the mid-point of HO: O = 2G &minus; H = (9, 1), AC = &radic;160 = 4&radic;10, radius 2&radic;10 - but G divides HO in 2 : 1, not 1 : 1.", "Correct. G divides HO in 2 : 1, so O = (3G &minus; H)/2 = (6, 2); AC = &radic;(81 + 9) = 3&radic;10, radius = 3&radic;10/2 = 3&radic;(5/2)."],
+ sol:"Euler line: G divides HO in 2 : 1 &rArr; G = (H + 2O)/3 &rArr; O = (3G &minus; H)/2.<br>O = ((9 + 3)/2, (9 &minus; 5)/2) = (6, 2) = C.<br>AC = &radic;((6 + 3)<sup>2</sup> + (2 &minus; 5)<sup>2</sup>) = &radic;90 = 3&radic;10.<br>Radius = AC/2 = 3&radic;10/2 = 3&radic;(5/2) &rarr; (d).", src:"M13L2V6Q5"},
+{id:21, lec:"M13", blk:"M-13 L-3 L4 · Locus", topic:"Locus from distance to an axis vs. the origin", t:90,
+ q:"What is the equation of the locus of a point which moves such that 4 times its distance from the x-axis is the square of its distance from the origin?",
+ opts:["x<sup>2</sup> + y<sup>2</sup> &minus; 4y = 0", "x<sup>2</sup> + y<sup>2</sup> &minus; 4|y| = 0", "x<sup>2</sup> + y<sup>2</sup> &minus; 4x = 0", "x<sup>2</sup> + y<sup>2</sup> &minus; 4|x| = 0"],
+ ans:1,
+ why:["Writes the distance from the x-axis as y instead of |y|, which keeps only the upper circle and loses points with y &lt; 0.", "Correct. Distance from the x-axis is |y|, so 4|y| = x<sup>2</sup> + y<sup>2</sup>, i.e. x<sup>2</sup> + y<sup>2</sup> &minus; 4|y| = 0.", "Uses distance from the y-axis (x) instead of the x-axis, and also drops the modulus.", "Uses |x| (distance from the y-axis) instead of |y| (distance from the x-axis)."],
+ sol:"Let P(h, k). Distance from x-axis = |k|; distance from origin squared = h<sup>2</sup> + k<sup>2</sup>.<br>4|k| = h<sup>2</sup> + k<sup>2</sup>.<br>Locus: x<sup>2</sup> + y<sup>2</sup> &minus; 4|y| = 0 (two circles, centres (0, &plusmn;2), radius 2). Answer (b).", src:"M13L3V4Q6"},
+{id:22, lec:"M13", blk:"M-13 L-3 L6 · Locus of vertex", topic:"Locus of a vertex from a centroid condition", t:90,
+ q:"Let A(2, &minus;3) and B(&minus;2, 1) be vertices of a triangle ABC. If the centroid of this triangle moves on the line 2x + 3y = 1, then the locus of the vertex C is the line: <i>(&#128221; PYQ: AIEEE 2004)</i>",
+ opts:["3x + 2y = 5", "2x &minus; 3y = 7", "2x + 3y = 9", "3x &minus; 2y = 3"],
+ ans:2,
+ why:["Swaps the coefficients of x and y when substituting the centroid into the line.", "Sign slip on the y-part: the centroid's y is (k &minus; 2)/3, and 3&middot;(k &minus; 2)/3 enters with a + sign, not &minus;.", "Correct. G = (h/3, (k &minus; 2)/3); 2(h/3) + 3(k &minus; 2)/3 = 1 &rArr; 2h + 3k &minus; 6 = 3 &rArr; 2x + 3y = 9.", "Swaps the coefficients and also changes the sign of the y-term; the locus must be parallel to 2x + 3y = 1."],
+ sol:"Let C = (h, k). Centroid G = ((2 &minus; 2 + h)/3, (&minus;3 + 1 + k)/3) = (h/3, (k &minus; 2)/3).<br>G on 2x + 3y = 1: 2h/3 + (k &minus; 2) = 1 &rArr; 2h + 3k &minus; 6 = 3.<br>Locus of C: 2x + 3y = 9 &rarr; (c) (a line parallel to the given one, as expected).", src:"M13L3V6Q6"},
+{id:23, lec:"M13", blk:"M-13 L-4 L4 · Shift of origin", topic:"Shift of origin to the centre of a circle", t:60,
+ q:"Without change of axes the origin is shifted to (h, k); then from the equation x<sup>2</sup> + y<sup>2</sup> + 6x &minus; 8y + 5 = 0 the terms containing linear powers are missing. The point (h, k) is:",
+ opts:["(&minus;3, 4)", "(3, &minus;4)", "(&minus;3, &minus;4)", "(3, 4)"],
+ ans:0,
+ why:["Correct. x = X + h gives X-coefficient 2h + 6 = 0 &rArr; h = &minus;3; Y-coefficient 2k &minus; 8 = 0 &rArr; k = 4.", "Takes (g, f) = (3, &minus;4) itself instead of the centre (&minus;g, &minus;f); both signs are flipped.", "Flips only the y-sign: k must satisfy 2k &minus; 8 = 0, giving +4, not &minus;4.", "Flips only the x-sign: h must satisfy 2h + 6 = 0, giving &minus;3, not +3."],
+ sol:"Put x = X + h, y = Y + k.<br>X-coefficient: 2h + 6 = 0 &rArr; h = &minus;3; Y-coefficient: 2k &minus; 8 = 0 &rArr; k = 4.<br>(Same as the centre (&minus;g, &minus;f) = (&minus;3, 4) of the circle.)<br>(h, k) = (&minus;3, 4). Answer (a).", src:"M13L4V4Q10"},
+{id:24, lec:"M13", blk:"M-13 L-4 L5 · Section formula", topic:"Harmonic relation of internal and external division", t:90,
+ q:"If C and D are the points of internal and external division of the line segment AB in the same ratio, then AC, AB, AD are in:",
+ opts:["A.P.", "G.P.", "H.P.", "A.G.P."],
+ ans:2,
+ why:["The reciprocals, not the lengths, are in A.P.: 1/AC + 1/AD = 2/AB. AC + AD = 2m<sup>2</sup>AB/(m<sup>2</sup> &minus; n<sup>2</sup>) &ne; 2AB in general.", "AC&middot;AD = m<sup>2</sup>AB<sup>2</sup>/(m<sup>2</sup> &minus; n<sup>2</sup>) &ne; AB<sup>2</sup> in general, so AB is not the geometric mean.", "Correct. AC = m&middot;AB/(m + n), AD = m&middot;AB/(m &minus; n); 1/AC + 1/AD = [(m + n) + (m &minus; n)]/(m&middot;AB) = 2/AB, so AB is the H.M. of AC and AD.", "A.G.P. needs a product of A.P. and G.P. terms; the relation found is purely harmonic, not arithmetico-geometric."],
+ sol:"Let C, D divide AB in m : n internally and externally (m &gt; n).<br>AC = m&middot;AB/(m + n), AD = m&middot;AB/(m &minus; n).<br>1/AC + 1/AD = (m + n)/(m&middot;AB) + (m &minus; n)/(m&middot;AB) = 2/AB.<br>&rArr; 1/AC, 1/AB, 1/AD in A.P. &rArr; AC, AB, AD in H.P. &rarr; (c). (Check m : n = 2 : 1, AB = 3: AC = 2, AD = 6, H.M. = 2&middot;2&middot;6/8 = 3 &check;)", src:"M13L4V5Q7"},
+{id:25, lec:"M13", blk:"M-13 SB SB · Orthocentre", topic:"Area condition for k, then orthocentre", t:180,
+ q:"Let k be an integer such that the triangle with vertices (k, &minus;3k), (5, k) and (&minus;k, 2) has area 28 sq units. Then, the orthocentre of this triangle is at the point: <i>(&#128221; PYQ: JEE Main 2017 (Offline))</i>",
+ opts:["(2, 1/2)", "(2, &minus;1/2)", "(1, 3/4)", "(1, &minus;3/4)"],
+ ans:0,
+ why:["Correct. Area gives 5k<sup>2</sup> + 13k + 10 = 56 &rArr; k = 2; vertices (2, &minus;6), (5, 2), (&minus;2, 2); altitudes x = 2 and y &minus; 2 = (1/2)(x &minus; 5) meet at (2, 1/2).", "Sign slip in the altitude through B: writing y + 2 = (1/2)(x &minus; 5) (B's y taken as &minus;2) gives y = &minus;2 + 3/2 = &minus;1/2 at x = 2.", "Wrong altitude from A: x = 1 ignores that BC (y = 2) is horizontal, so the altitude from A(2, &minus;6) is the vertical line x = 2.", "Wrong vertical altitude (x = 1 instead of x = 2) combined with a sign slip in the second altitude; both are off for the triangle with k = 2."],
+ sol:"Area: (1/2)|k(k &minus; 2) + 5(2 + 3k) &minus; k(&minus;3k &minus; k)| = (1/2)|5k<sup>2</sup> + 13k + 10| = 28.<br>5k<sup>2</sup> + 13k &minus; 46 = 0 &rArr; k = (&minus;13 &plusmn; 33)/10 &rArr; k = 2 (integer); the case = &minus;56 has negative discriminant.<br>Vertices A(2, &minus;6), B(5, 2), C(&minus;2, 2). BC is horizontal &rArr; altitude from A: x = 2.<br>Slope AC = (2 + 6)/(&minus;2 &minus; 2) = &minus;2 &rArr; altitude from B: y &minus; 2 = (1/2)(x &minus; 5).<br>At x = 2: y = 2 &minus; 3/2 = 1/2 &rArr; H = (2, 1/2) &rarr; (a).", src:"M13SBVPYQQ4"},
+];
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+/* ============================================================
+   ENGINE  v2 — one question at a time · soft per-question timer ·
+   downloadable result page.  Identical across chapters.
+   ============================================================ */
+const BY_ID = {}; QUIZ.forEach(q => BY_ID[q.id] = q);
+const LETTERS = ["A","B","C","D","E","F"];
+const DEFAULT_T = 90;                       // seconds, for a question with no t
+const CH_TITLE = document.querySelector("header.hero h1").textContent.trim();
+const CH_TAG   = CH_TITLE.split("·")[0].trim();
+const DONE_TITLE = "CAT-8 Maths Set 1 complete";
+const FILE_TAG = (decodeURIComponent(location.pathname.split("/").pop() || "").replace(/\.html?$/i, "") || CH_TAG + "_Quiz").replace(/[^\w-]+/g, "");
+
+let selected = LECTURES.map(l => l.key);   // all lectures on by default
+let selIds   = [];                          // ids in the chosen lectures
+let round = 0, pool = [], order = {}, picked = {};
+let wrongIds = [], leftIds = [], attempts = {}, history = [];
+let cur = 0, spent = {}, roundSecs = 0, totalSecs = 0, log = [];
+let startedAt = null, autoSaved = false;
+
+function $(id){ return document.getElementById(id); }
+function show(scr){
+  ["intro","quiz","sub","review","done"].forEach(s => $("scr-"+s).classList.add("hide"));
+  $("scr-"+scr).classList.remove("hide");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function lecName(key){ const l = LECTURES.find(x => x.key === key); return l ? l.name : key; }
+function countIn(key){ return QUIZ.filter(q => q.lec === key).length; }
+function budget(q){ return q.t || DEFAULT_T; }
+function fmt(s){ s = Math.round(s || 0); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* ---------- lecture picker ---------- */
+function renderPicker(){
+  const box = $("lecPicker");
+  box.innerHTML = "";
+  LECTURES.forEach(l => {
+    const on = selected.indexOf(l.key) !== -1;
+    const lab = document.createElement("label");
+    lab.className = "lecpick" + (on ? " on" : "");
+    lab.id = "lp_" + l.key;
+    lab.onclick = function(e){ if (e.target.tagName !== "INPUT") { e.preventDefault(); } toggleLecture(l.key); };
+    lab.innerHTML = '<input type="checkbox" ' + (on ? "checked" : "") + '>' +
+      '<span><span class="nm">' + l.name + '</span><br><span class="ds">' + l.desc + '</span></span>' +
+      '<span class="ct">' + countIn(l.key) + ' Q</span>';
+    box.appendChild(lab);
+  });
+  const n = QUIZ.filter(q => selected.indexOf(q.lec) !== -1).length;
+  $("selCount").textContent = n + " question" + (n === 1 ? "" : "s") + " selected";
+  $("startBtn").disabled = (n === 0);
+}
+function toggleLecture(key){
+  const i = selected.indexOf(key);
+  if (i === -1) selected.push(key); else selected.splice(i, 1);
+  renderPicker();
+}
+function setAllLectures(on){
+  selected = on ? LECTURES.map(l => l.key) : [];
+  renderPicker();
+}
+
+/* ---------- rounds ---------- */
+function startQuiz(){
+  selIds = QUIZ.filter(q => selected.indexOf(q.lec) !== -1).map(q => q.id);
+  if (!selIds.length) return;
+  round = 0; pool = selIds.slice(); attempts = {}; history = []; log = [];
+  totalSecs = 0; startedAt = new Date(); autoSaved = false;
+  $("pSel").textContent = selIds.length;
+  examStart();
+  nextRound();
+}
+function backToIntro(){
+  examStop();
+  round = 0; pool = []; picked = {}; order = {}; spent = {};
+  wrongIds = []; leftIds = []; attempts = {}; history = []; log = [];
+  renderPicker();
+  show("intro");
+}
+
+function nextRound(){
+  round++;
+  pool.forEach(id => { attempts[id] = (attempts[id] || 0) + 1; });
+  renderPool();
+}
+
+function renderPool(){
+  picked = {}; order = {}; spent = {}; roundSecs = 0; cur = 0;
+  pool.forEach(id => { order[id] = shuffle(BY_ID[id].opts.map((_, k) => k)); });
+  $("pRound").textContent = round;
+  $("pCount").textContent = pool.length;
+  $("pTot").textContent = pool.length;
+  $("pMast").textContent = selIds.length - pool.length;
+  $("pSel").textContent = selIds.length;
+  $("pTime").textContent = "0:00";
+
+  // palette: one button per question, grouped by lecture
+  const pal = $("palette");
+  pal.innerHTML = "";
+  let grp = null, curLec = null;
+  pool.forEach((id, i) => {
+    const q = BY_ID[id];
+    if (q.lec !== curLec){
+      curLec = q.lec;
+      grp = document.createElement("div"); grp.className = "pgrp";
+      grp.innerHTML = '<span class="plab">' + q.lec + '</span>';
+      pal.appendChild(grp);
+    }
+    const b = document.createElement("button");
+    b.className = "pb"; b.id = "pb" + id; b.textContent = i + 1;
+    b.title = q.blk + " · " + q.topic;
+    b.onclick = function(){ showQ(i); };
+    grp.appendChild(b);
+  });
+  showQ(0);
+  updateProgress();
+  show("quiz");
+}
+
+function showQ(i){
+  if (i < 0 || i >= pool.length) return;
+  cur = i;
+  const id = pool[i], q = BY_ID[id];
+  let h = '<div class="sechead" style="margin-top:0">' + lecName(q.lec) + '</div>' +
+          '<div class="q" id="q' + id + '">' +
+          '<div class="qhead"><span class="qnum">Q' + (i + 1) + '</span>' +
+          '<span class="qlec">' + q.lec + '</span>' +
+          '<span class="qtopic">' + q.blk + ' · ' + q.topic + '</span>';
+  if (attempts[id] > 1) h += '<span class="qtopic">· attempt ' + attempts[id] + '</span>';
+  h += '<span class="clock" id="clock" title="time on this question / soft budget">0:00 / ' + fmt(budget(q)) + '</span>' +
+       '</div><div class="qtext">' + q.q + '</div>';
+  order[id].forEach((orig, k) => {
+    const on = picked[id] === orig;
+    h += '<label class="opt' + (on ? ' picked' : '') + '" id="o' + id + '_' + orig + '" onclick="pick(' + id + ',' + orig + ')">' +
+         '<input type="radio" name="q' + id + '"' + (on ? ' checked' : '') + '>' +
+         '<span class="lt">' + LETTERS[k] + '.</span>' +
+         '<span>' + q.opts[orig] + '</span></label>';
+  });
+  h += '</div>';
+  $("qcard").innerHTML = h;
+  $("pCur").textContent = i + 1;
+  $("prevBtn").disabled = (i === 0);
+  $("nextBtn").disabled = (i === pool.length - 1);
+  pool.forEach(x => { const b = $("pb" + x); if (b) b.classList.toggle("cur", x === id); });
+  paintClock();
+}
+
+function pick(id, orig){
+  dirty = true;
+  picked[id] = orig;
+  BY_ID[id].opts.forEach((_, k) => {
+    const el = $("o" + id + "_" + k);
+    if (el) el.classList.toggle("picked", k === orig);
+  });
+  const b = $("pb" + id); if (b) b.classList.add("ans");
+  updateProgress();
+}
+
+function updateProgress(){
+  const n = Object.keys(picked).length, left = pool.length - n;
+  $("pAns").textContent = n;
+  $("pBar").style.width = (pool.length ? (n / pool.length * 100) : 0) + "%";
+  $("submitHint").innerHTML = left
+    ? "<b>" + left + "</b> question" + (left === 1 ? "" : "s") + " still unanswered — unanswered counts as wrong and comes back in the next round."
+    : "Every question in this round has an answer. Submit to see your score and the review.";
+}
+
+/* ---------- soft timer: counts only while the question screen is up ---------- */
+function timerOn(){
+  return examActive && !examPaused && !$("scr-quiz").classList.contains("hide") && !isAway();
+}
+function tick(){
+  if (!timerOn()) return;
+  const id = pool[cur];
+  if (id === undefined) return;
+  spent[id] = (spent[id] || 0) + 1;
+  roundSecs++; totalSecs++;
+  $("pTime").textContent = fmt(roundSecs);
+  paintClock();
+}
+function paintClock(){
+  const id = pool[cur]; if (id === undefined) return;
+  const s = spent[id] || 0, b = budget(BY_ID[id]);
+  const c = $("clock"), card = $("q" + id), pb = $("pb" + id);
+  if (!c) return;
+  c.textContent = fmt(s) + " / " + fmt(b);
+  const over = s >= b, warn = !over && s >= 0.75 * b;
+  c.classList.toggle("warn", warn); c.classList.toggle("over", over);
+  if (card){ card.classList.toggle("warn", warn); card.classList.toggle("over", over); }
+  if (pb) pb.classList.toggle("over", over);
+}
+setInterval(tick, 1000);
+
+document.addEventListener("keydown", e => {
+  if ($("scr-quiz").classList.contains("hide") || examPaused) return;
+  if (e.key === "ArrowRight"){ showQ(cur + 1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft"){ showQ(cur - 1); e.preventDefault(); }
+  else if (/^[1-6]$/.test(e.key)){
+    const id = pool[cur]; if (id === undefined) return;
+    const orig = order[id][+e.key - 1];
+    if (orig !== undefined) pick(id, orig);
+  }
+});
+
+/* ---------- submit → review is compulsory ---------- */
+function submitRound(){
+  wrongIds = []; leftIds = [];
+  let right = 0, slow = 0;
+  pool.forEach(id => {
+    const q = BY_ID[id], secs = spent[id] || 0, b = budget(q);
+    const has = (id in picked), ok = has && picked[id] === q.ans;
+    if (!has) leftIds.push(id);
+    else if (ok) right++;
+    else wrongIds.push(id);
+    if (ok && secs > b) slow++;
+    log.push({ round: round, id: id, pick: has ? picked[id] : null, ok: ok,
+               secs: secs, budget: b, over: secs > b });
+  });
+
+  const missed = wrongIds.concat(leftIds);
+  history.push({ round: round, asked: pool.length, right: right,
+                 wrong: wrongIds.length, left: leftIds.length, secs: roundSecs, slow: slow });
+  pool = pool.filter(id => missed.indexOf(id) !== -1);
+
+  if (pool.length === 0){ finish(); return; }
+
+  $("subTitle").textContent = "Round " + round + " submitted";
+  $("subScore").textContent = right + " / " + history[history.length - 1].asked + " correct";
+  $("subDetail").innerHTML =
+    "<b>" + wrongIds.length + "</b> answered wrong · <b>" + leftIds.length + "</b> left blank · " +
+    "<b>" + (selIds.length - pool.length) + "/" + selIds.length + "</b> of the selection now mastered.<br>" +
+    "Round time <b>" + fmt(roundSecs) + "</b> · <b>" + slow + "</b> correct answer" + (slow === 1 ? "" : "s") +
+    " ran over the time budget.";
+  $("subBtn").textContent = "Review the " + pool.length + " missed question(s) →";
+  show("sub");
+}
+
+function showReview(){
+  $("rvRound").textContent = round;
+  $("rvHead").innerHTML = "Showing the <b>" + wrongIds.length + " wrong</b> and <b>" +
+    leftIds.length + " unanswered</b> question(s). For each one: why the correct option is correct, and why every other option is wrong.";
+  $("rvBtn").textContent = "Re-quiz these " + pool.length + " question(s) →";
+
+  const list = $("rvlist");
+  list.innerHTML = "";
+
+  // correct but over budget — no solutions, just the flag
+  const slowOnes = log.filter(e => e.round === round && e.ok && e.over);
+  if (slowOnes.length){
+    const d = document.createElement("div");
+    d.className = "banner";
+    let h = '<h2>⏱ Correct, but over time (' + slowOnes.length + ')</h2>' +
+            '<div style="font-size:.88rem;color:var(--muted)">Right answer, slow route. Worth a second look at the ⚡ shortcut before the exam.</div>';
+    slowOnes.forEach(e => {
+      const q = BY_ID[e.id];
+      h += '<div class="slowrow"><span class="qlec">' + q.lec + '</span> ' + q.blk + ' · ' + q.topic +
+           ' — <span class="tover">' + fmt(e.secs) + '</span> of ' + fmt(e.budget) + '</div>';
+    });
+    d.innerHTML = h;
+    list.appendChild(d);
+  }
+
+  wrongIds.concat(leftIds).forEach(id => {
+    const q = BY_ID[id];
+    const wasLeft = leftIds.indexOf(id) !== -1;
+    const secs = spent[id] || 0, b = budget(q);
+    const div = document.createElement("div");
+    div.className = "rv" + (wasLeft ? " left" : "");
+    let h = '<div class="qhead"><span class="tagbad' + (wasLeft ? ' tagleft' : '') + '">' +
+            (wasLeft ? 'Left blank' : 'Wrong') + '</span>' +
+            '<span class="qlec">' + q.lec + '</span>' +
+            '<span class="qtopic">' + q.blk + ' · ' + q.topic + '</span></div>' +
+            '<div class="qtext">' + q.q + '</div>' +
+            '<div class="yourans">Your answer: <b>' +
+            (wasLeft ? "— nothing selected —" : q.opts[picked[id]]) + '</b> · ⏱ ' +
+            (secs > b ? '<span class="tover">' + fmt(secs) + '</span>' : fmt(secs)) + ' of ' + fmt(b) + ' budget</div>';
+    order[id].forEach((orig, k) => {
+      const isAns = (orig === q.ans);
+      const isYours = (!wasLeft && picked[id] === orig);
+      h += '<div class="orow' + (isAns ? " correct" : (isYours ? " yours" : "")) + '">' +
+           '<span class="mark">' + (isAns ? "✓" : (isYours ? "✗" : "·")) + '</span>' +
+           '<span class="txt">' + LETTERS[k] + '. ' + q.opts[orig] + '</span>' +
+           (isAns ? ' <b style="color:var(--good);font-size:.8rem">CORRECT</b>' : '') +
+           (isYours ? ' <b style="color:var(--bad);font-size:.8rem">YOUR PICK</b>' : '') +
+           '<span class="why">' + q.why[orig] + '</span></div>';
+    });
+    h += '<div class="sol"><span class="h">Full working</span>' + q.sol + '</div>';
+    div.innerHTML = h;
+    list.appendChild(div);
+  });
+  show("review");
+}
+
+function finish(){
+  const names = selected.map(k => k).join(", ");
+  $("dnTitle").textContent = (selected.length === LECTURES.length)
+    ? DONE_TITLE : "Selection mastered";
+  $("dnLine").innerHTML = "All <b>" + selIds.length + "</b> question(s) across <b>" + names +
+    "</b> answered correctly, in <b>" + round + "</b> round(s) and <b>" + fmt(totalSecs) + "</b>.";
+  $("dnHist").innerHTML = historyTable() + '<p style="margin-top:10px">' + summaryLine() +
+    (leaveCount ? ' <b style="color:var(--bad)">Left the quiz ' + leaveCount + ' time(s).</b>' : '') +
+    '</p><p style="margin-top:6px">A result page has been downloaded for later review — keep it in <b>Quiz/Results/</b>.</p>';
+  examStop();
+  show("done");
+  if (!autoSaved){ autoSaved = true; downloadResult(); }
+}
+
+function historyTable(){
+  let t = '<table><tr><th>Round</th><th>Asked</th><th>Correct</th><th>Wrong</th><th>Blank</th><th>Time</th><th>Correct but slow</th></tr>';
+  history.forEach(h => {
+    t += '<tr><td>' + h.round + '</td><td>' + h.asked + '</td><td>' + h.right +
+         '</td><td>' + h.wrong + '</td><td>' + h.left + '</td><td>' + fmt(h.secs) + '</td><td>' + h.slow + '</td></tr>';
+  });
+  return t + '</table>';
+}
+function summaryLine(){
+  const repeats = Object.keys(attempts).filter(k => attempts[k] > 1).length;
+  const overAny = selIds.filter(id => log.some(e => e.id === id && e.over)).length;
+  return repeats + ' of the ' + selIds.length + ' questions needed more than one attempt; ' +
+         overAny + ' went over the time budget at least once.';
+}
+
+/* ============================================================
+   RESULT PAGE — self-contained HTML, downloaded for later review
+   ============================================================ */
+function buildResultHTML(){
+  const now = new Date();
+  const when = now.toLocaleString();
+  const done = pool.length === 0 && history.length > 0;
+  const lecs = selected.map(k => lecName(k)).join(" · ");
+  const idx = {}; selIds.forEach((id, i) => idx[id] = i + 1);
+  const byId = {}; log.forEach(e => { (byId[e.id] = byId[e.id] || []).push(e); });
+
+  let h = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+    '<title>' + esc(CH_TAG) + ' Quiz Result · ' + esc(when) + '</title>' +
+    '<style>' + document.querySelector("style").textContent +
+    '\n.rs table{width:100%;border-collapse:collapse;font-size:.85rem;margin:8px 0}' +
+    '.rs th,.rs td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}' +
+    '.rs th{background:var(--card2);color:var(--brand2)}' +
+    'tr.miss td{background:var(--bad-bg)} tr.slowq td:first-child{box-shadow:inset 4px 0 0 var(--warn)}' +
+    '.ok{color:var(--good);font-weight:700}.bad{color:var(--bad);font-weight:700}.ovr{color:var(--warn);font-weight:700}' +
+    '.tag{display:inline-block;font-size:.68rem;font-weight:800;border-radius:6px;padding:1px 7px;color:#fff;margin-left:6px}' +
+    '</style></head><body><div class="wrap rs">';
+
+  h += '<header class="hero"><p>ICAD · Chapter Mastery Quiz · result sheet</p><h1>' + CH_TITLE + '</h1>' +
+       '<p>' + esc(when) + ' · ' + (done ? '🏆 mastered' : '⏳ in progress — ' + pool.length + ' question(s) still open') +
+       ' · ' + selIds.length + ' questions · ' + round + ' round(s) · total time ' + fmt(totalSecs) + '</p>' +
+       '<p style="font-size:.82rem">Lectures: ' + lecs + '</p></header>';
+
+  h += '<div class="banner"><h2>Rounds</h2>' + historyTable() + '<p style="margin:8px 0 0;font-size:.9rem">' + summaryLine() +
+       (leaveCount ? ' Left the quiz ' + leaveCount + ' time(s).' : '') + '</p></div>';
+
+  // per-lecture summary
+  h += '<div class="banner"><h2>By lecture</h2><table><tr><th>Lecture</th><th>Q</th><th>Right first time</th><th>Over budget (any round)</th><th>Avg time, 1st attempt</th><th>Total time</th></tr>';
+  selected.forEach(k => {
+    const ids = selIds.filter(id => BY_ID[id].lec === k);
+    if (!ids.length) return;
+    let first = 0, over = 0, firstSecs = 0, tot = 0;
+    ids.forEach(id => {
+      const es = byId[id] || [];
+      if (es.length && es[0].ok) first++;
+      if (es.some(e => e.over)) over++;
+      if (es.length) firstSecs += es[0].secs;
+      es.forEach(e => tot += e.secs);
+    });
+    h += '<tr><td>' + lecName(k) + '</td><td>' + ids.length + '</td><td>' + first + ' / ' + ids.length +
+         ' (' + Math.round(100 * first / ids.length) + '%)</td><td>' + over + '</td><td>' +
+         fmt(ids.length ? firstSecs / ids.length : 0) + '</td><td>' + fmt(tot) + '</td></tr>';
+  });
+  h += '</table></div>';
+
+  // per-question table
+  h += '<div class="banner"><h2>Every question</h2><table><tr><th>#</th><th>Lecture · topic</th><th>Budget</th><th>Round by round</th><th>Status</th></tr>';
+  selIds.forEach(id => {
+    const q = BY_ID[id], es = byId[id] || [];
+    const missed = es.some(e => !e.ok), slow = es.some(e => e.ok && e.over);
+    const cells = es.map(e => 'R' + e.round + ' ' + (e.pick === null ? '<span class="bad">— blank</span>' : (e.ok ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>')) +
+                               ' ' + (e.over ? '<span class="ovr">' + fmt(e.secs) + '</span>' : fmt(e.secs))).join(' · ');
+    const last = es[es.length - 1];
+    const status = !es.length ? 'not reached' : (last.ok ? '<span class="ok">mastered</span>' : '<span class="bad">open</span>');
+    h += '<tr class="' + (missed ? 'miss ' : '') + (slow ? 'slowq' : '') + '"><td>' + idx[id] + '</td><td><span class="qlec">' + q.lec +
+         '</span> ' + q.blk + ' · ' + q.topic + '</td><td>' + fmt(budget(q)) + '</td><td>' + (cells || '—') + '</td><td>' + status + '</td></tr>';
+  });
+  h += '</table><p style="font-size:.8rem;color:var(--muted)">Red rows were missed at least once; an amber bar marks a correct answer that ran over its budget.</p></div>';
+
+  // full revision cards for everything missed at least once
+  const missedIds = selIds.filter(id => (byId[id] || []).some(e => !e.ok));
+  h += '<div class="banner mix"><h2>Revision sheet · ' + missedIds.length + ' question(s) missed at least once</h2>' +
+       '<div style="font-size:.9rem">Options are in the book order here. Every option carries its reason, followed by the full working.</div></div>';
+  missedIds.forEach(id => {
+    const q = BY_ID[id], es = byId[id] || [];
+    h += '<div class="rv"><div class="qhead"><span class="qnum">#' + idx[id] + '</span><span class="qlec">' + q.lec + '</span>' +
+         '<span class="qtopic">' + q.blk + ' · ' + q.topic + ' · budget ' + fmt(budget(q)) + '</span></div>' +
+         '<div class="qtext">' + q.q + '</div>' +
+         '<div class="yourans">' + es.map(e => 'Round ' + e.round + ': ' + (e.pick === null ? 'left blank' : (e.ok ? 'correct' : 'wrong')) + ' in ' + fmt(e.secs)).join(' · ') + '</div>';
+    q.opts.forEach((o, k) => {
+      const isAns = (k === q.ans);
+      const yours = es.filter(e => e.pick === k && !e.ok).map(e => 'R' + e.round);
+      h += '<div class="orow' + (isAns ? ' correct' : (yours.length ? ' yours' : '')) + '">' +
+           '<span class="mark">' + (isAns ? '✓' : (yours.length ? '✗' : '·')) + '</span>' +
+           '<span class="txt">' + LETTERS[k] + '. ' + o + '</span>' +
+           (isAns ? ' <b style="color:var(--good);font-size:.8rem">CORRECT</b>' : '') +
+           (yours.length ? ' <b style="color:var(--bad);font-size:.8rem">YOUR PICK ' + yours.join(', ') + '</b>' : '') +
+           '<span class="why">' + q.why[k] + '</span></div>';
+    });
+    h += '<div class="sol"><span class="h">Full working</span>' + q.sol + '</div></div>';
+  });
+
+  h += '<div class="foot">Generated by ' + esc(CH_TAG) + ' mastery quiz · ' + esc(when) +
+       ' · started ' + esc(startedAt ? startedAt.toLocaleString() : '—') + '</div></div></body></html>';
+  return h;
+}
+
+function downloadResult(){
+  if (!history.length && !Object.keys(picked).length){ return; }
+  const html = buildResultHTML();
+  const d = new Date(), p = n => ("0" + n).slice(-2);
+  const stamp = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  const name = "Result_" + FILE_TAG + "_" + stamp + ".html";   // Result_M8A_Quiz_20261104_183045.html
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+/* ============================================================
+   EXAM LOCK — fullscreen + leave detection
+   Always on. Leaving is only scored if they stay away longer than
+   LEAVE_GRACE_MS. First scored leave warns; every one after that
+   clears the current round. Mastered questions are never touched.
+   ============================================================ */
+const LEAVE_GRACE_MS = 5000;   // come back inside this and it never happened
+
+let examActive = false, examPaused = false, strikes = 0, leaveCount = 0;
+let fsOk = false, dirty = false, pendingLeave = null;
+
+function enterFullscreen(){
+  const el = document.documentElement;
+  if (!el.requestFullscreen) return;                 // unsupported: lock still works, minus fullscreen
+  el.requestFullscreen().then(() => { fsOk = true; }).catch(() => {});
+}
+function examStart(){
+  examActive = true; examPaused = false;
+  strikes = 0; leaveCount = 0; fsOk = false; dirty = false;
+  cancelLeave();
+  enterFullscreen();
+}
+function examStop(){
+  examActive = false; examPaused = false; dirty = false;
+  cancelLeave();
+  $("lockOverlay").classList.add("hide");
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+function restartRound(){ picked = {}; renderPool(); }
+
+/* The single source of truth for "they are not sitting the quiz right now".
+   Alt-Tabbing to another app leaves the tab VISIBLE but unfocused, so
+   document.hidden alone is not enough — hasFocus() is what catches it. */
+function isAway(){
+  return document.hidden || !document.hasFocus() || (fsOk && !document.fullscreenElement);
+}
+function reassess(){
+  if (!examActive || examPaused) return;
+  isAway() ? scheduleLeave() : cancelLeave();
+}
+
+/* away → start the clock. One Alt-Tab fires blur + visibilitychange +
+   fullscreenchange together; the pendingLeave guard collapses them into one. */
+function scheduleLeave(){
+  if (!examActive || examPaused || pendingLeave) return;
+  pendingLeave = setTimeout(commitLeave, LEAVE_GRACE_MS);
+}
+function cancelLeave(){
+  if (pendingLeave){ clearTimeout(pendingLeave); pendingLeave = null; }
+}
+function commitLeave(){
+  pendingLeave = null;
+  if (!examActive || examPaused) return;
+  if (!isAway()) return;              // came back without firing an event — no penalty
+  leaveCount++; strikes++;
+  examPaused = true;
+
+  // the round can only be cleared while the question screen is up — not mid-review
+  const onQuiz  = !$("scr-quiz").classList.contains("hide");
+  const penalty = strikes >= 2 && onQuiz;
+  if (penalty) restartRound();
+
+  $("lockIcon").innerHTML  = penalty ? "&#9940;" : "&#9888;";
+  $("lockTitle").textContent = penalty ? "This round has been restarted" : "You left the quiz";
+  $("lockMsg").innerHTML = penalty
+    ? "You left again, so <b>every answer in this round has been cleared</b> and you sit it again. Questions you had already mastered in earlier rounds are untouched."
+    : "This quiz is meant to be sat in one go, without leaving the window. <b>Leave again and this round restarts</b> \u2014 every answer in it is cleared and you sit it again.";
+  $("lockSub").textContent = "Times you have left: " + leaveCount;
+  $("lockOverlay").classList.remove("hide");
+}
+function resumeQuiz(){
+  $("lockOverlay").classList.add("hide");
+  examPaused = false;
+  cancelLeave();
+  enterFullscreen();
+}
+
+window.addEventListener("blur",  reassess);
+window.addEventListener("focus", reassess);
+document.addEventListener("visibilitychange", reassess);
+document.addEventListener("fullscreenchange", reassess);
+window.addEventListener("beforeunload", e => {
+  if (examActive && dirty){ e.preventDefault(); e.returnValue = ""; return ""; }
+});
+
+renderPicker();
+</script>
+</body>
+</html>

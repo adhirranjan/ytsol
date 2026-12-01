@@ -80,7 +80,11 @@ def sbmanifest(chapters):
             lv = re.search(r"LEVEL[\s-]*(\d+)", h)
             sec = lv.group(1) if lv else "PYQ" if "PREVIOUS" in h else None
             if not sec: continue
-            for num, q, rest in re.findall(r'<td class="num">([^<]*)</td><td class="q">(.*?)</td>(.*?)</tr>', p, re.S):
+            # old pages: <td class="num">N</td><td class="q">…</td>; restyled pages (2026-11): a row anchor in the
+            # number cell and <td class="qcell"><div class="q">…</div><div class="meta-line">…
+            for num, q, rest in re.findall(r'<td class="num">(?:<span[^>]*></span>)?([^<]*)</td><td class="q(?:cell)?">'
+                                           r'(.*?)(?:</td>|<div class="meta-line">)(.*?)</tr>', p, re.S):
+                q = re.sub(r"\s*—\s*<i>\(Level[\s-]*\d+\)</i>", "", q)
                 a = re.search(r'<td class="ans">(.*?)</td>', rest, re.S)
                 out.append({"code": "%sSBV%sQ%s" % (ch, sec, re.sub(r"\D", "", num)), "sec": sec,
                             "num": re.sub(r"\D", "", num), "key": g["strip"](a.group(1)) if a else "",
@@ -120,6 +124,47 @@ def pastmanifest():
     json.dump(meta, io.open(os.path.join(CK, "past_meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print("%d past questions in %d chapter manifests · %s" % (len(meta), len(bylec),
           dict(collections.Counter(m["exam"] for m in meta.values()))))
+
+
+def pastadd(exams):
+    """append NEW exams only (e.g. RT5 CAT7) to manifest/<CH>X.json, past_meta.json and past_assign/<EXAM>.json.
+       pastmanifest() rewrites every exam and would undo pastfix's chapter moves - this never touches old codes.
+       Tolerates the row anchors (<span id="q-..."></span>) that add_row_anchors.py puts in the number cell."""
+    g = load_extractor()
+    mp = os.path.join(CK, "past_meta.json")
+    meta = json.load(io.open(mp, encoding="utf-8"))
+    mans = collections.defaultdict(list)
+    for p in glob.glob(os.path.join(CK, "manifest", "*X.json")):
+        mans[os.path.basename(p)[:-5]] = man(os.path.basename(p)[:-5])
+    os.makedirs(os.path.join(CK, "past_assign"), exist_ok=True)
+    for exam in exams:
+        f = glob.glob(os.path.join(g["ROOT"], "YouTube_Solutions", "ExamPapers_YouTube_Solutions", exam + "-*.html"))[0]
+        t = io.open(f, encoding="utf-8").read()
+        assign = []
+        for st, n, q, rest in re.findall(r'<tr([^>]*)>\s*<td class="num">(?:<span[^>]*></span>)?(\d+).*?</td>\s*'
+                                         r'<td class="q">(.*?)</td>(.*?)</tr>', t, re.S):
+            st = (re.search(r'data-st="(\w*)"', st) or [None, ""])[1]
+            pyq = re.search(r'<span class="paper">(.*?)</span>', q, re.S)
+            q = re.sub(r'<div class="pyq">.*?</div>', "", q, flags=re.S)
+            a = re.search(r'<td class="ans">(.*?)</td>', rest, re.S)
+            ref = g["strip"]((re.search(r'<td class="bookref">(.*?)</td>', rest, re.S) or [None, ""])[1])
+            ch = re.search(r"([PCM]\d+[A-D]?)\s*·", ref)
+            ch = ch.group(1) if ch else "PCM"[(int(n) - 1) // 25] + "0"
+            code = "%sXV%sQ%s" % (ch, exam, n)
+            if any(m["exam"] == exam and m["q"] == int(n) for m in meta.values()): continue
+            mans[ch + "X"].append({"code": code, "sec": exam, "num": n,
+                                   "key": g["strip"](a.group(1)) if a else "", "stem": g["strip"](q)})
+            meta[code] = {"exam": exam, "q": int(n), "st": st, "bookref": ref,
+                          "pyq": g["strip"](pyq.group(1)).replace("📝 PYQ:", "").strip() if pyq else ""}
+            assign.append({"code": code, "lec": ch + "X", "q": int(n), "bookref": ref})
+        json.dump(assign, io.open(os.path.join(CK, "past_assign", exam + ".json"), "w", encoding="utf-8"),
+                  ensure_ascii=False, indent=0)
+        print("%s: %d questions added · results %s" % (exam, len(assign),
+              dict(collections.Counter(meta[a["code"]]["st"] for a in assign))))
+    for l, rows in mans.items():
+        json.dump(sorted(rows, key=lambda r: nat(r["code"])), io.open(os.path.join(CK, "manifest", l + ".json"),
+                  "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(meta, io.open(mp, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 
 
 def rows_of(lec):
@@ -271,6 +316,7 @@ if __name__ == "__main__":
     elif a[0] == "manifest": manifest(set(a[1:]))
     elif a[0] == "sbmanifest": sbmanifest(set(a[1:]))
     elif a[0] == "pastmanifest": pastmanifest()
+    elif a[0] == "pastadd": pastadd(a[1:])
     elif a[0] == "patch": patch(set(a[1:]))
     elif a[0] == "pastfix": pastfix()
     elif a[0] == "status": status()

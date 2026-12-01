@@ -20,7 +20,7 @@ FINAL = not SETN.isdigit()
 SRC   = "%s-%s.html" % (EXAM, SETN) if FINAL else "%s-Mock-Sets.html" % EXAM
 LABEL = "Final Set %s" % SETN.split("-")[-1] if FINAL else "Set %s" % SETN
 STEM_ = "%s-%s" % (EXAM, SETN if FINAL else "Set" + SETN)
-DATE = {"CAT7": "30-11-2026", "RT5": "16-11-2026", "CAT6": "26-10-2026", "RT4": "12-10-2026", "CAT5": "28-09-2026", "RT3": "21-09-2026"}.get(EXAM, "")
+DATE = {"RT6": "14-12-2026", "CAT7": "30-11-2026", "RT5": "16-11-2026", "CAT6": "26-10-2026", "RT4": "12-10-2026", "CAT5": "28-09-2026", "RT3": "21-09-2026"}.get(EXAM, "")
 NICE = EXAM.replace("RT", "RT-").replace("CAT", "CAT-")
 FIGDIR = os.path.join(MP, "figures")
 
@@ -233,6 +233,12 @@ def stem(code):
     # a bare [12] left at the end is the extractor echoing the answer, not an interval
     s = re.sub(r"\s*\[\s*-?[\d.]+\s*\]\s*$", "", s).strip()
     s = SOURCE.sub("", s)
+    # real-paper stems print options as (A) ... (D): lower-case the LAST such run only, so a compound
+    # labelled (A) inside the question text is left alone (209 past-ICAD questions read as option-less)
+    if "(a)" not in s:
+        i = s.rfind("(A)")
+        if i >= 0 and re.fullmatch(r"\(A\).*\(B\).*\(C\).*\(D\).*", s[i:], re.S):
+            s = s[:i] + re.sub(r"\(([A-D])\)", lambda m: "(%s)" % m.group(1).lower(), s[i:])
     s = re.sub(r"\s*\[\s*MULTI(?:PLE)? CORRECT\s*\]", " (one or more options may be correct)", s, flags=re.I)
     if META[code].get("format") == "multi" and "one or more" not in s:   # book-checked type
         s = re.sub(r"\s\(a\)", " (one or more options may be correct) (a)", s, count=1)

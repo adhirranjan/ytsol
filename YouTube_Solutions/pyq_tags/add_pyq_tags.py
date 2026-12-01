@@ -80,7 +80,7 @@ def tag(path, rows):
                     f'<a href="{r["url"]}" target="_blank" rel="noopener">Solution ↗</a></div></td>')
 
         # exam pages may already carry the result overlay (exam_results/add_exam_results.py)
-        parts[i + 1] = re.sub(r'<tr((?: data-st="[cwux]")?)><td class="num">([^<]+)(?:<!--r-->.*?<!--/r-->)?</td><td class="q">.*?</td>',
+        parts[i + 1] = re.sub(r'<tr((?: data-st="[cwux]")?)><td class="num">(?:<span id="q-[^"]*"></span>)?([^<]+)(?:<!--r-->.*?<!--/r-->)?</td><td class="q(?:cell)?">.*?</td>',
                               add, parts[i + 1], flags=re.S)
     open(path, "w", encoding="utf-8").write("".join(parts))
     return done

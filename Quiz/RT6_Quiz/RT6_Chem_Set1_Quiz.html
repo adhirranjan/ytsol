@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RT-6 Chemistry · Revision Quiz — Set 1</title>
+<style>
+  :root{
+    --bg:#0f1420; --card:#171e2e; --card2:#1e2739; --ink:#e8edf7; --muted:#9aa7bd;
+    --line:#2a3550; --brand:#5b8cff; --brand2:#7aa2ff; --accent:#25b06b;
+    --formula-bg:#12233a; --formula-line:#3a6ea5;
+    --bad:#e5484d; --bad-bg:#2a1416; --good:#25b06b; --good-bg:#10281b;
+    --warn:#e8a33d; --warn-bg:#2c2210; --chip:#243049; --sel:#1d2f55;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#eef1f7; --card:#ffffff; --card2:#f5f7fb; --ink:#141a27; --muted:#5c6880;
+      --line:#dde3ee; --brand:#2f6bff; --brand2:#2f6bff; --accent:#128a4f;
+      --formula-bg:#eaf1fb; --formula-line:#2f6bff;
+      --bad:#c8383c; --bad-bg:#fdeaeb; --good:#128a4f; --good-bg:#e6f6ec;
+      --warn:#b9791a; --warn-bg:#fdf4e3; --chip:#eef2fa; --sel:#e2ecff; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:900px;margin:0 auto;padding:22px 18px 90px}
+  header.hero{background:linear-gradient(135deg,#1a2a52,#12706a);border-radius:16px;padding:24px 26px;color:#eafff9}
+  header.hero h1{margin:.1rem 0;font-size:1.65rem}
+  header.hero p{margin:4px 0;opacity:.92;font-size:.9rem}
+
+  .bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:10px;padding:11px 2px;margin:14px 0 8px;flex-wrap:wrap}
+  .pill{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 13px;font-size:.8rem;font-weight:700;color:var(--muted)}
+  .pill b{color:var(--ink)}
+  .prog{flex:1 1 160px;height:8px;background:var(--chip);border-radius:999px;overflow:hidden;min-width:120px}
+  .prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+
+  .btn{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:999px;
+    padding:9px 20px;font-size:.9rem;font-weight:700;cursor:pointer}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.go{background:var(--accent);border-color:var(--accent)}
+  .btn.sm{padding:5px 14px;font-size:.8rem}
+  .btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+
+  /* lecture picker */
+  .lecpick{display:block;border:1px solid var(--line);background:var(--card2);border-radius:11px;
+    padding:11px 14px;margin:8px 0;cursor:pointer;display:flex;gap:11px;align-items:flex-start}
+  .lecpick:hover{border-color:var(--brand)}
+  .lecpick.on{background:var(--sel);border-color:var(--brand)}
+  .lecpick input{margin-top:6px;accent-color:var(--brand);flex:none;width:16px;height:16px}
+  .lecpick .nm{font-weight:700;font-size:.95rem}
+  .lecpick .ds{font-size:.82rem;color:var(--muted)}
+  .lecpick .ct{margin-left:auto;flex:none;font-size:.78rem;font-weight:800;color:var(--brand2);
+    background:var(--chip);border-radius:999px;padding:2px 10px;white-space:nowrap}
+
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0;scroll-margin-top:70px}
+  .q.unans{border-color:var(--warn)}
+  /* exam lock */
+  .lock{position:fixed;inset:0;z-index:9999;background:rgba(8,4,6,.975);display:flex;align-items:center;justify-content:center;padding:24px}
+  .lock.hide{display:none}
+  .lockbox{max-width:580px;text-align:center;background:var(--bad-bg);border:2px solid var(--bad);border-radius:14px;padding:30px 26px}
+  .lockicon{font-size:2.8rem;line-height:1}
+  .lockbox h2{margin:10px 0 10px;color:var(--bad);font-size:1.35rem}
+  .lockbox p{margin:0 0 12px;color:var(--ink);font-size:1rem;line-height:1.55}
+  .lockbox .locksub{color:var(--muted);font-size:.85rem;margin-bottom:16px}
+  .qhead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+  .qnum{font-weight:800;color:#fff;background:var(--brand);border-radius:7px;padding:2px 9px;font-size:.76rem}
+  .qlec{font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+  .qtopic{font-size:.76rem;color:var(--muted)}
+  .qtext{font-weight:600;margin:2px 0 12px;font-size:1rem}
+  .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--card2);
+    border-radius:10px;padding:9px 13px;margin:7px 0;cursor:pointer;font-size:.93rem}
+  .opt:hover{border-color:var(--brand)}
+  .opt.picked{background:var(--sel);border-color:var(--brand)}
+  .opt input{margin-top:5px;accent-color:var(--brand);flex:none}
+  .opt .lt{font-weight:800;color:var(--muted);flex:none;width:1.1em}
+  .opt.picked .lt{color:var(--brand2)}
+  .sechead{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;
+    color:var(--brand2);border-bottom:1px solid var(--line);padding:14px 0 6px;margin-top:20px}
+
+  .banner{border-radius:14px;padding:18px 20px;margin:16px 0;border:1px solid var(--line);background:var(--card)}
+  .banner h2{margin:0 0 6px;font-size:1.2rem}
+  .banner.ok{background:var(--good-bg);border-color:var(--good)}
+  .banner.mix{background:var(--warn-bg);border-color:var(--warn)}
+  .banner .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .score{font-size:2rem;font-weight:800;letter-spacing:-.02em}
+
+  .rv{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:14px;padding:16px 18px;margin:14px 0}
+  .rv.left{border-left-color:var(--warn)}
+  .tagbad{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    color:#fff;background:var(--bad);border-radius:6px;padding:2px 8px}
+  .tagleft{background:var(--warn)}
+  .orow{border:1px solid var(--line);border-radius:10px;padding:9px 13px;margin:7px 0;font-size:.92rem;background:var(--card2)}
+  .orow.correct{background:var(--good-bg);border-color:var(--good)}
+  .orow.yours{background:var(--bad-bg);border-color:var(--bad)}
+  .orow .mark{font-weight:800;margin-right:6px}
+  .orow.correct .mark{color:var(--good)} .orow.yours .mark{color:var(--bad)}
+  .orow .txt{font-weight:600}
+  .orow .why{display:block;margin-top:4px;font-size:.87rem;color:var(--muted);font-weight:400}
+  .orow.correct .why,.orow.yours .why{color:var(--ink);opacity:.88}
+  .sol{background:var(--formula-bg);border-left:4px solid var(--formula-line);border-radius:9px;padding:11px 15px;margin:11px 0 0;font-size:.9rem}
+  .sol .h{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--brand2);display:block;margin-bottom:4px}
+  .yourans{font-size:.85rem;color:var(--muted);margin:6px 0 10px}
+
+  .done{text-align:center;padding:40px 20px}
+  .done .big{font-size:3rem}
+  .hist{margin-top:16px;font-size:.85rem;color:var(--muted)}
+  .hist table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.85rem}
+  .hist th,.hist td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+  .hist th{background:var(--card2);color:var(--brand2)}
+  .foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:34px}
+  .hide{display:none}
+  sub,sup{line-height:0}
+  /* v2: palette · single-question view · soft timer */
+  .pal{display:flex;flex-wrap:wrap;gap:10px 18px;margin:10px 0 4px}
+  .pgrp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .plab{font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-right:3px}
+  .pb{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-weight:700;font-size:.8rem;cursor:pointer}
+  .pb:hover{border-color:var(--brand)}
+  .pb.ans{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+  .pb.cur{outline:2px solid var(--brand);outline-offset:1px;color:var(--ink)}
+  .pb.over{box-shadow:inset 0 -3px 0 var(--bad)}
+  .clock{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800;font-size:.82rem;border-radius:999px;padding:2px 11px;background:var(--chip);border:1px solid var(--line);color:var(--muted)}
+  .clock.warn,.q.warn{border-color:var(--warn)} .clock.warn{color:var(--warn);background:var(--warn-bg)}
+  .clock.over,.q.over{border-color:var(--bad)} .clock.over{color:var(--bad);background:var(--bad-bg)}
+  .nav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 14px;flex-wrap:wrap}
+  .nav .mid{font-size:.78rem;color:var(--muted)}
+  .slowrow{font-size:.88rem;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .tover{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p>ICAD · RT-6 (Mon 14 Dec 2026) · Chemistry revision</p>
+    <h1>RT-6 Chemistry · Set 1</h1>
+    <p id="heroSub">25 questions across 7 chapters · weighted by the marks you lost in past ICAD exams · 6 hard · one of 4 non-overlapping sets · loop until every answer is right.</p>
+  </header>
+
+  <!-- ================= INTRO ================= -->
+  <div id="scr-intro">
+    <div class="banner">
+      <h2>1 · Choose the chapters to be quizzed on</h2>
+      <div style="font-size:.88rem;color:var(--muted)">All chapters are selected by default — that runs the full 25-question set.</div>
+      <div id="lecPicker" style="margin-top:10px"></div>
+      <div class="row">
+        <button class="btn ghost sm" onclick="setAllLectures(true)">Select all</button>
+        <button class="btn ghost sm" onclick="setAllLectures(false)">Clear all</button>
+        <span class="pill" id="selCount">136 questions selected</span>
+      </div>
+    </div>
+    <div class="banner mix">
+      <h2>2 · How the loop works</h2>
+      <ol style="margin:6px 0 0;padding-left:20px;font-size:.92rem">
+        <li>Answer every question in the round and hit <b>Submit</b>.</li>
+        <li>You then go to the <b>review</b> — this step is <b>compulsory</b>, there is no skip.</li>
+        <li>The review shows every question you got <b>wrong</b> or <b>left blank</b>, with why the right option is right <i>and</i> why each wrong option is wrong.</li>
+        <li>You are then <b>re-quizzed on exactly those questions</b>, options reshuffled.</li>
+        <li>This repeats until <b>every selected question is correct</b>.</li>
+        <li>Every question carries a <b>soft time budget</b> (1:00 recall &middot; 1:30 standard &middot; 3:00 calculation). The clock turns amber at 75% and red when over, but <b>never cuts you off</b> &mdash; slow-but-correct answers are flagged in the review.</li>
+        <li>When the selection is mastered a <b>result page is downloaded</b> automatically (rounds, timings, every missed question with its working) &mdash; keep it in <code>Quiz/Results/</code>.</li>
+      </ol>
+      <div class="row"><button class="btn go" id="startBtn" onclick="startQuiz()">Start Quiz →</button></div>
+    </div>
+  </div>
+
+  <!-- ================= QUIZ ================= -->
+  <div id="scr-quiz" class="hide">
+    <div class="bar">
+      <span class="pill">Round <b id="pRound">1</b></span>
+      <span class="pill">Q <b id="pCur">1</b>/<b id="pCount">0</b></span>
+      <span class="pill">Answered <b id="pAns">0</b>/<b id="pTot">0</b></span>
+      <div class="prog"><i id="pBar"></i></div>
+      <span class="pill">Mastered <b id="pMast">0</b>/<b id="pSel">0</b></span>
+      <span class="pill">&#9201; Round <b id="pTime">0:00</b></span>
+    </div>
+    <div class="pal" id="palette"></div>
+    <div id="qcard"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prevBtn" onclick="showQ(cur-1)">&larr; Previous</button>
+      <span class="mid">&larr; &rarr; keys move between questions &middot; 1&ndash;4 picks an option &middot; the clock is a soft budget, it never cuts you off</span>
+      <button class="btn" id="nextBtn" onclick="showQ(cur+1)">Next &rarr;</button>
+    </div>
+    <div class="banner mix" id="submitBox">
+      <h2>Finished?</h2>
+      <div style="font-size:.92rem" id="submitHint"></div>
+      <div class="row"><button class="btn go" onclick="submitRound()">Submit answers</button></div>
+    </div>
+  </div>
+
+  <!-- ================= SUBMITTED (review is compulsory) ================= -->
+  <div id="scr-sub" class="hide">
+    <div class="banner mix">
+      <h2 id="subTitle">Round 1 submitted</h2>
+      <div class="score" id="subScore">—</div>
+      <div id="subDetail" style="font-size:.93rem;margin-top:4px"></div>
+      <div style="margin-top:14px;font-weight:700">Next step: the review. Work through it before the questions come back.</div>
+      <div class="row"><button class="btn go" id="subBtn" onclick="showReview()">Review the missed questions →</button></div>
+    </div>
+  </div>
+
+  <!-- ================= REVIEW ================= -->
+  <div id="scr-review" class="hide">
+    <div class="banner mix">
+      <h2>Review · Round <span id="rvRound">1</span></h2>
+      <div style="font-size:.93rem" id="rvHead"></div>
+    </div>
+    <div id="rvlist"></div>
+    <div class="banner mix">
+      <h2>Ready to try again?</h2>
+      <div style="font-size:.92rem">Only the questions above come back, with the options reshuffled.</div>
+      <div class="row"><button class="btn go" id="rvBtn" onclick="nextRound()">Re-quiz these questions →</button> <button class="btn ghost" onclick="downloadResult()">&#128229; Download result so far</button></div>
+    </div>
+  </div>
+
+  <!-- ================= DONE ================= -->
+  <div id="scr-done" class="hide">
+    <div class="banner ok done">
+      <div class="big">🏆</div>
+      <h2 id="dnTitle">Mastered</h2>
+      <div style="font-size:.95rem" id="dnLine"></div>
+      <div class="hist" id="dnHist"></div>
+      <div class="row" style="justify-content:center">
+        <button class="btn go" onclick="downloadResult()">&#128229; Download result page</button>
+        <button class="btn" onclick="backToIntro()">Choose different chapters</button>
+        <button class="btn ghost" onclick="backToIntro()">Restart</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">ICAD · RT-6 revision · Chemistry Set 1 of 4 · chapter shares weighted by your per-chapter miss rate across RT-1…RT-5 and CAT-3…CAT-7 · every question carried verbatim from the per-chapter mastery quizzes, where each answer was independently re-derived.</div>
+</div>
+
+<div id="lockOverlay" class="lock hide">
+  <div class="lockbox">
+    <div class="lockicon" id="lockIcon">&#9888;</div>
+    <h2 id="lockTitle">You left the quiz</h2>
+    <p id="lockMsg"></p>
+    <p class="locksub" id="lockSub"></p>
+    <button class="btn go" onclick="resumeQuiz()">Return to the quiz</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   C-6 THERMODYNAMICS — lecture units
+   ============================================================ */
+const LECTURES = [
+  {key:"C7", name:"C-7 · Chemical and Ionic Equilibrium", desc:"44% of exam marks lost · weight ×0.83"},
+  {key:"C6", name:"C-6 · Thermodynamics", desc:"45% of exam marks lost · weight ×0.84"},
+  {key:"C5", name:"C-5 · Chemical Bonding and Molecular Structure", desc:"58% of exam marks lost · weight ×1.05"},
+  {key:"C3", name:"C-3 · Some Basic Concepts of Chemistry", desc:"46% of exam marks lost · weight ×0.88"},
+  {key:"C2", name:"C-2 · Structure of Atom", desc:"63% of exam marks lost · weight ×1.14"},
+  {key:"C1", name:"C-1 · States of Matter", desc:"59% of exam marks lost · weight ×1.07"},
+  {key:"C4", name:"C-4 · Classification of Elements & Periodic Properties", desc:"72% of exam marks lost · weight ×1.26"}
+];
+
+const QUIZ = [
+
+/* ---------------- C-7 · Chemical and Ionic Equilibrium ---------------- */
+{id:1, lec:"C7", blk:"C-7 SB · ICE table problems", topic:"Equilibrium concentration after two connected flasks of different volume are joined", t:90,
+ src:"Strong Box &middot; LEVEL-7 Q3",
+ q:"The gas A<sub>2</sub> in the left flask (2 mol in 1 L) is allowed to react with gas B<sub>2</sub> in the right flask (4 mol in 3 L) when the connecting stopcock is opened: A<sub>2</sub>(g) + B<sub>2</sub>(g) &#8652; 2AB(g); K<sub>c</sub> = 4 at 27&deg;C. What is the concentration of AB when equilibrium is established?",
+ opts:["1.33 M",
+  "2.66 M",
+  "0.66 M",
+  "0.33 M"],
+ ans:2,
+ why:["Double the right answer &mdash; it comes from writing [AB] = 4x instead of 2x. It also breaks the ceiling: only 0.5 M A<sub>2</sub> is available, so [AB] can never pass 1.0 M.",
+  "Four times the right answer, obtained by keeping the gases in their original 1 L and 3 L flasks instead of the pooled 4 L. It is well past the 1.0 M stoichiometric maximum.",
+  "Correct. In the shared 4 L volume [A<sub>2</sub>]<sub>0</sub> = 0.5 M and [B<sub>2</sub>]<sub>0</sub> = 1.0 M; the K<sub>c</sub> equation gives x = 1/3, so [AB] = 2x = 0.67, i.e. 0.66 M.",
+  "This is x, the molarity of A<sub>2</sub> consumed, reported instead of [AB] = 2x. The 1 : 2 stoichiometry has been dropped at the last step."],
+ sol:"<b>Concept:</b> Opening the stopcock lets both gases fill the combined volume, so every starting concentration must be recomputed in 4 L before an ICE table is written. Only then does K<sub>c</sub> apply.<br><b>Formula:</b> K<sub>c</sub> = [AB]<sup>2</sup>/([A<sub>2</sub>][B<sub>2</sub>]) = 4.<br><b>Solution:</b><br>1. Pooled volume = 1 + 3 = 4 L; the gases mix freely once the stopcock is open.<br>2. Starting concentrations: [A<sub>2</sub>]<sub>0</sub> = 2/4 = 0.5 M, [B<sub>2</sub>]<sub>0</sub> = 4/4 = 1.0 M, [AB]<sub>0</sub> = 0.<br>3. ICE with x = molarity of A<sub>2</sub> consumed: [A<sub>2</sub>] = 0.5 &minus; x, [B<sub>2</sub>] = 1.0 &minus; x, [AB] = 2x.<br>4. Substitute: (2x)<sup>2</sup>/[(0.5 &minus; x)(1.0 &minus; x)] = 4 &rarr; 4x<sup>2</sup> = 4(0.5 &minus; 1.5x + x<sup>2</sup>).<br>5. The x<sup>2</sup> terms cancel, leaving 0 = 2 &minus; 6x &rarr; x = 1/3 = 0.333 M; no quadratic formula is needed.<br>6. [AB] = 2x = 0.667 &asymp; <b>0.66 M</b>; check back: [A<sub>2</sub>] = 0.167, [B<sub>2</sub>] = 0.667, and (0.667)<sup>2</sup>/(0.167&times;0.667) = 0.444/0.111 = 4 &#10003;.<br><b>&#9889; JEE Trick:</b> &Delta;n = 0 here, so volume cancels <i>inside</i> K &mdash; but not in the starting concentrations, which is the trap. And because K<sub>c</sub> is a perfect square, square-rooting both sides turns the problem linear.<br>Answer: <b>(c)</b> 0.66 M."},
+{id:2, lec:"C7", blk:"C-7 L-15 · Precipitation criterion", topic:"Comparing the ionic product with K<sub>sp</sub> to decide whether AgCl precipitates", t:60,
+ src:"L-15 · LEVEL-3 Q1",
+ q:"AgCl has K<sub>sp</sub> = 1.6&times;10<sup>&minus;10</sup>. If [Ag<sup>+</sup>] = 4&times;10<sup>&minus;6</sup>, calculate [Cl<sup>&minus;</sup>], then determine whether precipitation occurs when [Cl<sup>&minus;</sup>] = 6&times;10<sup>&minus;5</sup> is added",
+ opts:["Precipitation occurs",
+  "No precipitation",
+  "Precipitation only if diluted",
+  "IP = K<sub>sp</sub>, saturated"],
+ ans:2,
+ why:["&#9888; Correct by working. IP = (4&times;10<sup>&minus;6</sup>)(6&times;10<sup>&minus;5</sup>) = 2.4&times;10<sup>&minus;10</sup>, which exceeds K<sub>sp</sub> = 1.6&times;10<sup>&minus;10</sup>, so the solution is supersaturated and AgCl comes down.",
+  "No precipitation would require IP &lt; K<sub>sp</sub>, i.e. [Cl<sup>&minus;</sup>] below the ceiling 4&times;10<sup>&minus;5</sup> M. The 6&times;10<sup>&minus;5</sup> M actually present is above it; this choice follows from comparing the <i>mantissas</i> 6 and 1.6 across different exponents.",
+  "Impossible in principle: diluting lowers both ion concentrations, so IP falls and the system moves <i>away</i> from precipitation. Dilution can dissolve a precipitate, never create one. This is the letter ICAD's key prints.",
+  "IP = K<sub>sp</sub> would need exactly 4&times;10<sup>&minus;5</sup> M chloride &mdash; the limiting value calculated in step 2, not the 6&times;10<sup>&minus;5</sup> M added. It reports the threshold instead of testing the actual mixture."],
+ sol:"<b>Concept:</b> Precipitation begins when the ionic product IP exceeds K<sub>sp</sub>. With [Ag<sup>+</sup>] fixed, first find the largest chloride concentration the solution can hold, then compare the chloride actually present with that ceiling.<br><b>Key relation:</b> IP &gt; K<sub>sp</sub> &rArr; precipitate; IP = K<sub>sp</sub> &rArr; just saturated; IP &lt; K<sub>sp</sub> &rArr; no precipitate. K<sub>sp</sub> is the maximum the ion product can reach at equilibrium at that temperature.<br><b>1.</b> AgCl(s) &#8652; Ag<sup>+</sup> + Cl<sup>&minus;</sup>, so K<sub>sp</sub> = [Ag<sup>+</sup>][Cl<sup>&minus;</sup>] = 1.6&times;10<sup>&minus;10</sup>.<br><b>2.</b> Limiting chloride: [Cl<sup>&minus;</sup>]<sub>max</sub> = K<sub>sp</sub>/[Ag<sup>+</sup>] = 1.6&times;10<sup>&minus;10</sup>/4&times;10<sup>&minus;6</sup> = <b>4&times;10<sup>&minus;5</sup> M</b>.<br><b>3.</b> The chloride supplied is 6&times;10<sup>&minus;5</sup> M, which is 1.5 times the ceiling &mdash; already too much.<br><b>4.</b> Equivalently, IP = [Ag<sup>+</sup>][Cl<sup>&minus;</sup>] = (4&times;10<sup>&minus;6</sup>)(6&times;10<sup>&minus;5</sup>) = <b>2.4&times;10<sup>&minus;10</sup></b>, against K<sub>sp</sub> = 1.6&times;10<sup>&minus;10</sup>. IP/K<sub>sp</sub> = 1.5 &gt; 1.<br><b>5.</b> So the solution is supersaturated and AgCl <b>precipitates</b> until the product drops back to 1.6&times;10<sup>&minus;10</sup>.<br><b>6.</b> Testing the other options: (d) would need exactly 4&times;10<sup>&minus;5</sup> M chloride, and (c) is self-contradictory, since dilution reduces both concentrations and therefore reduces IP.<br><b>&#9889; JEE Trick:</b> Always compute the single number IP and compare it with K<sub>sp</sub>; never compare one ion's concentration with K<sub>sp</sub> directly. And remember the direction &mdash; dilution dissolves precipitates, it never forms them.<br>&#9888; ICAD's key says (c) Precipitation only if diluted; the working gives (a) Precipitation occurs, because IP = 2.4&times;10<sup>&minus;10</sup> already exceeds K<sub>sp</sub> = 1.6&times;10<sup>&minus;10</sup> at the stated concentrations, and diluting would lower IP rather than raise it.<br><b>Answer: (c) Precipitation only if diluted per the key &mdash; derived (a) Precipitation occurs.</b>"},
+{id:3, lec:"C7", blk:"C-7 L-14 · Ksp and solubility", topic:"K<sub>sp</sub> of Al(OH)<sub>3</sub> written in terms of its molar solubility", t:90,
+ src:"L-14 · LEVEL-4 Q9",
+ q:"The solubility of Al(OH)<sub>3</sub> is 's' mol per litre, the solubility product of Al(OH)<sub>3</sub> is:",
+ opts:["s<sup>3</sup>",
+  "27s<sup>4</sup>",
+  "s<sup>2</sup>",
+  "4s<sup>2</sup>"],
+ ans:1,
+ why:["s<sup>3</sup> is the product of three concentrations each taken as s, i.e. a 1:1:1 pattern. It forgets both that [OH<sup>&minus;</sup>] = 3s (losing the factor 3<sup>3</sup> = 27) and that four ions in all are released (so the power must be 4).",
+  "Correct. Al(OH)<sub>3</sub>(s) &#8652; Al<sup>3+</sup> + 3OH<sup>&minus;</sup> gives [Al<sup>3+</sup>] = s and [OH<sup>&minus;</sup>] = 3s, so K<sub>sp</sub> = (s)(3s)<sup>3</sup> = 27s<sup>4</sup>.",
+  "s<sup>2</sup> is the K<sub>sp</sub> of a 1:1 salt such as AgCl. Choosing it ignores the subscript 3 altogether, as if only one OH<sup>&minus;</sup> were released.",
+  "4s<sup>2</sup> grafts the AB<sub>2</sub> numerical factor 2<sup>2</sup> = 4 onto a square. Even for a genuine AB<sub>2</sub> salt the answer is 4s<sup>3</sup>, so both the coefficient and the power are wrong here."],
+ sol:"<b>Concept:</b> For a sparingly soluble salt, write the dissolution equation, express each ion concentration as a multiple of the molar solubility, then substitute into K<sub>sp</sub> with every ion <i>raised to its stoichiometric coefficient</i>. Al(OH)<sub>3</sub> is a 1:3 salt, so hydroxide appears both tripled and cubed &mdash; that is where 27 comes from.<br><b>Key relation:</b> AB<sub>3</sub>(s) &#8652; A<sup>3+</sup> + 3B<sup>&minus;</sup>; K<sub>sp</sub> = [A<sup>3+</sup>][B<sup>&minus;</sup>]<sup>3</sup> = (s)(3s)<sup>3</sup> = 27s<sup>4</sup>, for a saturated solution in pure water with no common ion and no complexing agent.<br><b>1.</b> Dissolution: Al(OH)<sub>3</sub>(s) &#8652; Al<sup>3+</sup>(aq) + 3OH<sup>&minus;</sup>(aq).<br><b>2.</b> If s mol L<sup>&minus;1</sup> dissolves, one Al<sup>3+</sup> comes from each formula unit, so [Al<sup>3+</sup>] = <b>s</b>.<br><b>3.</b> Three OH<sup>&minus;</sup> come from each formula unit, so [OH<sup>&minus;</sup>] = <b>3s</b>.<br><b>4.</b> (3s)<sup>3</sup> = 3<sup>3</sup>s<sup>3</sup> = 27s<sup>3</sup>, so K<sub>sp</sub> = s &times; 27s<sup>3</sup> = <b>27s<sup>4</sup></b> &mdash; option (b).<br><b>5.</b> Numerical check: Al(OH)<sub>3</sub> has K<sub>sp</sub> &asymp; 1.3&times;10<sup>&minus;33</sup>, so s = (1.3&times;10<sup>&minus;33</sup>/27)<sup>1/4</sup> = (4.8&times;10<sup>&minus;35</sup>)<sup>1/4</sup> &asymp; 2.6&times;10<sup>&minus;9</sup> M &mdash; vanishingly small, as expected for a hydroxide that precipitates at pH 4.<br><b>6.</b> Inverted form, useful when K<sub>sp</sub> is given: s = (K<sub>sp</sub>/27)<sup>1/4</sup>, the fourth root because four ions are released per formula unit.<br><b>&#9889; JEE Trick:</b> The numerical factor is always &prod;(coefficient)<sup>coefficient</sup> &mdash; 4 for AB<sub>2</sub>, 27 for AB<sub>3</sub>, 108 for A<sub>3</sub>B<sub>2</sub>, 256 for AB<sub>4</sub> &mdash; and the power of s equals the total number of ions. Count ions first, and the whole option list sorts itself out.<br><b>Answer: (b) 27s<sup>4</sup>.</b>"},
+{id:4, lec:"C7", blk:"C-7 L-13 · Basic buffer", topic:"Finding pK<sub>b</sub> of NH<sub>4</sub>OH from the measured pH of an NH<sub>4</sub>OH/NH<sub>4</sub>Cl buffer", t:90,
+ src:"L-13 · LEVEL-6 Q4",
+ q:"If the pH of a mixture of 10 mL of 0.1 M NH<sub>4</sub>OH and 10 ml of 1 M NH<sub>4</sub>Cl solution is 8, the pK<sub>b</sub> value of NH<sub>4</sub>OH is then closest to",
+ opts:["3",
+  "5",
+  "7",
+  "9"],
+ ans:1,
+ why:["3 would need log(n<sub>salt</sub>/n<sub>base</sub>) = 3, i.e. a 1000:1 excess of NH<sub>4</sub>Cl. The actual excess is 10:1, so the log term has been inflated &mdash; typically by using the <i>ratio</i> 10 in place of its logarithm.",
+  "Correct. pOH = 14 &minus; 8 = 6 and the salt:base ratio is 10 mmol : 1 mmol, so pK<sub>b</sub> = pOH &minus; log 10 = 6 &minus; 1 = 5 &mdash; close to the true NH<sub>3</sub> value of 4.74.",
+  "7 is pK<sub>b</sub> = pOH + 1 instead of pOH &minus; 1: the Henderson log term has been added where it should be subtracted. It would also make NH<sub>4</sub>OH weaker than the data allow.",
+  "9 is pK<sub>a</sub>(NH<sub>4</sub><sup>+</sup>) &asymp; 9.3 rounded, i.e. the pH side of the pair quoted in place of pK<sub>b</sub>. The two are related by pK<sub>a</sub> + pK<sub>b</sub> = 14, so 9 is the complement of the right answer, not the answer."],
+ sol:"<b>Concept:</b> NH<sub>4</sub>OH mixed with NH<sub>4</sub>Cl is a basic buffer. The two components do not react with each other, so the amounts mixed <i>are</i> the buffer amounts; and because both share the same final volume, the mmol ratio can replace the concentration ratio. Read the given pH and run Henderson backwards to pK<sub>b</sub>.<br><b>Key relation:</b> pOH = pK<sub>b</sub> + log(n<sub>salt</sub>/n<sub>base</sub>), with pOH = 14 &minus; pH at 25 &deg;C (K<sub>w</sub> = 10<sup>&minus;14</sup>).<br><b>1.</b> n(NH<sub>4</sub>OH) = 10 mL &times; 0.1 M = <b>1 mmol</b> (the weak base).<br><b>2.</b> n(NH<sub>4</sub>Cl) = 10 mL &times; 1 M = <b>10 mmol</b> (the conjugate acid, fully dissociated to NH<sub>4</sub><sup>+</sup>).<br><b>3.</b> Given pH = 8, so pOH = 14 &minus; 8 = <b>6</b>.<br><b>4.</b> Substituting: 6 = pK<sub>b</sub> + log(10/1) = pK<sub>b</sub> + 1, so pK<sub>b</sub> = <b>5</b> &mdash; reassuringly close to the real value 4.74 for ammonia.<br><b>5.</b> The common volume does not matter: total 20 mL gives [NH<sub>4</sub>OH] = 0.05 M and [NH<sub>4</sub><sup>+</sup>] = 0.5 M, still a ratio of 10, since both components are diluted by the same factor.<br><b>6.</b> Forward check: pOH = 5 + log 10 = 6, hence pH = 8, exactly as stated &mdash; option (b).<br><b>&#9889; JEE Trick:</b> In a buffer question always compare mmol, never molarity, so the shared volume cancels by itself. And when solving for pK<sub>b</sub>, remember the log term moves to the other side with a minus sign &mdash; getting that sign wrong lands on (c).<br><b>Answer: (b) 5.</b>"},
+{id:5, lec:"C7", blk:"C-7 L-12 · Buffer pH (Henderson)", topic:"Shift in buffer pH when the salt-to-acid ratio is multiplied tenfold", t:90,
+ src:"L-12 · LEVEL-4 Q2",
+ q:"In a mixture of CH<sub>3</sub>COOH and CH<sub>3</sub>COONa, the ratio of salt to acid concentration is increased by ten folds. The pH of the solution will increase by:",
+ opts:["zero",
+  "1",
+  "2",
+  "3"],
+ ans:1,
+ why:["Confuses &ldquo;a buffer resists pH change&rdquo; with &ldquo;a buffer can never change&rdquo;. The resistance applies to small <i>additions</i>; deliberately altering the composition tenfold does move the pH.",
+  "Correct. &Delta;pH = log(10r) &minus; log r = log 10 = 1, whatever the original ratio or pK<sub>a</sub>.",
+  "Would need the ratio to rise a hundredfold; the slip is doubling log 10 or squaring the factor.",
+  "Corresponds to a thousandfold change in the ratio, i.e. mistaking the tenfold factor for 10<sup>3</sup>."],
+ sol:"<b>Concept:</b> In an acidic buffer the pH depends on the <i>logarithm</i> of the salt/acid ratio, so multiplying that ratio by a factor shifts the pH by the log of that factor and by nothing else.<br><b>1.</b> Start: pH<sub>1</sub> = pK<sub>a</sub> + log r, with r = [CH<sub>3</sub>COO<sup>&minus;</sup>]/[CH<sub>3</sub>COOH].<br><b>2.</b> After the change the ratio is 10r, so pH<sub>2</sub> = pK<sub>a</sub> + log(10r) = pK<sub>a</sub> + log 10 + log r = pK<sub>a</sub> + 1 + log r.<br><b>3.</b> &Delta;pH = pH<sub>2</sub> &minus; pH<sub>1</sub> = (pK<sub>a</sub> + 1 + log r) &minus; (pK<sub>a</sub> + log r) = log 10 = <b>1</b>.<br><b>4.</b> Numerical check with pK<sub>a</sub>(CH<sub>3</sub>COOH) = 4.74: r = 1 gives pH = 4.74, r = 10 gives pH = 4.74 + 1 = 5.74 &mdash; a rise of exactly one unit.<br><b>5.</b> The result is independent of pK<sub>a</sub> and of the starting ratio, provided both the acid and its salt remain present so the mixture is still a buffer.<br><b>&#9889; JEE Trick:</b> &Delta;pH = log(factor): &times;2 &rarr; +0.30, &times;10 &rarr; +1, &times;100 &rarr; +2, and dividing the ratio gives the same shifts downward. That single line settles every &ldquo;ratio changed n-fold&rdquo; buffer question.<br><b>Answer: (b) 1.</b>"},
+
+/* ---------------- C-6 · Thermodynamics ---------------- */
+{id:6, lec:"C6", blk:"C-6 SB · Bond enthalpy", topic:"ΔH from bond enthalpies", t:90,
+ q:"For the reaction H₂(g) + (1/2)O₂(g) → H₂O(g), with B.E. H–H = 436, O=O = 498, O–H = 463 kJ/mol, ΔH is",
+ opts:["−241 kJ","−241/2 kJ","+241 kJ","−926 kJ"],
+ ans:0,
+ why:[
+  "Correct. Broken: 436 + (1/2)(498) = 436 + 249 = 685. Formed: 2(463) = 926. ΔH = 685 − 926 = −241 kJ.",
+  "The full O=O bond is halved ((1/2) mol O₂), but the answer is −241, not −120.5.",
+  "The reaction is exothermic, so the sign is negative.",
+  "−926 counts only the O–H bonds formed and omits the bonds broken."],
+ sol:"ΔH = [436 + (1/2)(498)] − 2(463) = 685 − 926 = <b>−241 kJ</b> (close to the tabulated ΔHf of gaseous water, −242 kJ/mol)."},
+{id:7, lec:"C6", blk:"C-6 SB · Free energy", topic:"ΔG° from ΔH° and ΔS° at a temperature", t:180,
+ q:"For a reaction ΔH° = +50 kJ/mol, ΔS° = +125 J/mol·K. At 300 K, the reaction is",
+ opts:[
+  "non-spontaneous (ΔG° = +12.5 kJ/mol)",
+  "spontaneous (ΔG° = −12.5 kJ/mol)",
+  "at equilibrium (ΔG° = 0)",
+  "spontaneous at all temperatures"],
+ ans:0,
+ why:[
+  "Correct. ΔG° = 50 − (300)(0.125) = 50 − 37.5 = +12.5 kJ/mol &gt; 0 ⇒ non-spontaneous at 300 K.",
+  "ΔG° is +12.5 kJ/mol here, not negative; it becomes spontaneous only above 400 K.",
+  "ΔG° = 0 (equilibrium) occurs at the crossover T = 400 K, not 300 K.",
+  "With ΔH &gt; 0 it is not spontaneous at low temperature."],
+ sol:"ΔG° = ΔH° − TΔS° = 50 − 300(0.125) = +12.5 kJ/mol ⇒ <b>non-spontaneous</b> at 300 K (crossover T = 50 000/125 = 400 K)."},
+{id:8, lec:"C6", blk:"C-6 SB · ΔH vs ΔU", topic:"Reaction with maximum ΔH − ΔU", t:90,
+ q:"For which reaction is ΔH most greater than ΔU (largest positive Δng)?",
+ opts:[
+  "CaCO₃(s) → CaO(s) + CO₂(g)",
+  "N₂(g) + 3H₂(g) → 2NH₃(g)",
+  "H₂(g) + Cl₂(g) → 2HCl(g)",
+  "C(s) + O₂(g) → CO₂(g)"],
+ ans:0,
+ why:[
+  "Correct. Δng = +1 (one mole of gas produced from a solid), so ΔH − ΔU = +RT &gt; 0 — the largest positive value here.",
+  "Ammonia synthesis has Δng = −2 ⇒ ΔH &lt; ΔU.",
+  "HCl formation has Δng = 0 ⇒ ΔH = ΔU.",
+  "Carbon combustion has Δng = 0 ⇒ ΔH = ΔU."],
+ sol:"ΔH − ΔU = Δng RT. Decomposition of CaCO₃ gives Δng = +1 (largest positive), so <b>ΔH &gt; ΔU</b> by RT for that reaction."},
+{id:9, lec:"C6", blk:"C-6 L-2 · Sign convention", topic:"Sign of work done on the system", t:90,
+ q:"When a gas is compressed by the surroundings, the work term w (in ΔU = q + w) is",
+ opts:[
+  "positive, because energy is transferred into the system",
+  "negative",
+  "zero",
+  "equal to the heat released"],
+ ans:0,
+ why:[
+  "Correct. Compression means the surroundings do work on the gas, adding energy, so w &gt; 0 (w = −P_ext ΔV with ΔV &lt; 0).",
+  "Work done <i>on</i> the system is positive in this convention; only work done <i>by</i> the system is negative.",
+  "Compression does real work, so w is not zero.",
+  "Work and heat are independent; w need not equal any heat term."],
+ sol:"w = −P_ext ΔV. On compression ΔV &lt; 0 ⇒ w &gt; 0 (energy in). On expansion ΔV &gt; 0 ⇒ w &lt; 0 (energy out)."},
+{id:10, lec:"C6", blk:"C-6 L-3 · Free expansion", topic:"Work in free expansion", t:90,
+ q:"When a gas expands into a vacuum (free expansion), the work done is",
+ opts:["zero, because P_ext = 0","−P_ext ΔV, large and negative","positive","equal to nRT ln 2"],
+ ans:0,
+ why:[
+  "Correct. With nothing to push against (P_ext = 0), w = −P_ext ΔV = 0.",
+  "P_ext = 0, so the product is zero, not large.",
+  "No work is done, so it is neither positive nor negative but exactly zero.",
+  "nRT ln 2 is the reversible isothermal work, not the free-expansion work."],
+ sol:"Free expansion: P_ext = 0 ⇒ <b>w = 0</b>. For an isothermal ideal gas this also gives ΔU = 0 and hence q = 0 — nothing is exchanged."},
+
+/* ---------------- C-5 · Chemical Bonding and Molecular Structure ---------------- */
+{id:11, lec:"C5", blk:"C-5 L-1 · Conditions for ionic bonding", topic:"When an ionic bond forms", t:60,
+ q:"An ionic bond is most favoured between two atoms when",
+ opts:[
+  "one has low ionisation energy and the other has high electron affinity, with a large electronegativity difference",
+  "both have very high ionisation energies",
+  "both are non-metals of similar electronegativity",
+  "the electronegativity difference is nearly zero"],
+ ans:0,
+ why:[
+  "Correct. A metal that loses electrons easily (low IE) pairs with a non-metal that grabs them (high EA); the large ΔEN makes the transfer complete.",
+  "If both hold their electrons tightly (high IE), neither will donate, so no ionic bond.",
+  "Similar-electronegativity non-metals share electrons (covalent), not transfer them.",
+  "ΔEN ≈ 0 gives a pure covalent bond, the opposite of ionic."],
+ sol:"Ionic bonding needs an easy electron <i>donor</i> (low IE, electropositive metal) and an easy <i>acceptor</i> (high EA, electronegative non-metal), i.e. large ΔEN (&gt; ~1.7). NaCl is the type example."},
+{id:12, lec:"C5", blk:"C-5 L-2 · Coordinate bond", topic:"Coordinate bond in the ammonium ion", t:60,
+ q:"In the ammonium ion NH₄⁺, the number of coordinate bonds is",
+ opts:["1","0","2","4"],
+ ans:0,
+ why:[
+  "Correct. Three N–H bonds are normal covalent; the fourth forms when the lone pair on N is donated to H⁺, making exactly one coordinate bond.",
+  "There is one dative bond — the H⁺ brings no electrons, so N must supply both.",
+  "Only one H⁺ was captured by the lone pair; the other three N–H bonds are ordinary covalent.",
+  "All four N–H bonds become equivalent after formation, but only one <i>originated</i> as coordinate."],
+ sol:"NH₃ + H⁺ → NH₄⁺: the lone pair on nitrogen bonds the incoming H⁺, giving <b>1 coordinate bond</b> (the other 3 are covalent). All four end up identical, but the count of dative origin is 1."},
+{id:13, lec:"C5", blk:"C-5 SB · Bond order", topic:"Highest bond order", t:90,
+ q:"Which species has the highest bond order?",
+ opts:["N₂","O₂","O₂⁻","F₂"],
+ ans:0,
+ why:[
+  "Correct. N₂ has bond order 3, the highest of the set.",
+  "O₂ has bond order 2.",
+  "O₂⁻ has bond order 1.5.",
+  "F₂ has bond order 1."],
+ sol:"Bond orders: N₂ 3 &gt; O₂ 2 &gt; O₂⁻ 1.5 &gt; F₂ 1. Highest = <b>N₂</b>, which also has the shortest, strongest bond of the four."},
+{id:14, lec:"C5", blk:"C-5 L-3 · Hybridisation", topic:"BeCl₂ hybridisation", t:60,
+ q:"The hybridisation and shape of BeCl₂ (gas phase) are",
+ opts:[
+  "sp, linear",
+  "sp², trigonal planar",
+  "sp³, tetrahedral",
+  "sp³d, trigonal bipyramidal"],
+ ans:0,
+ why:[
+  "Correct. Be has 2 bond pairs and no lone pairs (steric number 2) ⇒ sp hybridisation ⇒ linear, 180°.",
+  "sp² needs steric number 3; Be bonds to only two Cl.",
+  "sp³ needs steric number 4.",
+  "sp³d needs steric number 5."],
+ sol:"BeCl₂: 2 bonding pairs, 0 lone pairs ⇒ steric number 2 ⇒ <b>sp, linear</b>. It has an incomplete octet (only 4 electrons on Be)."},
+
+/* ---------------- C-3 · Some Basic Concepts of Chemistry ---------------- */
+{id:15, lec:"C3", blk:"C-3 L-12 · Conservation of mass", topic:"Finding a gas mass by difference", t:90,
+ q:"6.3 g of NaHCO₃ is added to 15.0 g of CH₃COOH and the residue weighs 18.0 g. The mass of CO₂ released is",
+ opts:["3.3 g","2.7 g","8.7 g","21.3 g"],
+ ans:0,
+ why:[
+  "Correct. Total reactants = 6.3 + 15.0 = 21.3 g, and 21.3 − 18.0 = 3.3 g escaped as gas.",
+  "2.7 g would leave the mass balance short by 0.6 g, violating conservation.",
+  "8.7 g is the difference 15.0 − 6.3, which has no physical meaning here.",
+  "21.3 g is the total reactant mass; most of it stays behind in the residue."],
+ sol:"<b>Mass of gas = total reactants − residue = 21.3 − 18.0 = 3.3 g.</b> No equation balancing needed — conservation of mass alone settles it."},
+{id:16, lec:"C3", blk:"C-3 L-11 · Counting rules", topic:"Trailing zeros after a decimal point", t:60,
+ q:"The number of significant figures in 500.0 is",
+ opts:["4","1","3","2"],
+ ans:0,
+ why:[
+  "Correct. The trailing zero after the decimal point is significant, and so are the two zeros before it, since they sit between significant digits.",
+  "1 would be the count for 500 written without a decimal point, where the zeros are ambiguous.",
+  "3 counts 500 but drops the decimal zero that was deliberately written to signal precision.",
+  "2 has no basis in the counting rules."],
+ sol:"<b>Trailing zeros after a decimal point are significant</b> — that is precisely why they are written. So 500.0 has <b>4</b>, 0.00800 has 3, and 500 has an ambiguous 1 to 3."},
+{id:17, lec:"C3", blk:"C-3 L-10 · Molality", topic:"Definition of molality", t:60,
+ q:"Molality is the number of moles of solute per",
+ opts:[
+  "kilogram of solvent",
+  "litre of solution",
+  "kilogram of solution",
+  "litre of solvent"],
+ ans:0,
+ why:[
+  "Correct — per kilogram of the <b>solvent alone</b>, which is what makes molality independent of temperature.",
+  "Per litre of solution is <b>molarity</b>, the quantity that does shift with temperature.",
+  "Per kilogram of solution would include the solute's own mass in the denominator, which molality does not.",
+  "Litres of solvent is not used by any standard concentration term."],
+ sol:"<b>m = (moles solute)/(kg solvent) = (w × 1000)/(M<sub>B</sub> × W<sub>solvent in g</sub>).</b> ⚠ Molarity uses the solution's volume; molality uses the solvent's mass. Two different denominators, and they are constantly confused."},
+
+/* ---------------- C-2 · Structure of Atom ---------------- */
+{id:18, lec:"C2", blk:"C-2 L-2 · EM spectrum", topic:"Ordering by wavelength", t:60,
+ q:"Which of the following has the <b>longest</b> wavelength?",
+ opts:["Microwaves","X-rays","Ultraviolet","γ-rays"],
+ ans:0,
+ why:[
+  "Correct. In increasing wavelength the order runs cosmic, γ, X-ray, UV, visible, infrared, <b>microwave</b>, radio — so microwaves are the longest of these four.",
+  "X-rays sit between γ-rays and UV — very short wavelength, very high energy.",
+  "UV is longer than X-rays but still shorter than visible light, and far shorter than microwaves.",
+  "γ-rays are the shortest and most energetic of the four."],
+ sol:"Increasing λ: <b>cosmic &lt; γ &lt; X-ray &lt; UV &lt; visible &lt; IR &lt; microwave &lt; radio.</b> Energy runs the other way, since E = hc/λ. Visible light is VIBGYOR, violet ≈ 400 nm to red ≈ 700 nm."},
+{id:19, lec:"C2", blk:"C-2 L-3 · Einstein's equation", topic:"The photoelectric equation", t:90,
+ q:"Einstein's photoelectric equation is",
+ opts:["hν = W₀ + (1/2)mv²","hν = W₀ − (1/2)mv²","hν₀ = hν + (1/2)mv²","(1/2)mv² = hν + W₀"],
+ ans:0,
+ why:[
+  "Correct — the incoming photon energy pays the work function first, and whatever is left becomes kinetic energy.",
+  "This would make the emitted electron's energy subtract from the photon's, so more energetic light would give slower electrons.",
+  "This has the threshold and actual frequencies swapped, making the equation read “less energy in than out”.",
+  "Adding W₀ to hν would mean the metal <b>gives</b> the electron energy rather than holding it back."],
+ sol:"<b>hν = W₀ + (1/2)mv²<sub>max</sub></b>, i.e. <b>(1/2)mv² = h(ν − ν₀)</b> with <b>W₀ = hν₀</b>. Energy in = energy to escape + energy left over."},
+{id:20, lec:"C2", blk:"C-2 L-4 · Radius", topic:"The radius formula", t:60,
+ q:"The radius of the n-th Bohr orbit of a hydrogen-like species of atomic number Z is",
+ opts:["0.529 × n²/Z Å","0.529 × Z/n² Å","0.529 × n/Z² Å","0.529 × Z²/n Å"],
+ ans:0,
+ why:[
+  "Correct — radius grows as n² and shrinks as 1/Z, since a bigger nuclear charge pulls the electron in closer.",
+  "This has both dependences inverted: it would make higher orbits smaller and heavier nuclei larger.",
+  "The n-dependence is quadratic, not linear, and Z appears to the first power, not squared.",
+  "This grows with Z, but greater nuclear charge must contract the orbit, not expand it."],
+ sol:"<b>rₙ = 0.529 × n²/Z Å.</b> Contrast the energy, which goes as <b>Z²/n²</b>, and the velocity, which goes as <b>Z/n</b> — the three powers are all different and are routinely mixed up."},
+
+/* ---------------- C-1 · States of Matter ---------------- */
+{id:21, lec:"C1", blk:"C-1 L-1 · Pressure", topic:"The column-pressure formula", t:60,
+ q:"The pressure exerted by a liquid column of height h and density d is",
+ opts:["h·d·g","h·d/g","h/(d·g)","h²·d·g"],
+ ans:0,
+ why:[
+  "Correct. A column of cross-section A has weight (A·h·d)g, and dividing by A gives h·d·g — the area cancels.",
+  "Dividing by g is dimensionally wrong for a pressure.",
+  "This inverts the whole expression.",
+  "Pressure is linear in the height, not quadratic."],
+ sol:"<b>P = h·d·g.</b> Because the area cancels, column pressure is <b>independent of the tube's cross-section</b> — a fact several Strong Box questions rely on."},
+{id:22, lec:"C1", blk:"C-1 L-2 · Temperature scales", topic:"Where C and F agree", t:90,
+ q:"The Celsius and Fahrenheit scales give the same numerical reading at",
+ opts:["−40°","0°","32°","100°"],
+ ans:0,
+ why:[
+  "Correct. Setting C = F in C/5 = (F − 32)/9 gives 9C = 5C − 160 ⇒ C = −40 ✓",
+  "0 °C is 32 °F, not 0 °F.",
+  "32 °F is 0 °C — the two readings differ there.",
+  "100 °C is 212 °F — the two readings diverge as the temperature rises above −40°."],
+ sol:"Solve C/5 = (C − 32)/9: 9C = 5C − 160 ⇒ <b>C = F = −40°</b>."},
+{id:23, lec:"C1", blk:"C-1 SB · Strong Box", topic:"Finding a from a pressure shortfall", t:180,
+ q:"One mole of a gas in a 10 L vessel exerts 0.96 atm where an ideal gas would exert 1.00 atm. Taking the molecular volume as negligible, the van der Waals constant a is",
+ opts:["4 atm L² mol⁻²","0.04 atm L² mol⁻²","0.4 atm L² mol⁻²","40 atm L² mol⁻²"],
+ ans:0,
+ why:[
+  "Correct. With b ≈ 0: (0.96 + a/100)(10) = RT = 10 (the ideal value), so a/100 = 0.04 and a = 4.",
+  "0.04 is the pressure shortfall in atm, not a — the factor V² = 100 has been omitted.",
+  "0.4 applies only one power of ten.",
+  "40 applies one too many."],
+ sol:"Ideal: PV = RT ⇒ RT = 1.00 × 10 = 10. van der Waals with b ≈ 0: (P + a/V²)V = RT ⇒ (0.96 + a/100)(10) = 10 ⇒ <b>a = 4 atm L² mol⁻²</b>."},
+
+/* ---------------- C-4 · Classification of Elements & Periodic Properties ---------------- */
+{id:24, lec:"C4", blk:"C-4 L-1 · Mendeleev's table", topic:"Mendeleev's periodic law", t:60,
+ q:"Mendeleev's periodic law states that the properties of elements are a periodic function of their",
+ opts:["atomic weights","atomic numbers","valence electrons only","number of neutrons"],
+ ans:0,
+ why:[
+  "Correct. Mendeleev (1869) ordered elements by increasing <b>atomic weight</b> and found properties recurred at regular intervals.",
+  "Atomic <i>number</i> is the basis of the <b>modern</b> periodic law (Moseley), which corrected Mendeleev's anomalies.",
+  "Valence electrons explain <i>why</i> properties recur, but Mendeleev had no electronic theory; his stated basis was atomic weight.",
+  "Neutron number was unknown in Mendeleev's time and is not periodic with properties."],
+ sol:"Mendeleev's law: properties are a periodic function of <b>atomic weight</b>. His triumph was leaving gaps for undiscovered elements and predicting their properties; his flaw was a few weight-order anomalies, later fixed by ordering on atomic number."},
+{id:25, lec:"C4", blk:"C-4 L-2 · Slater's rules", topic:"Slater Z* for chlorine", t:90,
+ q:"Using Slater's rules, the effective nuclear charge on a 3p electron of chlorine (Z = 17, [Ne]3s²3p⁵) is",
+ opts:["6.10","4.20","10.90","2.10"],
+ ans:0,
+ why:[
+  "Correct. σ = (6 × 0.35) + (8 × 0.85) + (2 × 1.00) = 2.10 + 6.80 + 2.00 = 10.90, so Z* = 17 − 10.90 = 6.10.",
+  "4.20 comes from wrongly using 0.85 for the (n−1) shell as 0.35 (treating it like the valence shell).",
+  "10.90 is the screening constant σ itself, not Z*. You still have to subtract it from Z.",
+  "2.10 is only the same-shell contribution; the inner shells were forgotten."],
+ sol:"Group the electrons: same shell 3s3p has 7, so 6 others × 0.35 = 2.10; (n−1) = 2nd shell 8 × 0.85 = 6.80; deeper 1st shell 2 × 1.00 = 2.00. σ = <b>10.90</b>, Z* = 17 − 10.90 = <b>6.10</b>."},
+];
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+/* ============================================================
+   ENGINE  v2 — one question at a time · soft per-question timer ·
+   downloadable result page.  Identical across chapters.
+   ============================================================ */
+const BY_ID = {}; QUIZ.forEach(q => BY_ID[q.id] = q);
+const LETTERS = ["A","B","C","D","E","F"];
+const DEFAULT_T = 90;                       // seconds, for a question with no t
+const CH_TITLE = document.querySelector("header.hero h1").textContent.trim();
+const CH_TAG   = CH_TITLE.split("·")[0].trim();
+const DONE_TITLE = "RT-6 Chemistry Set 1 complete";
+const FILE_TAG = (decodeURIComponent(location.pathname.split("/").pop() || "").replace(/\.html?$/i, "") || CH_TAG + "_Quiz").replace(/[^\w-]+/g, "");
+
+let selected = LECTURES.map(l => l.key);   // all lectures on by default
+let selIds   = [];                          // ids in the chosen lectures
+let round = 0, pool = [], order = {}, picked = {};
+let wrongIds = [], leftIds = [], attempts = {}, history = [];
+let cur = 0, spent = {}, roundSecs = 0, totalSecs = 0, log = [];
+let startedAt = null, autoSaved = false;
+
+function $(id){ return document.getElementById(id); }
+function show(scr){
+  ["intro","quiz","sub","review","done"].forEach(s => $("scr-"+s).classList.add("hide"));
+  $("scr-"+scr).classList.remove("hide");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function lecName(key){ const l = LECTURES.find(x => x.key === key); return l ? l.name : key; }
+function countIn(key){ return QUIZ.filter(q => q.lec === key).length; }
+function budget(q){ return q.t || DEFAULT_T; }
+function fmt(s){ s = Math.round(s || 0); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* ---------- lecture picker ---------- */
+function renderPicker(){
+  const box = $("lecPicker");
+  box.innerHTML = "";
+  LECTURES.forEach(l => {
+    const on = selected.indexOf(l.key) !== -1;
+    const lab = document.createElement("label");
+    lab.className = "lecpick" + (on ? " on" : "");
+    lab.id = "lp_" + l.key;
+    lab.onclick = function(e){ if (e.target.tagName !== "INPUT") { e.preventDefault(); } toggleLecture(l.key); };
+    lab.innerHTML = '<input type="checkbox" ' + (on ? "checked" : "") + '>' +
+      '<span><span class="nm">' + l.name + '</span><br><span class="ds">' + l.desc + '</span></span>' +
+      '<span class="ct">' + countIn(l.key) + ' Q</span>';
+    box.appendChild(lab);
+  });
+  const n = QUIZ.filter(q => selected.indexOf(q.lec) !== -1).length;
+  $("selCount").textContent = n + " question" + (n === 1 ? "" : "s") + " selected";
+  $("startBtn").disabled = (n === 0);
+}
+function toggleLecture(key){
+  const i = selected.indexOf(key);
+  if (i === -1) selected.push(key); else selected.splice(i, 1);
+  renderPicker();
+}
+function setAllLectures(on){
+  selected = on ? LECTURES.map(l => l.key) : [];
+  renderPicker();
+}
+
+/* ---------- rounds ---------- */
+function startQuiz(){
+  selIds = QUIZ.filter(q => selected.indexOf(q.lec) !== -1).map(q => q.id);
+  if (!selIds.length) return;
+  round = 0; pool = selIds.slice(); attempts = {}; history = []; log = [];
+  totalSecs = 0; startedAt = new Date(); autoSaved = false;
+  $("pSel").textContent = selIds.length;
+  examStart();
+  nextRound();
+}
+function backToIntro(){
+  examStop();
+  round = 0; pool = []; picked = {}; order = {}; spent = {};
+  wrongIds = []; leftIds = []; attempts = {}; history = []; log = [];
+  renderPicker();
+  show("intro");
+}
+
+function nextRound(){
+  round++;
+  pool.forEach(id => { attempts[id] = (attempts[id] || 0) + 1; });
+  renderPool();
+}
+
+function renderPool(){
+  picked = {}; order = {}; spent = {}; roundSecs = 0; cur = 0;
+  pool.forEach(id => { order[id] = shuffle(BY_ID[id].opts.map((_, k) => k)); });
+  $("pRound").textContent = round;
+  $("pCount").textContent = pool.length;
+  $("pTot").textContent = pool.length;
+  $("pMast").textContent = selIds.length - pool.length;
+  $("pSel").textContent = selIds.length;
+  $("pTime").textContent = "0:00";
+
+  // palette: one button per question, grouped by lecture
+  const pal = $("palette");
+  pal.innerHTML = "";
+  let grp = null, curLec = null;
+  pool.forEach((id, i) => {
+    const q = BY_ID[id];
+    if (q.lec !== curLec){
+      curLec = q.lec;
+      grp = document.createElement("div"); grp.className = "pgrp";
+      grp.innerHTML = '<span class="plab">' + q.lec + '</span>';
+      pal.appendChild(grp);
+    }
+    const b = document.createElement("button");
+    b.className = "pb"; b.id = "pb" + id; b.textContent = i + 1;
+    b.title = q.blk + " · " + q.topic;
+    b.onclick = function(){ showQ(i); };
+    grp.appendChild(b);
+  });
+  showQ(0);
+  updateProgress();
+  show("quiz");
+}
+
+function showQ(i){
+  if (i < 0 || i >= pool.length) return;
+  cur = i;
+  const id = pool[i], q = BY_ID[id];
+  let h = '<div class="sechead" style="margin-top:0">' + lecName(q.lec) + '</div>' +
+          '<div class="q" id="q' + id + '">' +
+          '<div class="qhead"><span class="qnum">Q' + (i + 1) + '</span>' +
+          '<span class="qlec">' + q.lec + '</span>' +
+          '<span class="qtopic">' + q.blk + ' · ' + q.topic + '</span>';
+  if (attempts[id] > 1) h += '<span class="qtopic">· attempt ' + attempts[id] + '</span>';
+  h += '<span class="clock" id="clock" title="time on this question / soft budget">0:00 / ' + fmt(budget(q)) + '</span>' +
+       '</div><div class="qtext">' + q.q + '</div>';
+  order[id].forEach((orig, k) => {
+    const on = picked[id] === orig;
+    h += '<label class="opt' + (on ? ' picked' : '') + '" id="o' + id + '_' + orig + '" onclick="pick(' + id + ',' + orig + ')">' +
+         '<input type="radio" name="q' + id + '"' + (on ? ' checked' : '') + '>' +
+         '<span class="lt">' + LETTERS[k] + '.</span>' +
+         '<span>' + q.opts[orig] + '</span></label>';
+  });
+  h += '</div>';
+  $("qcard").innerHTML = h;
+  $("pCur").textContent = i + 1;
+  $("prevBtn").disabled = (i === 0);
+  $("nextBtn").disabled = (i === pool.length - 1);
+  pool.forEach(x => { const b = $("pb" + x); if (b) b.classList.toggle("cur", x === id); });
+  paintClock();
+}
+
+function pick(id, orig){
+  dirty = true;
+  picked[id] = orig;
+  BY_ID[id].opts.forEach((_, k) => {
+    const el = $("o" + id + "_" + k);
+    if (el) el.classList.toggle("picked", k === orig);
+  });
+  const b = $("pb" + id); if (b) b.classList.add("ans");
+  updateProgress();
+}
+
+function updateProgress(){
+  const n = Object.keys(picked).length, left = pool.length - n;
+  $("pAns").textContent = n;
+  $("pBar").style.width = (pool.length ? (n / pool.length * 100) : 0) + "%";
+  $("submitHint").innerHTML = left
+    ? "<b>" + left + "</b> question" + (left === 1 ? "" : "s") + " still unanswered — unanswered counts as wrong and comes back in the next round."
+    : "Every question in this round has an answer. Submit to see your score and the review.";
+}
+
+/* ---------- soft timer: counts only while the question screen is up ---------- */
+function timerOn(){
+  return examActive && !examPaused && !$("scr-quiz").classList.contains("hide") && !isAway();
+}
+function tick(){
+  if (!timerOn()) return;
+  const id = pool[cur];
+  if (id === undefined) return;
+  spent[id] = (spent[id] || 0) + 1;
+  roundSecs++; totalSecs++;
+  $("pTime").textContent = fmt(roundSecs);
+  paintClock();
+}
+function paintClock(){
+  const id = pool[cur]; if (id === undefined) return;
+  const s = spent[id] || 0, b = budget(BY_ID[id]);
+  const c = $("clock"), card = $("q" + id), pb = $("pb" + id);
+  if (!c) return;
+  c.textContent = fmt(s) + " / " + fmt(b);
+  const over = s >= b, warn = !over && s >= 0.75 * b;
+  c.classList.toggle("warn", warn); c.classList.toggle("over", over);
+  if (card){ card.classList.toggle("warn", warn); card.classList.toggle("over", over); }
+  if (pb) pb.classList.toggle("over", over);
+}
+setInterval(tick, 1000);
+
+document.addEventListener("keydown", e => {
+  if ($("scr-quiz").classList.contains("hide") || examPaused) return;
+  if (e.key === "ArrowRight"){ showQ(cur + 1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft"){ showQ(cur - 1); e.preventDefault(); }
+  else if (/^[1-6]$/.test(e.key)){
+    const id = pool[cur]; if (id === undefined) return;
+    const orig = order[id][+e.key - 1];
+    if (orig !== undefined) pick(id, orig);
+  }
+});
+
+/* ---------- submit → review is compulsory ---------- */
+function submitRound(){
+  wrongIds = []; leftIds = [];
+  let right = 0, slow = 0;
+  pool.forEach(id => {
+    const q = BY_ID[id], secs = spent[id] || 0, b = budget(q);
+    const has = (id in picked), ok = has && picked[id] === q.ans;
+    if (!has) leftIds.push(id);
+    else if (ok) right++;
+    else wrongIds.push(id);
+    if (ok && secs > b) slow++;
+    log.push({ round: round, id: id, pick: has ? picked[id] : null, ok: ok,
+               secs: secs, budget: b, over: secs > b });
+  });
+
+  const missed = wrongIds.concat(leftIds);
+  history.push({ round: round, asked: pool.length, right: right,
+                 wrong: wrongIds.length, left: leftIds.length, secs: roundSecs, slow: slow });
+  pool = pool.filter(id => missed.indexOf(id) !== -1);
+
+  if (pool.length === 0){ finish(); return; }
+
+  $("subTitle").textContent = "Round " + round + " submitted";
+  $("subScore").textContent = right + " / " + history[history.length - 1].asked + " correct";
+  $("subDetail").innerHTML =
+    "<b>" + wrongIds.length + "</b> answered wrong · <b>" + leftIds.length + "</b> left blank · " +
+    "<b>" + (selIds.length - pool.length) + "/" + selIds.length + "</b> of the selection now mastered.<br>" +
+    "Round time <b>" + fmt(roundSecs) + "</b> · <b>" + slow + "</b> correct answer" + (slow === 1 ? "" : "s") +
+    " ran over the time budget.";
+  $("subBtn").textContent = "Review the " + pool.length + " missed question(s) →";
+  show("sub");
+}
+
+function showReview(){
+  $("rvRound").textContent = round;
+  $("rvHead").innerHTML = "Showing the <b>" + wrongIds.length + " wrong</b> and <b>" +
+    leftIds.length + " unanswered</b> question(s). For each one: why the correct option is correct, and why every other option is wrong.";
+  $("rvBtn").textContent = "Re-quiz these " + pool.length + " question(s) →";
+
+  const list = $("rvlist");
+  list.innerHTML = "";
+
+  // correct but over budget — no solutions, just the flag
+  const slowOnes = log.filter(e => e.round === round && e.ok && e.over);
+  if (slowOnes.length){
+    const d = document.createElement("div");
+    d.className = "banner";
+    let h = '<h2>⏱ Correct, but over time (' + slowOnes.length + ')</h2>' +
+            '<div style="font-size:.88rem;color:var(--muted)">Right answer, slow route. Worth a second look at the ⚡ shortcut before the exam.</div>';
+    slowOnes.forEach(e => {
+      const q = BY_ID[e.id];
+      h += '<div class="slowrow"><span class="qlec">' + q.lec + '</span> ' + q.blk + ' · ' + q.topic +
+           ' — <span class="tover">' + fmt(e.secs) + '</span> of ' + fmt(e.budget) + '</div>';
+    });
+    d.innerHTML = h;
+    list.appendChild(d);
+  }
+
+  wrongIds.concat(leftIds).forEach(id => {
+    const q = BY_ID[id];
+    const wasLeft = leftIds.indexOf(id) !== -1;
+    const secs = spent[id] || 0, b = budget(q);
+    const div = document.createElement("div");
+    div.className = "rv" + (wasLeft ? " left" : "");
+    let h = '<div class="qhead"><span class="tagbad' + (wasLeft ? ' tagleft' : '') + '">' +
+            (wasLeft ? 'Left blank' : 'Wrong') + '</span>' +
+            '<span class="qlec">' + q.lec + '</span>' +
+            '<span class="qtopic">' + q.blk + ' · ' + q.topic + '</span></div>' +
+            '<div class="qtext">' + q.q + '</div>' +
+            '<div class="yourans">Your answer: <b>' +
+            (wasLeft ? "— nothing selected —" : q.opts[picked[id]]) + '</b> · ⏱ ' +
+            (secs > b ? '<span class="tover">' + fmt(secs) + '</span>' : fmt(secs)) + ' of ' + fmt(b) + ' budget</div>';
+    order[id].forEach((orig, k) => {
+      const isAns = (orig === q.ans);
+      const isYours = (!wasLeft && picked[id] === orig);
+      h += '<div class="orow' + (isAns ? " correct" : (isYours ? " yours" : "")) + '">' +
+           '<span class="mark">' + (isAns ? "✓" : (isYours ? "✗" : "·")) + '</span>' +
+           '<span class="txt">' + LETTERS[k] + '. ' + q.opts[orig] + '</span>' +
+           (isAns ? ' <b style="color:var(--good);font-size:.8rem">CORRECT</b>' : '') +
+           (isYours ? ' <b style="color:var(--bad);font-size:.8rem">YOUR PICK</b>' : '') +
+           '<span class="why">' + q.why[orig] + '</span></div>';
+    });
+    h += '<div class="sol"><span class="h">Full working</span>' + q.sol + '</div>';
+    div.innerHTML = h;
+    list.appendChild(div);
+  });
+  show("review");
+}
+
+function finish(){
+  const names = selected.map(k => k).join(", ");
+  $("dnTitle").textContent = (selected.length === LECTURES.length)
+    ? DONE_TITLE : "Selection mastered";
+  $("dnLine").innerHTML = "All <b>" + selIds.length + "</b> question(s) across <b>" + names +
+    "</b> answered correctly, in <b>" + round + "</b> round(s) and <b>" + fmt(totalSecs) + "</b>.";
+  $("dnHist").innerHTML = historyTable() + '<p style="margin-top:10px">' + summaryLine() +
+    (leaveCount ? ' <b style="color:var(--bad)">Left the quiz ' + leaveCount + ' time(s).</b>' : '') +
+    '</p><p style="margin-top:6px">A result page has been downloaded for later review — keep it in <b>Quiz/Results/</b>.</p>';
+  examStop();
+  show("done");
+  if (!autoSaved){ autoSaved = true; downloadResult(); }
+}
+
+function historyTable(){
+  let t = '<table><tr><th>Round</th><th>Asked</th><th>Correct</th><th>Wrong</th><th>Blank</th><th>Time</th><th>Correct but slow</th></tr>';
+  history.forEach(h => {
+    t += '<tr><td>' + h.round + '</td><td>' + h.asked + '</td><td>' + h.right +
+         '</td><td>' + h.wrong + '</td><td>' + h.left + '</td><td>' + fmt(h.secs) + '</td><td>' + h.slow + '</td></tr>';
+  });
+  return t + '</table>';
+}
+function summaryLine(){
+  const repeats = Object.keys(attempts).filter(k => attempts[k] > 1).length;
+  const overAny = selIds.filter(id => log.some(e => e.id === id && e.over)).length;
+  return repeats + ' of the ' + selIds.length + ' questions needed more than one attempt; ' +
+         overAny + ' went over the time budget at least once.';
+}
+
+/* ============================================================
+   RESULT PAGE — self-contained HTML, downloaded for later review
+   ============================================================ */
+function buildResultHTML(){
+  const now = new Date();
+  const when = now.toLocaleString();
+  const done = pool.length === 0 && history.length > 0;
+  const lecs = selected.map(k => lecName(k)).join(" · ");
+  const idx = {}; selIds.forEach((id, i) => idx[id] = i + 1);
+  const byId = {}; log.forEach(e => { (byId[e.id] = byId[e.id] || []).push(e); });
+
+  let h = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+    '<title>' + esc(CH_TAG) + ' Quiz Result · ' + esc(when) + '</title>' +
+    '<style>' + document.querySelector("style").textContent +
+    '\n.rs table{width:100%;border-collapse:collapse;font-size:.85rem;margin:8px 0}' +
+    '.rs th,.rs td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}' +
+    '.rs th{background:var(--card2);color:var(--brand2)}' +
+    'tr.miss td{background:var(--bad-bg)} tr.slowq td:first-child{box-shadow:inset 4px 0 0 var(--warn)}' +
+    '.ok{color:var(--good);font-weight:700}.bad{color:var(--bad);font-weight:700}.ovr{color:var(--warn);font-weight:700}' +
+    '.tag{display:inline-block;font-size:.68rem;font-weight:800;border-radius:6px;padding:1px 7px;color:#fff;margin-left:6px}' +
+    '</style></head><body><div class="wrap rs">';
+
+  h += '<header class="hero"><p>ICAD · Chapter Mastery Quiz · result sheet</p><h1>' + CH_TITLE + '</h1>' +
+       '<p>' + esc(when) + ' · ' + (done ? '🏆 mastered' : '⏳ in progress — ' + pool.length + ' question(s) still open') +
+       ' · ' + selIds.length + ' questions · ' + round + ' round(s) · total time ' + fmt(totalSecs) + '</p>' +
+       '<p style="font-size:.82rem">Lectures: ' + lecs + '</p></header>';
+
+  h += '<div class="banner"><h2>Rounds</h2>' + historyTable() + '<p style="margin:8px 0 0;font-size:.9rem">' + summaryLine() +
+       (leaveCount ? ' Left the quiz ' + leaveCount + ' time(s).' : '') + '</p></div>';
+
+  // per-lecture summary
+  h += '<div class="banner"><h2>By lecture</h2><table><tr><th>Lecture</th><th>Q</th><th>Right first time</th><th>Over budget (any round)</th><th>Avg time, 1st attempt</th><th>Total time</th></tr>';
+  selected.forEach(k => {
+    const ids = selIds.filter(id => BY_ID[id].lec === k);
+    if (!ids.length) return;
+    let first = 0, over = 0, firstSecs = 0, tot = 0;
+    ids.forEach(id => {
+      const es = byId[id] || [];
+      if (es.length && es[0].ok) first++;
+      if (es.some(e => e.over)) over++;
+      if (es.length) firstSecs += es[0].secs;
+      es.forEach(e => tot += e.secs);
+    });
+    h += '<tr><td>' + lecName(k) + '</td><td>' + ids.length + '</td><td>' + first + ' / ' + ids.length +
+         ' (' + Math.round(100 * first / ids.length) + '%)</td><td>' + over + '</td><td>' +
+         fmt(ids.length ? firstSecs / ids.length : 0) + '</td><td>' + fmt(tot) + '</td></tr>';
+  });
+  h += '</table></div>';
+
+  // per-question table
+  h += '<div class="banner"><h2>Every question</h2><table><tr><th>#</th><th>Lecture · topic</th><th>Budget</th><th>Round by round</th><th>Status</th></tr>';
+  selIds.forEach(id => {
+    const q = BY_ID[id], es = byId[id] || [];
+    const missed = es.some(e => !e.ok), slow = es.some(e => e.ok && e.over);
+    const cells = es.map(e => 'R' + e.round + ' ' + (e.pick === null ? '<span class="bad">— blank</span>' : (e.ok ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>')) +
+                               ' ' + (e.over ? '<span class="ovr">' + fmt(e.secs) + '</span>' : fmt(e.secs))).join(' · ');
+    const last = es[es.length - 1];
+    const status = !es.length ? 'not reached' : (last.ok ? '<span class="ok">mastered</span>' : '<span class="bad">open</span>');
+    h += '<tr class="' + (missed ? 'miss ' : '') + (slow ? 'slowq' : '') + '"><td>' + idx[id] + '</td><td><span class="qlec">' + q.lec +
+         '</span> ' + q.blk + ' · ' + q.topic + '</td><td>' + fmt(budget(q)) + '</td><td>' + (cells || '—') + '</td><td>' + status + '</td></tr>';
+  });
+  h += '</table><p style="font-size:.8rem;color:var(--muted)">Red rows were missed at least once; an amber bar marks a correct answer that ran over its budget.</p></div>';
+
+  // full revision cards for everything missed at least once
+  const missedIds = selIds.filter(id => (byId[id] || []).some(e => !e.ok));
+  h += '<div class="banner mix"><h2>Revision sheet · ' + missedIds.length + ' question(s) missed at least once</h2>' +
+       '<div style="font-size:.9rem">Options are in the book order here. Every option carries its reason, followed by the full working.</div></div>';
+  missedIds.forEach(id => {
+    const q = BY_ID[id], es = byId[id] || [];
+    h += '<div class="rv"><div class="qhead"><span class="qnum">#' + idx[id] + '</span><span class="qlec">' + q.lec + '</span>' +
+         '<span class="qtopic">' + q.blk + ' · ' + q.topic + ' · budget ' + fmt(budget(q)) + '</span></div>' +
+         '<div class="qtext">' + q.q + '</div>' +
+         '<div class="yourans">' + es.map(e => 'Round ' + e.round + ': ' + (e.pick === null ? 'left blank' : (e.ok ? 'correct' : 'wrong')) + ' in ' + fmt(e.secs)).join(' · ') + '</div>';
+    q.opts.forEach((o, k) => {
+      const isAns = (k === q.ans);
+      const yours = es.filter(e => e.pick === k && !e.ok).map(e => 'R' + e.round);
+      h += '<div class="orow' + (isAns ? ' correct' : (yours.length ? ' yours' : '')) + '">' +
+           '<span class="mark">' + (isAns ? '✓' : (yours.length ? '✗' : '·')) + '</span>' +
+           '<span class="txt">' + LETTERS[k] + '. ' + o + '</span>' +
+           (isAns ? ' <b style="color:var(--good);font-size:.8rem">CORRECT</b>' : '') +
+           (yours.length ? ' <b style="color:var(--bad);font-size:.8rem">YOUR PICK ' + yours.join(', ') + '</b>' : '') +
+           '<span class="why">' + q.why[k] + '</span></div>';
+    });
+    h += '<div class="sol"><span class="h">Full working</span>' + q.sol + '</div></div>';
+  });
+
+  h += '<div class="foot">Generated by ' + esc(CH_TAG) + ' mastery quiz · ' + esc(when) +
+       ' · started ' + esc(startedAt ? startedAt.toLocaleString() : '—') + '</div></div></body></html>';
+  return h;
+}
+
+function downloadResult(){
+  if (!history.length && !Object.keys(picked).length){ return; }
+  const html = buildResultHTML();
+  const d = new Date(), p = n => ("0" + n).slice(-2);
+  const stamp = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  const name = "Result_" + FILE_TAG + "_" + stamp + ".html";   // Result_M8A_Quiz_20261104_183045.html
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+/* ============================================================
+   EXAM LOCK — fullscreen + leave detection
+   Always on. Leaving is only scored if they stay away longer than
+   LEAVE_GRACE_MS. First scored leave warns; every one after that
+   clears the current round. Mastered questions are never touched.
+   ============================================================ */
+const LEAVE_GRACE_MS = 5000;   // come back inside this and it never happened
+
+let examActive = false, examPaused = false, strikes = 0, leaveCount = 0;
+let fsOk = false, dirty = false, pendingLeave = null;
+
+function enterFullscreen(){
+  const el = document.documentElement;
+  if (!el.requestFullscreen) return;                 // unsupported: lock still works, minus fullscreen
+  el.requestFullscreen().then(() => { fsOk = true; }).catch(() => {});
+}
+function examStart(){
+  examActive = true; examPaused = false;
+  strikes = 0; leaveCount = 0; fsOk = false; dirty = false;
+  cancelLeave();
+  enterFullscreen();
+}
+function examStop(){
+  examActive = false; examPaused = false; dirty = false;
+  cancelLeave();
+  $("lockOverlay").classList.add("hide");
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+function restartRound(){ picked = {}; renderPool(); }
+
+/* The single source of truth for "they are not sitting the quiz right now".
+   Alt-Tabbing to another app leaves the tab VISIBLE but unfocused, so
+   document.hidden alone is not enough — hasFocus() is what catches it. */
+function isAway(){
+  return document.hidden || !document.hasFocus() || (fsOk && !document.fullscreenElement);
+}
+function reassess(){
+  if (!examActive || examPaused) return;
+  isAway() ? scheduleLeave() : cancelLeave();
+}
+
+/* away → start the clock. One Alt-Tab fires blur + visibilitychange +
+   fullscreenchange together; the pendingLeave guard collapses them into one. */
+function scheduleLeave(){
+  if (!examActive || examPaused || pendingLeave) return;
+  pendingLeave = setTimeout(commitLeave, LEAVE_GRACE_MS);
+}
+function cancelLeave(){
+  if (pendingLeave){ clearTimeout(pendingLeave); pendingLeave = null; }
+}
+function commitLeave(){
+  pendingLeave = null;
+  if (!examActive || examPaused) return;
+  if (!isAway()) return;              // came back without firing an event — no penalty
+  leaveCount++; strikes++;
+  examPaused = true;
+
+  // the round can only be cleared while the question screen is up — not mid-review
+  const onQuiz  = !$("scr-quiz").classList.contains("hide");
+  const penalty = strikes >= 2 && onQuiz;
+  if (penalty) restartRound();
+
+  $("lockIcon").innerHTML  = penalty ? "&#9940;" : "&#9888;";
+  $("lockTitle").textContent = penalty ? "This round has been restarted" : "You left the quiz";
+  $("lockMsg").innerHTML = penalty
+    ? "You left again, so <b>every answer in this round has been cleared</b> and you sit it again. Questions you had already mastered in earlier rounds are untouched."
+    : "This quiz is meant to be sat in one go, without leaving the window. <b>Leave again and this round restarts</b> \u2014 every answer in it is cleared and you sit it again.";
+  $("lockSub").textContent = "Times you have left: " + leaveCount;
+  $("lockOverlay").classList.remove("hide");
+}
+function resumeQuiz(){
+  $("lockOverlay").classList.add("hide");
+  examPaused = false;
+  cancelLeave();
+  enterFullscreen();
+}
+
+window.addEventListener("blur",  reassess);
+window.addEventListener("focus", reassess);
+document.addEventListener("visibilitychange", reassess);
+document.addEventListener("fullscreenchange", reassess);
+window.addEventListener("beforeunload", e => {
+  if (examActive && dirty){ e.preventDefault(); e.returnValue = ""; return ""; }
+});
+
+renderPicker();
+</script>
+</body>
+</html>

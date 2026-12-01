@@ -1,6 +1,6 @@
 # Pool check — addendum for SHORTLISTS of older lectures (read after BRIEF.md)
 
-The RT-5 mock papers (exam 16-11-2026) re-use questions from the older chapters, whose pool was never
+The RT-6 mock papers (exam 14-12-2026) re-use questions from the older chapters, whose pool was never
 book-checked. Only a shortlist is checked. Everything in `BRIEF.md` applies, with these differences.
 
 - **Manifests:** `MockPapers\pool_check\manifest_patch\<LEC>.json` (NOT `manifest\`). Each holds only the
@@ -19,3 +19,13 @@ book-checked. Only a shortlist is checked. Everything in `BRIEF.md` applies, wit
 - `in_scope` is true for every question here.
 - When done, list your manifests and confirm every code has a row file. Do NOT run `pool_check.py patch`
   or `merge` — they write the pool; the coordinator runs them after every agent has reported.
+
+## RT-6 batch (2026-12-01)
+- **Your codes:** `MockPapers\pool_check\rt6_assign\<BATCH>.json` = `{lecture: [codes]}` — check exactly these
+  (every other code of those manifests already has a row file). Lecture codes come from
+  `manifest_patch\<LEC>.json`; Strong Box codes (`<CH>SBV<7..11|PYQ>Q<n>`) from `manifest\<CH>SB.json`.
+- **Strong Box:** `python MockPapers\tools\figtool.py pages <CH>SB 170` renders it (Level-7 … Level-11 sections,
+  then Previous-Year Questions). Its answer key is printed at the end of the Strong Box PDF; our worked page
+  `YouTube_Solutions\**\<CH>SB_YouTube_Solutions.html` is a cross-check only. Stems may still carry a trailing
+  "(Level-n)" tag or paraphrased options — give the printed question in `stem_book`.
+- `in_scope` is true for every question (the RT-6 syllabus covers P1–P12, C1–C7, M1–M11, all of M9).

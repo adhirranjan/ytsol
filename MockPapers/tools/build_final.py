@@ -25,7 +25,8 @@ WHICH = (sys.argv[2] if len(sys.argv) > 2 else "A").upper()
 NICE = EXAM.replace("RT", "RT-").replace("CAT", "CAT-")
 LETTERS = "ABCDEFGH"[:"ABCDEFGH".index(WHICH)]          # earlier Finals: their picks are excluded
 
-ROW = re.compile(r'<td class="q">\d+<span class="tag">([^<]+)</span></td>'
+# the tag may be wrapped in <a class="tag-link"> by link_result_sheet.py (all sheets since 2026-11)
+ROW = re.compile(r'<td class="q">\d+(?:<a [^>]*>)?<span class="tag">([^<]+)</span>(?:</a>)?</td>'
                  r'<td class="you([^"]*)">[^<]*</td><td class="key">(.*?)</td>')   # key may hold <sub>
 CELL = re.compile(r'<span class="code">([^<]+)</span><span class="ans">([^<]*)</span>')
 CHAP = lambda c: re.match(r"[PCM]\d+", c).group(0)               # M5A/B/C -> M5, M8A/B/C -> M8
@@ -105,14 +106,18 @@ def quotas(codes, subj, n=25):
 # Final carries SBMIX[subject] of them besides the misses: book-checked, never in a mock set.
 # An RT is cumulative and repeats past ICAD papers (real RT-4: 16 of 75), so an RT Final's fresh share
 # also draws unseen past-ICAD questions (X = <CH>XV<EXAM>Q codes).
-SBMIX = {"CAT6": {"P": 7, "C": 6, "M": 7}, "RT5": {"P": 7, "C": 7, "M": 7}}.get(EXAM, {})
+# CAT7: the sets already spent most of P12/C7's SB+PYQ (left: P 27, C 3, M 76) - Chem gets misses instead
+SBMIX = {"CAT6": {"P": 7, "C": 6, "M": 7}, "RT5": {"P": 7, "C": 7, "M": 7},
+         "CAT7": {"P": 6, "C": 2, "M": 6}}.get(EXAM, {})
 META = g["META"]
 # what kind each of those is: L = SB Level 7-11, S = SB PYQ section, T = JEE-PYQ-tagged lecture row.
 # The 33 SB questions in past ICAD papers were 26 L / 7 S, and 17 of their 39 JEE PYQs sat in lecture
 # exercises (2026-10-23) - so from Final-B on, the mix is fixed per subject instead of left to sbscore
 KINDMIX = {("CAT6", "B"): {"P": {"L": 3, "S": 2, "T": 2}, "C": {"L": 4, "S": 1, "T": 1},
                            "M": {"L": 5, "S": 1, "T": 1}},
-           **{("RT5", w): {s: {"X": 3, "L": 2, "S": 1, "T": 1} for s in "PCM"} for w in "AB"}}.get((EXAM, WHICH), {})
+           **{("RT5", w): {s: {"X": 3, "L": 2, "S": 1, "T": 1} for s in "PCM"} for w in "AB"},
+           **{("CAT7", w): {"P": {"L": 1, "S": 2, "T": 3}, "C": {"L": 0, "S": 0, "T": 2},
+                            "M": {"L": 4, "S": 1, "T": 1}} for w in "AB"}}.get((EXAM, WHICH), {})
 KIND = lambda c: "X" if LEC(c).endswith("X") else "T" if not LEC(c).endswith("SB") else "S" if META[c]["sec"] == "PYQ" else "L"
 BOOKCH = {re.match(r"[PCM]\d+[A-D]?", c).group(0) for c in ANS}          # M8D, not M8
 def secnorm(s):
@@ -138,10 +143,11 @@ for f in glob.glob(os.path.join(MP, "*.html")) + glob.glob(os.path.join(MP, "Cha
     if not os.path.basename(f).startswith(EXAM + "-"):
         SEEN |= set(re.findall(r'<span class="code">([^<]+)</span>', io.open(f, encoding="utf-8").read()))
 
+SKIP = {"P12SBV9Q7"}   # unprintable: its match row A is on the previous page, faded (CAT-7 sets skipped it too)
 SBPOOL = [c for c, r in META.items() if SBMIX and re.match(r"[PCM]\d+[A-D]?", c).group(0) in BOOKCH
           and (LEC(c).endswith("SB") or c in TAG or EXAM.startswith("RT") and LEC(c).endswith("X")) and r.get("verified") == "ok" and r["sec"] != "Recap"
           and c not in ANS and c not in used and c not in SEEN and (g["has_choices"](c) or r.get("integer"))
-          and "⚠" not in g["ans"](c)]
+          and "⚠" not in g["ans"](c) and c not in SKIP]
 
 def sbpick(subj, n, chosen):
     """n Strong Box / PYQ questions, split over the subject's chapters by miss count, at most 2 per

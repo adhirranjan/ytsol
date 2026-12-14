@@ -25,7 +25,8 @@ On Windows start every Python script with `sys.stdout.reconfigure(encoding="utf-
   Level-1 … Level-6). Only the exercises are in the manifest.
 - The book's printed answer key (consult it only when your answer disagrees with the manifest key):
   Physics P6–P10 `PhyV2\P-V2-Answer Key.pdf`, P11+ `PhyV3\P-V3-Answer Key.pdf`; Chemistry C4–C6
-  `ChemV2\C-V2-Answer Key.pdf`; Maths M8A–M11 `MathV2\M-V2-Answer Key.pdf`. Render a page with
+  `ChemV2\C-V2-Answer Key.pdf`, C7–C9 `ChemV3\C-V3-Answer Key.pdf`; Maths M8A–M12 `MathV2\M-V2-Answer Key.pdf`,
+  M13+ `MathV3\M-V3-Answer Key.pdf`. Render a page with
   `fitz.open(path)[i].get_pixmap(dpi=170).save(png)` into your scratchpad.
 
 ## For EACH manifest entry, in order
@@ -76,6 +77,12 @@ printed answer-key entry.
   multi-part question whose parts have separate answers. Give the reason in one line.
 - `in_scope`: true, except where the brief for your lecture says otherwise.
 - `work`: one line — the key step of your derivation (formula = substitution = result).
+
+## Never bend a question to fit its key
+Do NOT add a condition, change a number, redefine a symbol or round the "wrong way" just so the printed
+key comes out right. If the printed question, read faithfully, does not give the key, it is `key_wrong`
+(your answer is one of the options / a clean value) or `unusable` (no option fits, or it needs a
+reinterpretation). A rewrite that changes which answer is correct is never a "misprint fix".
 
 ## Style rules
 - Never write vulgar-fraction HTML entities (`&#85xx;`) or ⅖-style glyphs — write plain `(2/5)`.

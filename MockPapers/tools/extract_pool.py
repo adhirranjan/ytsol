@@ -33,7 +33,18 @@ def sec_token(h):
         tok = m.group(1) if m else None
     return sub, tok
 
+SUP = str.maketrans("0123456789+-−=()n", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ⁿ")
+SUB = str.maketrans("0123456789+-−=()", "₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎")
+
+def _script(m, table, mark):
+    s = html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip()
+    return s.translate(table) if s and all(ch in table for ch in map(ord, s)) else "%s(%s)" % (mark, s)
+
 def strip(t):
+    # keep powers and subscripts: "R<sup>2</sup>" was flattened to "R 2" on printed papers (CAT-8, 2026-12-01)
+    t = re.sub(r"<sup>(.*?)</sup>", lambda m: _script(m, SUP, "^"), t, flags=re.S)
+    t = re.sub(r"<sub>(.*?)</sub>", lambda m: _script(m, SUB, "_"), t, flags=re.S)
+    t = re.sub(r'<div class="pyq">.*?</div>', " ", t, flags=re.S)     # "📝 PYQ: … Solution ↗" link box
     t = re.sub(r"<[^>]+>", " ", t)
     t = html.unescape(t)
     return re.sub(r"\s+", " ", t).strip()
@@ -43,10 +54,13 @@ LVL  = re.compile(r"\(\s*Level[\s\-–]*\d+\s*\)", re.I)
 
 def clean_q(t):
     t = LEAK.sub("", t); t = LVL.sub("", t)
-    return re.sub(r"\s+", " ", t).strip()
+    return re.sub(r"\s*—\s*$", "", re.sub(r"\s+", " ", t).strip())
 
 # row = num, q, topic, ans in order; capture with positions to bucket under h2
 ROW = re.compile(r'<td class="num">(.*?)</td>\s*<td class="q">(.*?)</td>\s*<td class="topic">(.*?)</td>\s*<td class="ans">(.*?)</td>', re.S)
+# restyled pages (2026-11): <td class="qcell"><div class="q">…</div><div class="meta-line">…</td><td class="ytcell">…</td><td class="ans">
+ROW2 = re.compile(r'<td class="num">(.*?)</td>\s*<td class="qcell"><div class="q">(.*?)</div><div class="meta-line">(.*?)</td>'
+                  r'\s*<td class="ytcell">.*?</td>\s*<td class="ans">(.*?)</td>', re.S)
 H2  = re.compile(r"<h2[^>]*>(.*?)</h2>", re.S)
 
 def parse(path, base):
@@ -61,7 +75,7 @@ def parse(path, base):
             else: break
         return cur
     out = []
-    for m in ROW.finditer(t):
+    for m in sorted(list(ROW.finditer(t)) + list(ROW2.finditer(t)), key=lambda m: m.start()):
         sub, tok = head_for(m.start())
         if tok is None: continue
         num = strip(m.group(1))

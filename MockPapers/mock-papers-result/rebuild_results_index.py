@@ -1,4 +1,4 @@
-"""Rebuild Results_Index.html from every *-Result-Sheet.html under this folder (one subfolder per exam: CAT5/, CAT6/, CAT7/, RT3/, RT4/, RT5/). Re-run after adding a sheet."""
+"""Rebuild Results_Index.html from every *-Result-Sheet.html under this folder (one subfolder per exam: CAT5/, CAT6/, CAT7/, RT3/, RT4/, RT5/, RT6/). Re-run after adding a sheet."""
 import re, sys, html
 from pathlib import Path
 
@@ -20,11 +20,17 @@ def parse(p):
     total = re.search(r"<b>([\d.]+)</b><span class=\"of\">/\s*([\d.]+)", t)
     subs = re.findall(r'subj-score">([\d.]+) <small>/ ([\d.]+)', t)
     sub = re.search(r'<p class="sub">(.*?)</p>', t, re.S)
+    sub = strip(sub[1]) if sub else ""
+    # +4/−1 sheets (RT6 on) headline marks /300; index shows correct answers /75 like every other exam
+    right = re.search(r'class="delta">[^<]*?(\d+) right', t)
+    if right and float(total[2]) == 300:
+        sub = f"{total[1]}/300 marks (+4/−1) · {sub}"
+        total = (None, right[1], "75")
     return dict(mtime=p.stat().st_mtime, file=rel, exam=m[1], set=(0, int(m[2])) if m[2] else (1, m[3]) if m[3] else (2, ""),
                 label=f"Set {m[2]}" if m[2] else f"Final {m[3]}" if m[3] else "Real exam",
                 title=strip(re.search(r"<h1>(.*?)</h1>", t, re.S)[1]),
                 got=float(total[1]), out=float(total[2]), subs=subs,
-                sub=strip(sub[1]) if sub else "")
+                sub=sub)
 
 
 def n(x):

@@ -47,6 +47,9 @@ nbook = sum(1 for r in rows.values() if r.get('bookref_tag'))
 nex = sum(1 for r in rows.values() if r.get('bookref_tag') == 'ex')
 
 
+PILLS = re.search(r'<span class="qs-wrap">.*?</span>', t, re.S)[0]  # the three search pills, as on the template's rows
+
+
 def row(r):
     n = r['num']
     vid = f'<a href="{r["video_url"]}" target="_blank">{r["video_title"]}</a>' if r.get('video_url') else '<span class="na">&mdash;</span>'
@@ -60,7 +63,7 @@ def row(r):
     tag = r.get('bookref_tag')
     br = (f'<span class="rtag {tag}">{"exact" if tag == "ex" else "similar"}</span>{html.escape(normref(r["bookref"])).replace(" · ", " &middot; ")}'
           if tag else '<span class="na">&mdash;</span>')
-    return (f'<tr><td class="num">{n}</td><td class="q">{r["q_html"]}</td><td class="topic">{r["topic"]}</td><td>{vid}</td><td>{badge}</td><td class="ans">{ans}</td><td class="bookref">{br}</td></tr>\n'
+    return (f'<tr><td class="num">{n}</td><td class="q">{r["q_html"]}</td><td class="topic">{r["topic"]}</td><td>{vid} {PILLS}</td><td>{badge}</td><td class="ans">{ans}</td><td class="bookref">{br}</td></tr>\n'
             f'<tr class="solnrow"><td colspan="7"><details class="soln"><summary></summary><div class="solnbody">{r["soln_html"]}</div></details></td></tr>\n')
 
 

@@ -1,4 +1,4 @@
-"""Gate every row: JSON fields, skeleton, length, <pre> width, fraction entities, tag balance."""
+"""Gate every row: JSON fields, skeleton, length, no <pre>, Given/Find balance, fraction entities, tag balance."""
 import json,glob,re,sys,os
 sys.stdout.reconfigure(encoding='utf-8')
 S=sys.argv[1]  # exam work folder holding rows/
@@ -14,13 +14,15 @@ for f in sorted(glob.glob(S+'/rows/Q*.json')):
     if s.count('class="step"')<3: errs.append('steps<3')
     for t in ('div','pre','span'):
         if len(re.findall(f'<{t}\\b',s))!=s.count(f'</{t}>'): errs.append(f'{t} imbalance')
-    for pre in re.findall(r'<pre>(.*?)</pre>',s+r.get('q_html',''),re.S):  # question tables too
-        if any(len(re.sub(r'<[^>]+>','',l))>62 for l in pre.split('\n')): errs.append('pre>62')
+    if '<pre' in s+r.get('q_html',''): errs.append('pre is banned')
+    g=[s.count(x) for x in ('class="given-find"','class="given"','class="find"')]
+    if len(set(g))>1: errs.append(f'given-find unbalanced {g}')
+    if '<table' in r.get('q_html',''): errs.append('table in q_html')  # nested tables break the row regexes
     for k in ('q_html','ans_text','soln_html','flag','topic','video_title'):
         if r.get(k) and FRAC.search(str(r[k])): errs.append('fraction glyph in '+k)
     if r.get('flag') and '<' in r['flag']: errs.append('html in flag')
     L=len(s); lens.append(L)
-    if not 1400<=L<=2800: errs.append(f'len {L}')
+    if not 1400<=L<=3100: errs.append(f'len {L}')
     if r.get('video_url') and not re.match(r'https://www\.youtube\.com/watch\?v=[\w-]{11}$',r['video_url']): errs.append('bad url')
     if errs: bad+=1; print(f'Q{n:02d}',errs)
 lens.sort()

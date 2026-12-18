@@ -26,7 +26,7 @@ Do this work YOURSELF — do NOT spawn sub-agents.
 51D 52B 53B 54C 55D 56D 57C 58B 59B 60B 61C 62A 63B 64B 65C 66C 67B 68C 69D 70A · 71:1 72:1 73:13 74:25 75:4
 
 ## Per question, in order
-1. Transcribe question + options to HTML (q_html). MCQ: options inside `<span class="na">(A) … (B) … (C) … (D) …</span>`. Numerical: no options span. Use entities/<sup>/<sub>; NO vulgar-fraction entities or glyphs (&frac12;, &#8530;, ½ …) — write 1/2, (2/5). Tables → a <pre> block inside q_html (lines ≤ 62 chars). Keep the paper's wording; if a figure carries essential data, state it in [brackets] so the question is answerable without the figure.
+1. Transcribe question + options to HTML (q_html). MCQ: options inside `<span class="na">(A) … (B) … (C) … (D) …</span>`. Numerical: no options span. Use entities/<sup>/<sub>; NO vulgar-fraction entities or glyphs (&frac12;, &#8530;, ½ …) — write 1/2, (2/5). Tables → write inline as text ("List-I: I. Li2, II. N2 … | List-II: A. 3, B. 1.5 …"); <pre> and <table> are BANNED. Keep the paper's wording; if a figure carries essential data, state it in [brackets] so the question is answerable without the figure.
 2. SOLVE INDEPENDENTLY, fully, before looking at the key. Then compare with the printed key.
    - agree → flag = null.
    - disagree after careful re-check → keep the KEY's letter/value in ans_letter/ans_text, set flag = plain-text tooltip "Printed key gives (X) …; independent working gives (Y) because …" (no HTML tags in flag — use ² ³ characters), and say so in the solution's final line.
@@ -43,7 +43,9 @@ Do this work YOURSELF — do NOT spawn sub-agents.
 5. soln_html = inner HTML of <div class="solnbody">, exactly this structure (no new classes/sections):
    <div class="seg"><span class="lbl">Concept</span> …</div>
    <div class="seg"><span class="lbl">Formula</span> <span class="eq">…</span>. <span class="why">…</span></div>
-   <div class="seg"><span class="lbl">Solution</span><div class="step">1. …<span class="why">…</span></div> … (optional <pre>, lines ≤ 62 chars)</div>
+   <div class="seg"><span class="lbl">Solution</span><div class="step">1. …<span class="why">…</span></div> … (NO <pre>)</div>
+   DENSE stems only (≥2 data that also need a conversion/second step, 2+ finds, multi-part, or entities compared; NOT recall, definitions or bare plug-ins) also get, right after the Solution label and before step 1:
+   <div class="given-find"><span class="given"><span class="lbl">Given</span> … <span class="eq">m = 2 kg</span>, …</span><span class="find"><span class="lbl">Find</span> …</span></div>  — use only data printed in the question; never invent.
    <div class="trick"><span class="lbl">&#9889; JEE Trick</span> …</div>  (if you say where a distractor comes from, CHECK that arithmetic — wrong distractor stories were the commonest verifier fix)
    <div class="final">Answer: (C) 1, 2, 1.</div>
    Target 1,700–2,400 chars (house median ~1,950), 4–7 steps; chain formula → substitution → result on ONE line.
@@ -52,7 +54,7 @@ Do this work YOURSELF — do NOT spawn sub-agents.
  "key": "B", "ans_letter": "B" | null (null for numerical), "ans_text": "option content in HTML / numerical value", "flag": null | "tooltip text",
  "bookref_tag": "ex" | "si" | null, "bookref": "P7 · L2 · Lvl4 · Q6" | null, "bookref_evidence": "one line: where seen, numbers compared",
  "soln_html": "..."}
-Validate it parses (python json.load) and run `python E:/Adhir/AdWinUser/Desktop/icad-dps/ICAD/BooksScanned/YouTube_Solutions/exam_build/check_rows.py S` (mechanical gates: structure, 1,400–2,800 chars, <pre> ≤ 62, no fraction glyphs) before moving on.
+Validate it parses (python json.load) and run `python E:/Adhir/AdWinUser/Desktop/icad-dps/ICAD/BooksScanned/YouTube_Solutions/exam_build/check_rows.py S` (mechanical gates: structure, 1,400–3,100 chars, no <pre>, Given/Find balanced, no fraction glyphs) before moving on.
 
 ## Final report (short)
 One line per question: num · your answer vs key · bookref tag+ref · video match · any flag.

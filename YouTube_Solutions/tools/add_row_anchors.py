@@ -54,17 +54,27 @@ def _base_slug(h, u):
     return "other-" + slug(h)[:12]
 
 
+def plain(s):
+    return re.sub(r"\s+", " ", html.unescape(TAG_RE.sub("", s))).strip()
+
+
 def question_text(row_html):
-    m = re.search(r'<td class="q">(.*?)</td>', row_html, re.S)
-    return re.sub(r"\s+", " ", html.unescape(TAG_RE.sub("", m.group(1)))).strip() if m else ""
+    # lecture / Strong Box pages: <td class="qcell"><div class="q">..</div>; exam pages: <td class="q">
+    m = (re.search(r'<td class="qcell">\s*<div class="q">(.*?)</div>', row_html, re.S)
+         or re.search(r'<td class="q">(.*?)</td>', row_html, re.S))
+    return plain(m.group(1)) if m else ""
 
 
 def answer_text(row_html):
+    """Answer as shown on the page: the option letter if marked up, else the whole cell ("-" dash = no printed key)."""
     m = re.search(r'<td class="ans">(.*?)</td>', row_html, re.S)
     if not m:
         return ""
     lt = re.search(r'<span class="lt">([^<]*)</span>', m.group(1))
-    return (lt.group(1).strip() if lt else "")
+    if lt and lt.group(1).strip():
+        return lt.group(1).strip()
+    cell = re.sub(r"<!--r-->.*?<!--/r-->", "", m.group(1), flags=re.S)  # my-result overlay on exam pages
+    return plain(re.sub(r'<span class="warn".*?</span>', "", cell, flags=re.S))
 
 
 def process(path, collect):

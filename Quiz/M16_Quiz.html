@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M-16 Parabola — JEE Mastery Quiz</title>
+<style>
+  :root{
+    --bg:#0f1420; --card:#171e2e; --card2:#1e2739; --ink:#e8edf7; --muted:#9aa7bd;
+    --line:#2a3550; --brand:#5b8cff; --brand2:#7aa2ff; --accent:#25b06b;
+    --formula-bg:#12233a; --formula-line:#3a6ea5;
+    --bad:#e5484d; --bad-bg:#2a1416; --good:#25b06b; --good-bg:#10281b;
+    --warn:#e8a33d; --warn-bg:#2c2210; --chip:#243049; --sel:#1d2f55;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#eef1f7; --card:#ffffff; --card2:#f5f7fb; --ink:#141a27; --muted:#5c6880;
+      --line:#dde3ee; --brand:#2f6bff; --brand2:#2f6bff; --accent:#128a4f;
+      --formula-bg:#eaf1fb; --formula-line:#2f6bff;
+      --bad:#c8383c; --bad-bg:#fdeaeb; --good:#128a4f; --good-bg:#e6f6ec;
+      --warn:#b9791a; --warn-bg:#fdf4e3; --chip:#eef2fa; --sel:#e2ecff; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:900px;margin:0 auto;padding:22px 18px 90px}
+  header.hero{background:linear-gradient(135deg,#1a2a52,#12706a);border-radius:16px;padding:24px 26px;color:#eafff9}
+  header.hero h1{margin:.1rem 0;font-size:1.65rem}
+  header.hero p{margin:4px 0;opacity:.92;font-size:.9rem}
+
+  .bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:10px;padding:11px 2px;margin:14px 0 8px;flex-wrap:wrap}
+  .pill{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 13px;font-size:.8rem;font-weight:700;color:var(--muted)}
+  .pill b{color:var(--ink)}
+  .prog{flex:1 1 160px;height:8px;background:var(--chip);border-radius:999px;overflow:hidden;min-width:120px}
+  .prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+
+  .btn{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:999px;
+    padding:9px 20px;font-size:.9rem;font-weight:700;cursor:pointer}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.go{background:var(--accent);border-color:var(--accent)}
+  .btn.sm{padding:5px 14px;font-size:.8rem}
+  .btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+
+  /* lecture picker */
+  .lecpick{display:block;border:1px solid var(--line);background:var(--card2);border-radius:11px;
+    padding:11px 14px;margin:8px 0;cursor:pointer;display:flex;gap:11px;align-items:flex-start}
+  .lecpick:hover{border-color:var(--brand)}
+  .lecpick.on{background:var(--sel);border-color:var(--brand)}
+  .lecpick input{margin-top:6px;accent-color:var(--brand);flex:none;width:16px;height:16px}
+  .lecpick .nm{font-weight:700;font-size:.95rem}
+  .lecpick .ds{font-size:.82rem;color:var(--muted)}
+  .lecpick .ct{margin-left:auto;flex:none;font-size:.78rem;font-weight:800;color:var(--brand2);
+    background:var(--chip);border-radius:999px;padding:2px 10px;white-space:nowrap}
+
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0;scroll-margin-top:70px}
+  .q.unans{border-color:var(--warn)}
+  /* exam lock */
+  .lock{position:fixed;inset:0;z-index:9999;background:rgba(8,4,6,.975);display:flex;align-items:center;justify-content:center;padding:24px}
+  .lock.hide{display:none}
+  .lockbox{max-width:580px;text-align:center;background:var(--bad-bg);border:2px solid var(--bad);border-radius:14px;padding:30px 26px}
+  .lockicon{font-size:2.8rem;line-height:1}
+  .lockbox h2{margin:10px 0 10px;color:var(--bad);font-size:1.35rem}
+  .lockbox p{margin:0 0 12px;color:var(--ink);font-size:1rem;line-height:1.55}
+  .lockbox .locksub{color:var(--muted);font-size:.85rem;margin-bottom:16px}
+  .qhead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+  .qnum{font-weight:800;color:#fff;background:var(--brand);border-radius:7px;padding:2px 9px;font-size:.76rem}
+  .qlec{font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+  .qtopic{font-size:.76rem;color:var(--muted)}
+  .qtext{font-weight:600;margin:2px 0 12px;font-size:1rem}
+  .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--card2);
+    border-radius:10px;padding:9px 13px;margin:7px 0;cursor:pointer;font-size:.93rem}
+  .opt:hover{border-color:var(--brand)}
+  .opt.picked{background:var(--sel);border-color:var(--brand)}
+  .opt input{margin-top:5px;accent-color:var(--brand);flex:none}
+  .opt .lt{font-weight:800;color:var(--muted);flex:none;width:1.1em}
+  .opt.picked .lt{color:var(--brand2)}
+  .sechead{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;
+    color:var(--brand2);border-bottom:1px solid var(--line);padding:14px 0 6px;margin-top:20px}
+
+  .banner{border-radius:14px;padding:18px 20px;margin:16px 0;border:1px solid var(--line);background:var(--card)}
+  .banner h2{margin:0 0 6px;font-size:1.2rem}
+  .banner.ok{background:var(--good-bg);border-color:var(--good)}
+  .banner.mix{background:var(--warn-bg);border-color:var(--warn)}
+  .banner .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .score{font-size:2rem;font-weight:800;letter-spacing:-.02em}
+
+  .rv{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:14px;padding:16px 18px;margin:14px 0}
+  .rv.left{border-left-color:var(--warn)}
+  .tagbad{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    color:#fff;background:var(--bad);border-radius:6px;padding:2px 8px}
+  .tagleft{background:var(--warn)}
+  .orow{border:1px solid var(--line);border-radius:10px;padding:9px 13px;margin:7px 0;font-size:.92rem;background:var(--card2)}
+  .orow.correct{background:var(--good-bg);border-color:var(--good)}
+  .orow.yours{background:var(--bad-bg);border-color:var(--bad)}
+  .orow .mark{font-weight:800;margin-right:6px}
+  .orow.correct .mark{color:var(--good)} .orow.yours .mark{color:var(--bad)}
+  .orow .txt{font-weight:600}
+  .orow .why{display:block;margin-top:4px;font-size:.87rem;color:var(--muted);font-weight:400}
+  .orow.correct .why,.orow.yours .why{color:var(--ink);opacity:.88}
+  .sol{background:var(--formula-bg);border-left:4px solid var(--formula-line);border-radius:9px;padding:11px 15px;margin:11px 0 0;font-size:.9rem}
+  .sol .h{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--brand2);display:block;margin-bottom:4px}
+  .yourans{font-size:.85rem;color:var(--muted);margin:6px 0 10px}
+
+  .done{text-align:center;padding:40px 20px}
+  .done .big{font-size:3rem}
+  .hist{margin-top:16px;font-size:.85rem;color:var(--muted)}
+  .hist table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.85rem}
+  .hist th,.hist td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+  .hist th{background:var(--card2);color:var(--brand2)}
+  .foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:34px}
+  .hide{display:none}
+  sub,sup{line-height:0}
+  /* v2: palette · single-question view · soft timer */
+  .pal{display:flex;flex-wrap:wrap;gap:10px 18px;margin:10px 0 4px}
+  .pgrp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .plab{font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-right:3px}
+  .pb{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-weight:700;font-size:.8rem;cursor:pointer}
+  .pb:hover{border-color:var(--brand)}
+  .pb.ans{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+  .pb.cur{outline:2px solid var(--brand);outline-offset:1px;color:var(--ink)}
+  .pb.over{box-shadow:inset 0 -3px 0 var(--bad)}
+  .clock{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800;font-size:.82rem;border-radius:999px;padding:2px 11px;background:var(--chip);border:1px solid var(--line);color:var(--muted)}
+  .clock.warn,.q.warn{border-color:var(--warn)} .clock.warn{color:var(--warn);background:var(--warn-bg)}
+  .clock.over,.q.over{border-color:var(--bad)} .clock.over{color:var(--bad);background:var(--bad-bg)}
+  .nav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 14px;flex-wrap:wrap}
+  .nav .mid{font-size:.78rem;color:var(--muted)}
+  .slowrow{font-size:.88rem;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .tover{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p>ICAD · JEE Mathematics · Chapter Mastery Quiz</p>
+    <h1>M-16 · Parabola</h1>
+    <p id="heroSub">Lectures L-1 to L-8 + Strong Box · 127 questions · pick the lectures you want, then loop until every answer is right.</p>
+  </header>
+
+  <!-- ================= INTRO ================= -->
+  <div id="scr-intro">
+    <div class="banner">
+      <h2>1 · Choose the lectures to be quizzed on</h2>
+      <div style="font-size:.88rem;color:var(--muted)">All lectures are selected by default — that quizzes the whole chapter.</div>
+      <div id="lecPicker" style="margin-top:10px"></div>
+      <div class="row">
+        <button class="btn ghost sm" onclick="setAllLectures(true)">Select all</button>
+        <button class="btn ghost sm" onclick="setAllLectures(false)">Clear all</button>
+        <span class="pill" id="selCount">127 questions selected</span>
+      </div>
+    </div>
+    <div class="banner mix">
+      <h2>2 · How the loop works</h2>
+      <ol style="margin:6px 0 0;padding-left:20px;font-size:.92rem">
+        <li>Answer every question in the round and hit <b>Submit</b>.</li>
+        <li>You then go to the <b>review</b> — this step is <b>compulsory</b>, there is no skip.</li>
+        <li>The review shows every question you got <b>wrong</b> or <b>left blank</b>, with why the right option is right <i>and</i> why each wrong option is wrong.</li>
+        <li>You are then <b>re-quizzed on exactly those questions</b>, options reshuffled.</li>
+        <li>This repeats until <b>every selected question is correct</b>.</li>
+        <li>Every question carries a <b>soft time budget</b> (1:00 recall &middot; 1:30 standard &middot; 3:00 calculation). The clock turns amber at 75% and red when over, but <b>never cuts you off</b> &mdash; slow-but-correct answers are flagged in the review.</li>
+        <li>When the chapter is mastered a <b>result page is downloaded</b> automatically (rounds, timings, every missed question with its working) &mdash; keep it in <code>Quiz/Results/</code>.</li>
+      </ol>
+      <div class="row"><button class="btn go" id="startBtn" onclick="startQuiz()">Start Quiz →</button></div>
+    </div>
+  </div>
+
+  <!-- ================= QUIZ ================= -->
+  <div id="scr-quiz" class="hide">
+    <div class="bar">
+      <span class="pill">Round <b id="pRound">1</b></span>
+      <span class="pill">Q <b id="pCur">1</b>/<b id="pCount">0</b></span>
+      <span class="pill">Answered <b id="pAns">0</b>/<b id="pTot">0</b></span>
+      <div class="prog"><i id="pBar"></i></div>
+      <span class="pill">Mastered <b id="pMast">0</b>/<b id="pSel">0</b></span>
+      <span class="pill">&#9201; Round <b id="pTime">0:00</b></span>
+    </div>
+    <div class="pal" id="palette"></div>
+    <div id="qcard"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prevBtn" onclick="showQ(cur-1)">&larr; Previous</button>
+      <span class="mid">&larr; &rarr; keys move between questions &middot; 1&ndash;4 picks an option &middot; the clock is a soft budget, it never cuts you off</span>
+      <button class="btn" id="nextBtn" onclick="showQ(cur+1)">Next &rarr;</button>
+    </div>
+    <div class="banner mix" id="submitBox">
+      <h2>Finished?</h2>
+      <div style="font-size:.92rem" id="submitHint"></div>
+      <div class="row"><button class="btn go" onclick="submitRound()">Submit answers</button></div>
+    </div>
+  </div>
+
+  <!-- ================= SUBMITTED (review is compulsory) ================= -->
+  <div id="scr-sub" class="hide">
+    <div class="banner mix">
+      <h2 id="subTitle">Round 1 submitted</h2>
+      <div class="score" id="subScore">—</div>
+      <div id="subDetail" style="font-size:.93rem;margin-top:4px"></div>
+      <div style="margin-top:14px;font-weight:700">Next step: the review. Work through it before the questions come back.</div>
+      <div class="row"><button class="btn go" id="subBtn" onclick="showReview()">Review the missed questions →</button></div>
+    </div>
+  </div>
+
+  <!-- ================= REVIEW ================= -->
+  <div id="scr-review" class="hide">
+    <div class="banner mix">
+      <h2>Review · Round <span id="rvRound">1</span></h2>
+      <div style="font-size:.93rem" id="rvHead"></div>
+    </div>
+    <div id="rvlist"></div>
+    <div class="banner mix">
+      <h2>Ready to try again?</h2>
+      <div style="font-size:.92rem">Only the questions above come back, with the options reshuffled.</div>
+      <div class="row"><button class="btn go" id="rvBtn" onclick="nextRound()">Re-quiz these questions →</button> <button class="btn ghost" onclick="downloadResult()">&#128229; Download result so far</button></div>
+    </div>
+  </div>
+
+  <!-- ================= DONE ================= -->
+  <div id="scr-done" class="hide">
+    <div class="banner ok done">
+      <div class="big">🏆</div>
+      <h2 id="dnTitle">Mastered</h2>
+      <div style="font-size:.95rem" id="dnLine"></div>
+      <div class="hist" id="dnHist"></div>
+      <div class="row" style="justify-content:center">
+        <button class="btn go" onclick="downloadResult()">&#128229; Download result page</button>
+        <button class="btn" onclick="backToIntro()">Choose different lectures</button>
+        <button class="btn ghost" onclick="backToIntro()">Restart</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">ICAD · M-16 Parabola · mastery quiz built from the book exercises of lectures L-1 to L-8 and the chapter Strong Box · every answer re-derived, not transcribed.</div>
+</div>
+
+<div id="lockOverlay" class="lock hide">
+  <div class="lockbox">
+    <div class="lockicon" id="lockIcon">&#9888;</div>
+    <h2 id="lockTitle">You left the quiz</h2>
+    <p id="lockMsg"></p>
+    <p class="locksub" id="lockSub"></p>
+    <button class="btn go" onclick="resumeQuiz()">Return to the quiz</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   M-16 PARABOLA — lecture units
+   ============================================================ */
+const LECTURES = [
+{key:"L-1",name:"L-1 · Conic Sections: Introduction & PS = e·PM",desc:"Sections of a cone, focus–directrix–eccentricity form, recognising a conic from Δ and h² − ab, degenerate cases, equation and latus rectum from focus and directrix."},
+{key:"L-2",name:"L-2 · Standard Forms & Equation from Axis and Tangent at Vertex",desc:"The four standard parabolas, focal distance x + a, directrix from vertex and focus, (distance to axis)² = LR × (distance to tangent at vertex), vertex loci, arches and mirror images."},
+{key:"L-3",name:"L-3 · Parametric Co-ordinates & Shifted Parabolas",desc:"The point (at², 2at), completing the square for vertex, focus and directrix, parabola from its latus rectum, oblique axis, equilateral triangle SPM, bridge and reflector problems."},
+{key:"L-4",name:"L-4 · Chords, Focal Chord & Position of a Point",desc:"t₁t₂ = −1, focal chord length 4a cosec²α, SP and SQ in harmonic relation, right angle at the vertex t₁t₂ = −4, mid-point loci, inside/outside tests, parabola with a circle."},
+{key:"L-5",name:"L-5 · Tangents & Condition of Tangency",desc:"c = a/m, shifted parabolas, common tangents, angle between two tangents, tangents at the ends of a focal chord, pole of a line, triangle and centroid problems."},
+{key:"L-6",name:"L-6 · Director Circle, Chord of Contact & Pair of Tangents",desc:"Perpendicular tangents and the directrix, T = 0 and T = S₁, length and area with the chord of contact, loci from the slopes of the two tangents."},
+{key:"L-7",name:"L-7 · Normals, Normal Chords & Co-normal Points",desc:"y = mx − 2am − am³, t₂ = −t₁ − 2/t₁, normals meeting on the curve (t₁t₂ = 2), three real normals c > 2a, Σt = 0 and the centroid of the feet."},
+{key:"L-8",name:"L-8 · Geometrical & Reflection Properties",desc:"Circles on focal radii and focal chords, foot of the perpendicular from the focus, reflected rays, inscribed triangles and the triangle of tangents, extreme distances."},
+{key:"SB",name:"Strong Box · Mixed Practice & PYQs",desc:"JEE Main and Advanced level problems across the chapter: normal chords, loci, common tangents, circles with a parabola, and JEE Main 2018–2026 / JEE Advanced 2021–2023 questions."}
+];
+
+const QUIZ = [
+{id:1,lec:"L-1",blk:"Sections of a cone",topic:"Plane parallel to a generator",src:"M16L1VRecapQ1iii",t:90,q:"A right circular cone is cut by a plane that is parallel to exactly one generator (slant line) of the cone. The curve of section is:",opts:["a hyperbola", "a circle", "a parabola", "an ellipse"],ans:2,why:["Wrong: that needs a steeper plane, for example one parallel to the axis, which cuts both halves of the cone (e &gt; 1).", "Wrong: that happens only when the plane is perpendicular to the axis of the cone (e = 0).", "Right: the plane makes the same angle with the axis as a generator does, which is exactly the case e = 1.", "Wrong: that needs a plane flatter than a generator, so that it crosses every generator of one half (e &lt; 1)."],sol:"1. Let the semi-vertical angle be α and let the plane make angle β with the axis.<br>2. β = 90° gives a circle; α &lt; β &lt; 90° gives an ellipse; β = α gives a parabola; β &lt; α gives a hyperbola.<br>3. Parallel to a generator means β = α, so the section is a parabola."},
+{id:2,lec:"L-1",blk:"Identifying a conic",topic:"Degenerate case: Δ = 0",src:"M16L1V4Q8",t:90,q:"The equation 9x<sup>2</sup> − 24xy + 16y<sup>2</sup> + 6x − 8y + 1 = 0 represents:",opts:["a hyperbola", "a pair of coincident lines", "a pair of distinct parallel lines", "a parabola"],ans:1,why:["Wrong: that needs h<sup>2</sup> &gt; ab, but here h<sup>2</sup> − ab = 144 − 144 = 0.", "Right: the left side is the perfect square (3x − 4y + 1)<sup>2</sup>, so the only points are those of the single line 3x − 4y + 1 = 0, counted twice.", "Wrong: the factors would have to be different, like (3x − 4y + c<sub>1</sub>)(3x − 4y + c<sub>2</sub>) with c<sub>1</sub> ≠ c<sub>2</sub>; here both constants equal 1.", "Wrong: h<sup>2</sup> = ab is satisfied (144 = 9 × 16), but a parabola also needs Δ ≠ 0, and here Δ = 0."],sol:"1. Second-degree terms: 9x<sup>2</sup> − 24xy + 16y<sup>2</sup> = (3x − 4y)<sup>2</sup>.<br>2. First-degree terms: 6x − 8y = 2(3x − 4y).<br>3. So the equation is (3x − 4y)<sup>2</sup> + 2(3x − 4y) + 1 = (3x − 4y + 1)<sup>2</sup> = 0.<br>4. This is the line 3x − 4y + 1 = 0 taken twice. Check Δ before calling an h<sup>2</sup> = ab equation a parabola."},
+{id:3,lec:"L-1",blk:"Identifying a conic",topic:"Sign of h² − ab",src:"M16L1VSuggQ1",t:90,q:"Which conic does 13x<sup>2</sup> − 18xy + 37y<sup>2</sup> + 2x + 14y − 2 = 0 represent?",opts:["a circle", "a parabola", "a hyperbola", "an ellipse"],ans:3,why:["Wrong: that needs a = b and h = 0; here a = 13, b = 37 and h = −9.", "Wrong: that needs h<sup>2</sup> = ab, but 81 ≠ 481.", "Wrong: that needs h<sup>2</sup> &gt; ab; this answer comes from reversing the comparison, since 81 &lt; 481.", "Right: h<sup>2</sup> − ab = 81 − 481 = −400 &lt; 0 with Δ = −1600 ≠ 0 and a ≠ b, which is an ellipse."],sol:"1. a = 13, b = 37, c = −2, h = −9, g = 1, f = 7.<br>2. Δ = abc + 2fgh − af<sup>2</sup> − bg<sup>2</sup> − ch<sup>2</sup> = −962 − 126 − 637 − 37 + 162 = −1600 ≠ 0, so it is a genuine conic.<br>3. h<sup>2</sup> − ab = 81 − 481 = −400 &lt; 0, so it is an ellipse (real, because a + b and Δ have opposite signs)."},
+{id:4,lec:"L-1",blk:"Parametric curves",topic:"Eliminating the parameter",src:"M16L1VSuggQ2",t:90,q:"The curve x = t<sup>2</sup> + t + 1, y = t<sup>2</sup> − t + 1 (t real) has the Cartesian equation:",opts:["(x − y)<sup>2</sup> = 2(x + y − 2), a parabola", "(x − y)<sup>2</sup> = 4(x + y − 2), a parabola", "(x − y)<sup>2</sup> = 2(x + y + 2), a parabola", "x − y = 2, a straight line"],ans:0,why:["Right: t = (x − y)/2 and x + y = 2t<sup>2</sup> + 2 together give (x − y)<sup>2</sup>/2 = x + y − 2.", "Wrong: the curve type is right, but x + y = 2t<sup>2</sup> + 2 was written as t<sup>2</sup> + 2, which loses a factor 2.", "Wrong: the constant 2 was moved across with the wrong sign; t = 0 gives (1, 1), which does not satisfy this.", "Wrong: x − y = 2t changes with t, so it is not a constant."],sol:"1. Subtract: x − y = 2t ⇒ t = (x − y)/2.<br>2. Add: x + y = 2t<sup>2</sup> + 2 = (x − y)<sup>2</sup>/2 + 2.<br>3. So (x − y)<sup>2</sup> = 2(x + y − 2). The second-degree part is a perfect square and Δ ≠ 0, so it is a parabola with axis x = y.<br>4. Check t = 1: (3, 1) gives 4 = 2(2) ✓."},
+{id:5,lec:"L-1",blk:"Condition h² = ab",topic:"Unknown xy coefficient",src:"M16L1V6Q10",t:90,q:"If 9x<sup>2</sup> + 4y<sup>2</sup> + 4λxy + 4x − 2y + 3 = 0 represents a parabola, then λ equals:",opts:["3 only", "±3", "±3/2", "±6"],ans:1,why:["Wrong: λ = −3 also satisfies λ<sup>2</sup> = 9, and Δ ≠ 0 for it too, so both signs are valid.", "Right: 2h = 4λ gives h = 2λ, and 4λ<sup>2</sup> = 36 gives λ = ±3.", "Wrong: this takes h = 4λ, forgetting that the xy coefficient is 2h.", "Wrong: this is the value of h, not of λ; the last step λ = h/2 was missed."],sol:"1. Compare with ax<sup>2</sup> + 2hxy + by<sup>2</sup> + …: a = 9, b = 4, 2h = 4λ ⇒ h = 2λ.<br>2. Parabola: h<sup>2</sup> = ab ⇒ 4λ<sup>2</sup> = 36 ⇒ λ = ±3.<br>3. The second-degree part is (3x ± 2y)<sup>2</sup> and 4x − 2y is not a multiple of 3x ± 2y, so Δ ≠ 0 in both cases."},
+{id:6,lec:"L-1",blk:"Equation from PS = PM",topic:"Focus and oblique directrix",src:"M16L1VRecapQ3ii",t:90,q:"The equation of the parabola with focus (1, −1) and directrix x + y + 7 = 0 is:",opts:["2xy + 16x + 12y + 47 = 0", "x<sup>2</sup> + y<sup>2</sup> − 2xy + 10x + 18y − 45 = 0", "x<sup>2</sup> + y<sup>2</sup> − 2xy − 18x − 10y − 45 = 0", "x<sup>2</sup> + y<sup>2</sup> + 2xy − 18x − 10y − 45 = 0"],ans:2,why:["Wrong: the √2 in the distance to the directrix was dropped; the result has h<sup>2</sup> &gt; ab, so it is not even a parabola.", "Wrong: the terms 14x and 14y were added instead of subtracted when they were moved across.", "Right: this is 2[(x − 1)<sup>2</sup> + (y + 1)<sup>2</sup>] = (x + y + 7)<sup>2</sup> expanded and simplified.", "Wrong: the term 2xy was carried across without changing its sign."],sol:"1. PS<sup>2</sup> = PM<sup>2</sup>: (x − 1)<sup>2</sup> + (y + 1)<sup>2</sup> = (x + y + 7)<sup>2</sup>/2.<br>2. Left side × 2: 2x<sup>2</sup> + 2y<sup>2</sup> − 4x + 4y + 4.<br>3. Right side: x<sup>2</sup> + y<sup>2</sup> + 2xy + 14x + 14y + 49.<br>4. Subtract: x<sup>2</sup> + y<sup>2</sup> − 2xy − 18x − 10y − 45 = 0.<br>5. Check: h<sup>2</sup> = 1 = ab ✓."},
+{id:7,lec:"L-1",blk:"PS = e·PM form",topic:"Making e = 1",src:"M16L1V3Q1",t:180,q:"The equation (26x − 1)<sup>2</sup> + (26y − 3)<sup>2</sup> = K(5x − 12y + 1)<sup>2</sup> represents a parabola when K equals:",opts:["4", "2", "1", "1/4"],ans:0,why:["Right: it reduces to SP<sup>2</sup> = (K/4)·PM<sup>2</sup>, so e<sup>2</sup> = K/4 = 1 gives K = 4.", "Wrong: this is √4; the scale factors enter as squares, so K = (26/13)<sup>2</sup> and not 26/13.", "Wrong: this reads K itself as e<sup>2</sup>, ignoring that 26 and 13 are different scale factors.", "Wrong: the ratio was inverted: 169/676 multiplies K, it does not equal K."],sol:"1. Left side = 26<sup>2</sup>[(x − 1/26)<sup>2</sup> + (y − 3/26)<sup>2</sup>] = 676·SP<sup>2</sup>.<br>2. Right side = K·13<sup>2</sup>·PM<sup>2</sup> = 169K·PM<sup>2</sup>, because √(5<sup>2</sup> + 12<sup>2</sup>) = 13.<br>3. So SP<sup>2</sup> = (169K/676)PM<sup>2</sup> = (K/4)PM<sup>2</sup> ⇒ e<sup>2</sup> = K/4.<br>4. Parabola: e = 1 ⇒ K = 4. (The focus (1/26, 3/26) is not on the directrix, so the conic is genuine.)"},
+{id:8,lec:"L-1",blk:"PS = e·PM form",topic:"Latus rectum from eccentricity",src:"M16L1V5Q1",t:90,q:"The conic 136(x<sup>2</sup> + y<sup>2</sup>) = (5x + 3y + 7)<sup>2</sup> has a latus rectum of length:",opts:["14/√34", "7/(2√34)", "7/34", "7/√34"],ans:3,why:["Wrong: this uses e = 1 (as if it were a parabola); here e<sup>2</sup> = 34/136 = 1/4, so it is an ellipse.", "Wrong: this is the semi-latus rectum e·d, only half of the required length.", "Wrong: the distance to the line was divided by 5<sup>2</sup> + 3<sup>2</sup> instead of √(5<sup>2</sup> + 3<sup>2</sup>).", "Right: e = 1/2 and the focus is 7/√34 from the directrix, so 2e·d = 2(1/2)(7/√34)."],sol:"1. x<sup>2</sup> + y<sup>2</sup> = (34/136)·(5x + 3y + 7)<sup>2</sup>/34 ⇒ SP<sup>2</sup> = (1/4)PM<sup>2</sup> ⇒ e = 1/2, focus (0, 0).<br>2. Distance from the focus to the directrix: d = 7/√34.<br>3. Latus rectum = 2e·d = 2(1/2)(7/√34) = 7/√34."},
+{id:9,lec:"L-1",blk:"Latus rectum",topic:"From two parallel lines",src:"M16L1VSuggQ5",t:90,q:"The directrix and the latus rectum of a parabola lie along 3x − 4y + 27 = 0 and 3x − 4y + 2 = 0. The length of the latus rectum is:",opts:["10", "20", "50", "5"],ans:0,why:["Right: the distance between the lines is 25/5 = 5 = 2a, so the latus rectum is 4a = 10.", "Wrong: this takes the distance between the lines as a, but a is half of it.", "Wrong: the division by √(3<sup>2</sup> + 4<sup>2</sup>) = 5 was missed, giving 2 × 25.", "Wrong: this is only the distance 2a between the two lines; the latus rectum is twice that."],sol:"1. The distance from the directrix to the latus rectum (which passes through the focus) is 2a.<br>2. 2a = |27 − 2|/√(9 + 16) = 25/5 = 5.<br>3. Latus rectum = 4a = 2 × 5 = 10."},
+{id:10,lec:"L-1",blk:"Two parabolas, one focus",topic:"Slope of the common chord",src:"M16L1V5Q6",t:90,q:"Two parabolas have the same focus (3, −2); their directrices are the x-axis and the y-axis. The slope of their common chord is:",opts:["±1", "1", "−2/3", "−1"],ans:3,why:["Wrong: |x| = |y| does give both lines, but the position of the focus rules out y = x.", "Wrong: y = x needs x and y of the same sign, but one curve lies in x &gt; 0 and the other in y &lt; 0.", "Wrong: this is the slope of the line joining the origin to the focus, which is not the common chord.", "Right: common points satisfy |x| = |y|, and both curves meet only where x &gt; 0 and y &lt; 0, so the chord is y = −x."],sol:"1. For a common point P: SP = distance to the x-axis = |y| and SP = distance to the y-axis = |x|.<br>2. So |x| = |y| ⇒ y = x or y = −x.<br>3. The parabola with directrix x = 0 lies on the focus side, x &gt; 0; the one with directrix y = 0 lies in y &lt; 0.<br>4. So the common points have x &gt; 0, y &lt; 0 and lie on y = −x: slope −1."},
+{id:11,lec:"L-1",blk:"Degenerate conics",topic:"Pair of lines or hyperbola",src:"M16L1VSuggQ3",t:90,q:"For 2xy + 4x − 6y + λ = 0, the value of λ that gives two intersecting lines, and the curve when λ = 17, are:",opts:["λ = 12; a hyperbola", "λ = −12; a hyperbola", "λ = −6; a hyperbola", "λ = −12; a parabola"],ans:1,why:["Wrong: the sign is wrong: with λ = 12 the equation is (x − 3)(y + 2) = −12, which does not factorise to zero.", "Right: 2(x − 3)(y + 2) + 12 + λ = 0 splits only for λ = −12, and any other λ gives a hyperbola.", "Wrong: the factor 2 taken out of the equation was not applied to the constant: 2 × 6 = 12.", "Wrong: the value of λ is right, but h<sup>2</sup> − ab = 1 − 0 &gt; 0, which is never a parabola."],sol:"1. 2xy + 4x − 6y + λ = 2(xy + 2x − 3y) + λ = 2[(x − 3)(y + 2) + 6] + λ = 2(x − 3)(y + 2) + 12 + λ.<br>2. Two lines x = 3 and y = −2 when 12 + λ = 0 ⇒ λ = −12.<br>3. For λ = 17: (x − 3)(y + 2) = −29/2, and h<sup>2</sup> − ab = 1 &gt; 0, so it is a (rectangular) hyperbola."},
+{id:12,lec:"L-1",blk:"Degenerate conics",topic:"Conic reduced to a point",src:"M16L1V6Q5",t:90,q:"The equation 2x<sup>2</sup> + xy + 3y<sup>2</sup> − 3x + 5y + λ = 0 represents a single point when λ equals:",opts:["−4", "8", "4", "0"],ans:2,why:["Wrong: the sign was lost; at λ = −4 the curve is a real ellipse around (1, −1).", "Wrong: this uses the full −3x + 5y = −8 at the centre and forgets the second-degree part, which equals +4 there.", "Right: the centre is (1, −1), and the equation is satisfied there only if −4 + λ = 0.", "Wrong: this assumes the point must be the origin, but the point is the centre (1, −1)."],sol:"1. h<sup>2</sup> − ab = 1/4 − 6 &lt; 0, so it is of ellipse type; a single point means Δ = 0, so the centre itself lies on the curve.<br>2. Centre: 4x + y − 3 = 0 and x + 6y + 5 = 0 ⇒ (1, −1).<br>3. Value at the centre: 2 − 1 + 3 − 3 − 5 + λ = λ − 4 = 0 ⇒ λ = 4."},
+{id:13,lec:"L-1",blk:"Data that fix a parabola",topic:"When is it unique?",src:"M16L1V5Q10",t:60,q:"Which of the following pieces of information does NOT fix a unique parabola?",opts:["The focus and the vertex", "The equations of the directrix and of the tangent at the vertex", "The equation of the directrix and the vertex", "The focus and the equation of the tangent at the vertex"],ans:1,why:["Wrong: the directrix is then perpendicular to SA at the same distance on the other side of A, so the parabola is fixed.", "Right: these fix only the direction of the axis and the value of a; the parabola can still slide along the direction of the directrix.", "Wrong: the focus is the image of the foot of the perpendicular from the vertex, so the parabola is fixed.", "Wrong: the directrix is the parallel line twice as far from the focus, so the parabola is fixed."],sol:"1. A parabola is fixed once its focus and directrix are both known.<br>2. Focus + vertex, focus + tangent at vertex, directrix + vertex: each of these gives both.<br>3. Directrix + tangent at vertex: these are two parallel lines. Their separation gives a, but the axis may be any line perpendicular to them, so there are infinitely many parabolas."},
+{id:14,lec:"L-2",blk:"Standard forms",topic:"Parabola opening to the left",src:"M16L2V3Q1",t:90,q:"The parabola with focus (−3, 0) and directrix x = 3 is:",opts:["y<sup>2</sup> = −6x", "x<sup>2</sup> = −12y", "y<sup>2</sup> = 12x", "y<sup>2</sup> = −12x"],ans:3,why:["Wrong: this takes 4a = 6, the distance from focus to directrix, but that distance is 2a.", "Wrong: this opens downwards with focus (0, −3); the axis here is the x-axis.", "Wrong: this opens to the right with focus (3, 0); the sign of the focus was ignored.", "Right: the vertex is the origin, a = 3, and the focus is on the negative x-axis, so y<sup>2</sup> = −4ax."],sol:"1. Vertex = midpoint of the focus (−3, 0) and the foot of the directrix (3, 0) = (0, 0), so a = 3.<br>2. The focus is to the left, so y<sup>2</sup> = −4ax = −12x.<br>3. Check with SP = PM: (x + 3)<sup>2</sup> + y<sup>2</sup> = (x − 3)<sup>2</sup> ⇒ y<sup>2</sup> = −12x ✓."},
+{id:15,lec:"L-2",blk:"Directrix",topic:"From vertex and focus",src:"M16L2VRecapQ3i",t:90,q:"A parabola has vertex (−1, 1) and focus (2, 3). Its directrix is:",opts:["3x + 2y − 12 = 0", "2x − 3y + 5 = 0", "3x + 2y + 14 = 0", "3x + 2y + 1 = 0"],ans:2,why:["Wrong: this passes through the focus (2, 3), so it is the latus rectum.", "Wrong: this is parallel to the axis (it is the axis itself), not perpendicular to it.", "Right: it is perpendicular to the axis direction (3, 2) and passes through the foot (−4, −1).", "Wrong: this passes through the vertex (−1, 1), so it is the tangent at the vertex."],sol:"1. Axis direction: focus − vertex = (3, 2).<br>2. The vertex is the midpoint of the focus and the foot Z of the directrix: Z = 2(−1, 1) − (2, 3) = (−4, −1).<br>3. Directrix: 3(x + 4) + 2(y + 1) = 0 ⇒ 3x + 2y + 14 = 0."},
+{id:16,lec:"L-2",blk:"Focal distance",topic:"SP = x + a",src:"M16L2VRecapQ3ii",t:180,q:"P is the point of y<sup>2</sup> = 16x, other than the vertex, whose ordinate is twice its abscissa. The focal distance of P is:",opts:["8", "12", "4", "4√5"],ans:0,why:["Right: P = (4, 8) and a = 4, so SP = x + a = 4 + 4.", "Wrong: this uses a = 8 (half of 16), but 4a = 16 gives a = 4.", "Wrong: this is the abscissa of P (and also the focal distance of the vertex), without adding a.", "Wrong: this is the distance of P from the origin, not from the focus (4, 0)."],sol:"1. Put y = 2x: 4x<sup>2</sup> = 16x ⇒ x = 4, y = 8 (x = 0 is the vertex).<br>2. 4a = 16 ⇒ a = 4, so SP = x + a = 4 + 4 = 8.<br>3. Check: the focus is (4, 0), directly below P(4, 8), so SP = 8 ✓."},
+{id:17,lec:"L-2",blk:"Double ordinate",topic:"Angle at the vertex",src:"M16L2VRecapQ1iv",t:90,q:"A double ordinate of y<sup>2</sup> = 4ax has length 8a. The angle it subtends at the vertex is:",opts:["2 tan<sup>−1</sup>2", "45°", "90°", "60°"],ans:2,why:["Wrong: that is the angle subtended by the latus rectum, whose ends are (a, ±2a).", "Wrong: this is the angle one of the lines makes with the axis, only half of the required angle.", "Right: the ends are (4a, ±4a), so the joining lines have slopes +1 and −1.", "Wrong: that is for the double ordinate of length 8√3 a, which forms an equilateral triangle with the vertex."],sol:"1. Half-length = 4a, so y = 4a: 16a<sup>2</sup> = 4ax ⇒ x = 4a.<br>2. Ends: (4a, 4a) and (4a, −4a); slopes from the vertex are 1 and −1.<br>3. Product of slopes = −1 ⇒ the angle is 90°."},
+{id:18,lec:"L-2",blk:"PM² = LR × PN",topic:"Oblique axis and tangent at vertex",src:"M16L2V6Q3",t:90,q:"The parabola with axis 3x + 4y − 4 = 0, tangent at the vertex 4x − 3y + 7 = 0 and latus rectum 4 is:",opts:["5(3x + 4y − 4)<sup>2</sup> = 4(4x − 3y + 7)", "(3x + 4y − 4)<sup>2</sup> = 100(4x − 3y + 7)", "(3x + 4y − 4)<sup>2</sup> = 4(4x − 3y + 7)", "(3x + 4y − 4)<sup>2</sup> = 20(4x − 3y + 7)"],ans:3,why:["Wrong: only the right side was divided (by 5); the left side also has to be divided by 25.", "Wrong: only the left side was divided (by 25); the right side also has to be divided by 5.", "Wrong: the two line expressions were used as distances without dividing each by 5.", "Right: (PM)<sup>2</sup> = 4·PN with both distances divided by 5 gives the factor 4 × 25/5 = 20."],sol:"1. For any parabola: (distance to the axis)<sup>2</sup> = (latus rectum) × (distance to the tangent at the vertex).<br>2. [(3x + 4y − 4)/5]<sup>2</sup> = 4·(4x − 3y + 7)/5.<br>3. Multiply by 25: (3x + 4y − 4)<sup>2</sup> = 20(4x − 3y + 7)."},
+{id:19,lec:"L-2",blk:"PM² = LR × PN",topic:"Axis along y = x",src:"M16L2V6Q1",t:90,q:"The axis of a parabola is y = x. Its vertex and focus are in the first quadrant at distances √2 and 2√2 from the origin. Its equation is:",opts:["(x − y)<sup>2</sup> = 8(x + y − 2)", "(x + y)<sup>2</sup> = 8(x − y − 2)", "(x − y)<sup>2</sup> = 8(x + y − 4)", "(x − y)<sup>2</sup> = 4(x + y − 2)"],ans:0,why:["Right: vertex (1, 1), focus (2, 2), a = √2, and the factor is 4√2 × 2/√2 = 8.", "Wrong: the roles of the axis and the tangent at the vertex were swapped.", "Wrong: x + y = 4 passes through the focus; the tangent at the vertex is x + y = 2.", "Wrong: the square of the distance to the axis is (x − y)<sup>2</sup>/2; that division by 2 was missed."],sol:"1. Vertex (1, 1), focus (2, 2) ⇒ a = √2, latus rectum = 4√2.<br>2. Tangent at the vertex: perpendicular to y = x through (1, 1) ⇒ x + y − 2 = 0.<br>3. [(x − y)/√2]<sup>2</sup> = 4√2·(x + y − 2)/√2 ⇒ (x − y)<sup>2</sup>/2 = 4(x + y − 2).<br>4. So (x − y)<sup>2</sup> = 8(x + y − 2)."},
+{id:20,lec:"L-2",blk:"Reading SP² = PM²",topic:"Axis of the parabola",src:"M16L2V4Q1",t:90,q:"The axis of the parabola 25{(x − 5)<sup>2</sup> + (y − 3)<sup>2</sup>} = (3x − 4y + 1)<sup>2</sup> is:",opts:["4x + 3y + 29 = 0", "4x + 3y − 29 = 0", "4x − 3y − 11 = 0", "3x − 4y − 3 = 0"],ans:1,why:["Wrong: the slope is right, but the constant has the wrong sign, so it misses the focus.", "Right: it passes through the focus (5, 3) and is perpendicular to the directrix 3x − 4y + 1 = 0.", "Wrong: this passes through the focus, but its slope 4/3 is not perpendicular to the slope 3/4.", "Wrong: this is the line through the focus parallel to the directrix, so it is the latus rectum."],sol:"1. Divide by 25: (x − 5)<sup>2</sup> + (y − 3)<sup>2</sup> = [(3x − 4y + 1)/5]<sup>2</sup> ⇒ focus (5, 3), directrix 3x − 4y + 1 = 0.<br>2. The axis is perpendicular to the directrix: 4x + 3y = k.<br>3. Through (5, 3): k = 20 + 9 = 29 ⇒ 4x + 3y − 29 = 0."},
+{id:21,lec:"L-2",blk:"Family of parabolas",topic:"Locus of the vertex",src:"M16L2V6Q5",t:180,q:"As a varies (a ≠ 0), the vertices of the parabolas y = a<sup>3</sup>x<sup>2</sup>/3 + a<sup>2</sup>x/2 − 2a lie on the curve:",opts:["xy = 35/16", "xy = −105/64", "xy = 105/64", "xy = 87/64"],ans:2,why:["Wrong: only the coefficient of the y-coordinate was kept; the factor 3/4 from x is missing.", "Wrong: both coordinates carry a minus sign, so their product is positive.", "Right: the vertex is (−3/(4a), −35a/16), and the product is free of a.", "Wrong: the term 3a/16 was added to −2a instead of being subtracted from it."],sol:"1. For y = Ax<sup>2</sup> + Bx + C with A = a<sup>3</sup>/3, B = a<sup>2</sup>/2, C = −2a:<br>2. x = −B/(2A) = −(a<sup>2</sup>/2)·3/(2a<sup>3</sup>) = −3/(4a).<br>3. y = C − B<sup>2</sup>/(4A) = −2a − (a<sup>4</sup>/4)·3/(4a<sup>3</sup>) = −2a − 3a/16 = −35a/16.<br>4. xy = (3/4)(35/16) = 105/64."},
+{id:22,lec:"L-2",blk:"Application",topic:"Parabolic arch",src:"M16L2V5Q1",t:90,q:"A parabolic arch is 18 m high and has a span of 24 m. Its height at a point 8 m from the centre of the span is:",opts:["16 m", "10 m", "6 m", "8 m"],ans:1,why:["Wrong: this takes the 8 m from the end of the span, that is 4 m from the centre.", "Right: the drop from the top is 8<sup>2</sup>/8 = 8 m, so the height is 18 − 8.", "Wrong: this treats the arch as straight from the top to the end: 18(1 − 8/12).", "Wrong: this is the drop below the top of the arch, not the height above the ground."],sol:"1. Take the top as the vertex: drop d = kx<sup>2</sup>, with d = 18 at x = 12 ⇒ k = 18/144 = 1/8.<br>2. At x = 8: d = 64/8 = 8.<br>3. Height = 18 − 8 = 10 m."},
+{id:23,lec:"L-2",blk:"Image of the focus in a tangent",topic:"Finding the directrix",src:"M16L2V5Q3",t:180,q:"The line y = 3x − 8 touches a parabola at (7, 13), and the focus is (−1, −1). The directrix is:",opts:["x + 8y + 9 = 0", "8x − y − 43 = 0", "x + 8y − 111 = 0", "x + 8y + 19 = 0"],ans:3,why:["Wrong: this has the right slope but passes through the focus, so it is the latus rectum.", "Wrong: this is the line joining (7, 13) to (5, −3), which is parallel to the axis.", "Wrong: this has the right slope but passes through the point of contact (7, 13).", "Right: the image of the focus in the tangent is (5, −3), and the directrix passes through it perpendicular to the line joining it to (7, 13)."],sol:"1. The tangent bisects ∠SPM, so the image of S in the tangent is M, the foot of the perpendicular from P to the directrix.<br>2. Image of (−1, −1) in 3x − y − 8 = 0: (−1, −1) − 2(−10)/10·(3, −1) = (5, −3) = M.<br>3. PM direction = (7 − 5, 13 + 3) = (2, 16), which is perpendicular to the directrix.<br>4. Directrix: (x − 5) + 8(y + 3) = 0 ⇒ x + 8y + 19 = 0.<br>5. Check: the distance from P = |7 + 104 + 19|/√65 = 2√65 = √260, and SP = √(64 + 196) = √260 ✓."},
+{id:24,lec:"L-2",blk:"Reflection in a line",topic:"Mirror image in a tangent",src:"M16L2V5Q4",t:90,q:"The mirror image of y<sup>2</sup> = 4x in its tangent at the point (1, 2) is:",opts:["(x + 1)<sup>2</sup> = 4(y − 1)", "(x − 1)<sup>2</sup> = 4(y + 1)", "x<sup>2</sup> = 4y", "(y + 1)<sup>2</sup> = 4(x − 1)"],ans:0,why:["Right: reflection in y = x + 1 replaces (x, y) by (y − 1, x + 1).", "Wrong: the shifts have the wrong signs; (1, 2) lies on the mirror, so it must stay on the image, but here 0 ≠ 12.", "Wrong: this is the reflection in y = x; the mirror here is y = x + 1.", "Wrong: x and y were shifted but not interchanged."],sol:"1. Tangent at (1, 2): 2y = 2(x + 1) ⇒ y = x + 1.<br>2. Reflection in y = x + 1 sends (x, y) to (y − 1, x + 1).<br>3. Replace in y<sup>2</sup> = 4x: (x + 1)<sup>2</sup> = 4(y − 1).<br>4. Check: (1, 2) gives 4 = 4 ✓."},
+{id:25,lec:"L-2",blk:"Intercepts",topic:"Intercept on the y-axis",src:"M16L2V6Q8",t:90,q:"The length of the intercept cut off on the y-axis by the parabola y<sup>2</sup> − 5y = 3x − 6 is:",opts:["1", "3", "5", "6"],ans:0,why:["Right: x = 0 gives y = 2 and y = 3, which are 1 unit apart.", "Wrong: this is the latus rectum (the coefficient of x), or just the larger root.", "Wrong: this is the sum of the two roots, not their difference.", "Wrong: this is the product of the two roots."],sol:"1. On the y-axis x = 0: y<sup>2</sup> − 5y + 6 = 0 ⇒ (y − 2)(y − 3) = 0.<br>2. The points are (0, 2) and (0, 3), so the intercept = 3 − 2 = 1."},
+{id:26,lec:"L-2",blk:"Locus",topic:"Constant focal distance, variable a",src:"M16L2V5Q5",t:90,q:"P lies on the variable parabola y<sup>2</sup> = 4ax (a varies) and its distance from the focus is always k. The locus of P is:",opts:["y<sup>2</sup> − 4x<sup>2</sup> + 4kx = 0", "4x<sup>2</sup> + y<sup>2</sup> − 4kx = 0", "y<sup>2</sup> = 4kx", "x<sup>2</sup> + y<sup>2</sup> = k<sup>2</sup>"],ans:1,why:["Wrong: this uses SP = x − a, but the focal distance is x + a.", "Right: SP = x + a = k gives a = k − x, and y<sup>2</sup> = 4(k − x)x follows.", "Wrong: this replaces a by k, but k is the focal distance x + a.", "Wrong: this treats the distance from the vertex as k; the focus (a, 0) is a moving point."],sol:"1. Focal distance: SP = x + a = k ⇒ a = k − x.<br>2. P is on the parabola: y<sup>2</sup> = 4ax = 4(k − x)x = 4kx − 4x<sup>2</sup>.<br>3. So 4x<sup>2</sup> + y<sup>2</sup> − 4kx = 0."},
+{id:27,lec:"L-3",blk:"Shifted parabola",topic:"Directrix",src:"M16L3VSuggQ3",t:90,q:"The directrix of the parabola y<sup>2</sup> − 4y − 3x + 1 = 0 is:",opts:["x = −4", "x = −1", "x = −1/4", "x = −7/4"],ans:3,why:["Wrong: this takes a = 3, but 3 is 4a.", "Wrong: this is the tangent at the vertex.", "Wrong: this is −1 + 3/4, the abscissa of the focus (the latus rectum line).", "Right: the vertex is (−1, 2) and a = 3/4, so x = −1 − 3/4."],sol:"1. y<sup>2</sup> − 4y + 4 = 3x − 1 + 4 ⇒ (y − 2)<sup>2</sup> = 3(x + 1).<br>2. Vertex (−1, 2), 4a = 3 ⇒ a = 3/4, opening to the right.<br>3. Directrix: x = h − a = −1 − 3/4 = −7/4."},
+{id:28,lec:"L-3",blk:"Shifted parabola",topic:"Focus when it opens down",src:"M16L3VRecapQ3iii",t:90,q:"The focus of the parabola x<sup>2</sup> − 8x + 2y + 7 = 0 is:",opts:["(4, 5)", "(4, 5/2)", "(4, 4)", "(4, 9/2)"],ans:2,why:["Wrong: this adds a, as if the parabola opened upwards.", "Wrong: this takes a = 2, but 2 is 4a.", "Right: the vertex is (4, 9/2) and a = 1/2, and the curve opens down, so y = 9/2 − 1/2.", "Wrong: this is the vertex."],sol:"1. (x − 4)<sup>2</sup> = −2y − 7 + 16 = −2(y − 9/2).<br>2. Vertex (4, 9/2), 4a = 2 ⇒ a = 1/2, opening downwards.<br>3. Focus: (4, 9/2 − 1/2) = (4, 4)."},
+{id:29,lec:"L-3",blk:"Parabola from its latus rectum",topic:"Two possible parabolas",src:"M16L3VSuggQ6",t:180,q:"The ends of the latus rectum of a parabola are (3, 6) and (3, −2). The possible equations are:",opts:["(y − 2)<sup>2</sup> = 8(x − 1) and (y − 2)<sup>2</sup> = −8(x − 5)", "(y − 2)<sup>2</sup> = 8(x − 5) and (y − 2)<sup>2</sup> = −8(x − 1)", "(y − 2)<sup>2</sup> = 8(x − 3) and (y − 2)<sup>2</sup> = −8(x − 3)", "(y − 2)<sup>2</sup> = 8(x + 1) and (y − 2)<sup>2</sup> = −8(x − 7)"],ans:0,why:["Right: the focus is (3, 2) and a = 2, so the vertex is (1, 2) or (5, 2), and each curve opens towards the focus.", "Wrong: the vertices are right but the signs are swapped, so both curves open away from the focus. (The module prints this pair.)", "Wrong: this uses the focus (3, 2) as the vertex.", "Wrong: this moves 4 units from the focus to the vertex, but a = 8/4 = 2."],sol:"1. Latus rectum = 6 − (−2) = 8 = 4a ⇒ a = 2; focus = midpoint = (3, 2).<br>2. Vertex = (3 ∓ 2, 2) = (1, 2) or (5, 2).<br>3. Vertex (1, 2), opening right: (y − 2)<sup>2</sup> = 8(x − 1). Vertex (5, 2), opening left: (y − 2)<sup>2</sup> = −8(x − 5).<br>4. Check with (3, 6): 16 = 8(2) ✓ and 16 = −8(−2) ✓.<br>⚠ One exercise in the module prints the signs the other way round; (3, 6) does not satisfy those equations."},
+{id:30,lec:"L-3",blk:"Application",topic:"Suspension bridge",src:"M16L3VSuggQ8",t:90,q:"A bridge cable hangs as a parabola between two towers 200 m apart. Its ends are 30 m above the roadway and its lowest point is 5 m above it. The vertical supporting cable 30 m from the centre has length:",opts:["2.25 m", "7.7 m", "7.25 m", "12.5 m"],ans:2,why:["Wrong: this is the rise above the lowest point; the 5 m clearance was not added.", "Wrong: this uses a rise of 30 m instead of 30 − 5 = 25 m at the tower.", "Right: the rise above the lowest point is 25(30/100)<sup>2</sup> = 2.25 m, plus the 5 m clearance.", "Wrong: this treats the cable as straight from the centre to the tower: 5 + 25(0.3)."],sol:"1. Take the lowest point as the vertex: rise = kx<sup>2</sup>, with rise 30 − 5 = 25 at x = 100 ⇒ k = 25/10000 = 1/400.<br>2. At x = 30: rise = 900/400 = 2.25 m.<br>3. Length = 5 + 2.25 = 7.25 m."},
+{id:31,lec:"L-3",blk:"Parametric coordinates",topic:"Latus rectum line from (x(t), y(t))",src:"M16L2V6Q2",t:90,q:"A point moves so that its coordinates are (4t<sup>2</sup> − 1, 8t − 2). The line containing the latus rectum of its path is:",opts:["x = 15", "x = −5", "x = 5", "x = 3"],ans:3,why:["Wrong: this adds 4a = 16 instead of a = 4 to the abscissa of the vertex.", "Wrong: this is h − a = −1 − 4, the directrix.", "Wrong: the vertex was taken at x = +1; 4t<sup>2</sup> = x + 1 gives h = −1.", "Right: the path is (y + 2)<sup>2</sup> = 16(x + 1), with vertex (−1, −2) and a = 4."],sol:"1. t = (y + 2)/8 and x + 1 = 4t<sup>2</sup> = 4(y + 2)<sup>2</sup>/64 ⇒ (y + 2)<sup>2</sup> = 16(x + 1).<br>2. Vertex (−1, −2), 4a = 16 ⇒ a = 4.<br>3. Latus rectum: x = h + a = −1 + 4 = 3."},
+{id:32,lec:"L-3",blk:"Parametric coordinates",topic:"Which point stays on the curve?",src:"M16L3VSuggQ2",t:60,q:"For a &gt; 0 and every real t, which of these points always lies on y<sup>2</sup> = 4ax?",opts:["(at, 2at<sup>2</sup>)", "(a sin<sup>2</sup>t, −2a sin t)", "(a sin t, −2a cos t)", "(−at<sup>2</sup>, 2at)"],ans:1,why:["Wrong: y<sup>2</sup> = 4a<sup>2</sup>t<sup>4</sup> but 4ax = 4a<sup>2</sup>t; they agree only for special values of t.", "Right: y<sup>2</sup> = 4a<sup>2</sup>sin<sup>2</sup>t = 4a(a sin<sup>2</sup>t) for every t; it covers the part of the curve with 0 ≤ x ≤ a.", "Wrong: y<sup>2</sup> = 4a<sup>2</sup>cos<sup>2</sup>t but 4ax = 4a<sup>2</sup>sin t, and these are not equal in general.", "Wrong: y<sup>2</sup> = 4a<sup>2</sup>t<sup>2</sup> but 4ax = −4a<sup>2</sup>t<sup>2</sup>; this point is on y<sup>2</sup> = −4ax."],sol:"1. Substitute each point in y<sup>2</sup> − 4ax.<br>2. (a sin<sup>2</sup>t, −2a sin t): 4a<sup>2</sup>sin<sup>2</sup>t − 4a·a sin<sup>2</sup>t = 0 for every t ✓.<br>3. The other three leave an expression that is not identically zero.<br>4. This is the usual point (at<sup>2</sup>, 2at) with t replaced by −sin t, so it traces only a part of the parabola."},
+{id:33,lec:"L-3",blk:"Application",topic:"Parabolic reflector",src:"M16L3VBoardQ3",t:90,q:"A parabolic reflector is 20 cm in diameter and 5 cm deep. The distance of its focus from the vertex is:",opts:["5 cm", "10 cm", "20 cm", "0.625 cm"],ans:0,why:["Right: the rim point is (5, 10), so 100 = 4a(5) gives a = 5.", "Wrong: this uses y<sup>2</sup> = 2ax instead of y<sup>2</sup> = 4ax.", "Wrong: this is 4a, the latus rectum; it was not divided by 4.", "Wrong: depth and radius were interchanged: 25 = 4a(10)."],sol:"1. Let the vertex be the origin and the axis the x-axis: y<sup>2</sup> = 4ax.<br>2. The radius is 10 cm at depth 5 cm, so the rim point is (5, 10).<br>3. 100 = 4a × 5 ⇒ 4a = 20 ⇒ a = 5 cm. The focus is in the plane of the rim."},
+{id:34,lec:"L-3",blk:"Oblique axis",topic:"Latus rectum from the general equation",src:"M16L3V5Q9",t:180,q:"The length of the latus rectum of the parabola x<sup>2</sup> − 4xy + 4y<sup>2</sup> − 32x + 4y + 16 = 0 is:",opts:["6/√5", "24/√5", "12/√5", "12"],ans:2,why:["Wrong: this is the distance 2a from the focus to the directrix, only half of the latus rectum.", "Wrong: this takes the distance from focus to directrix (6/√5) as a and multiplies it by 4.", "Right: the equation is (x − 2y − 4)<sup>2</sup> = 12(2x + y), and dividing by the normalising factors gives 12√5/5.", "Wrong: this reads the coefficient 12 directly, without dividing the two line expressions by √5."],sol:"1. The equation is (x − 2y)<sup>2</sup> = 32x − 4y − 16. Add λ: (x − 2y + λ)<sup>2</sup> = (32 + 2λ)x − (4 + 4λ)y + λ<sup>2</sup> − 16.<br>2. The two lines are perpendicular when (32 + 2λ) + 2(4 + 4λ) = 0 ⇒ λ = −4.<br>3. Then (x − 2y − 4)<sup>2</sup> = 24x + 12y = 12(2x + y).<br>4. In distances: 5p<sup>2</sup> = 12√5·q ⇒ p<sup>2</sup> = (12/√5)q, so the latus rectum = 12/√5.<br>5. Check: focus (2, −1), directrix 2x + y + 3 = 0, and 2 × 6/√5 = 12/√5 ✓."},
+{id:35,lec:"L-3",blk:"Equilateral triangle SPM",topic:"Side of the triangle",src:"M16L3V6Q5",t:90,q:"P is on the parabola y<sup>2</sup> = 3(2x − 3), S is its focus and M is the foot of the perpendicular from P to the directrix. If SPM is equilateral, its side is:",opts:["24", "3", "3/2", "6"],ans:3,why:["Wrong: this takes a = 6; but y<sup>2</sup> = 6(x − 3/2) gives 4a = 6.", "Wrong: this is 2a, the distance from the focus to the directrix.", "Wrong: this is a.", "Right: for an equilateral SPM the side is always 4a, and here 4a = 6."],sol:"1. y<sup>2</sup> = 6(x − 3/2) ⇒ 4a = 6, a = 3/2.<br>2. ∠SPM = 60° and PM is parallel to the axis, so SP makes 60° with the axis.<br>3. Side SM = 4a: the directrix is 2a from S, and SM makes 60° with the axis, so SM = 2a/cos 60° = 4a.<br>4. Side = 4a = 6."},
+{id:36,lec:"L-3",blk:"Locus problems",topic:"Sum of tangents of the base angles",src:"M16L3V6Q6",t:90,q:"A triangle has a fixed base BC, and tan B + tan C is constant. The locus of the vertex A is:",opts:["an ellipse", "a parabola", "a hyperbola", "a circle"],ans:1,why:["Wrong: that is the locus when AB + AC is constant.", "Right: with base ends (∓b, 0) the condition becomes 2by = k(b<sup>2</sup> − x<sup>2</sup>).", "Wrong: that is the locus when |AB − AC| is constant.", "Wrong: that is the locus when the vertical angle A is constant."],sol:"1. Let B(−b, 0), C(b, 0), A(x, y). Then tan B = y/(b + x) and tan C = y/(b − x).<br>2. tan B + tan C = 2by/(b<sup>2</sup> − x<sup>2</sup>) = k.<br>3. So 2by = k(b<sup>2</sup> − x<sup>2</sup>) ⇒ x<sup>2</sup> = b<sup>2</sup> − (2b/k)y, which is a parabola."},
+{id:37,lec:"L-3",blk:"Shifted parabola",topic:"Parameter from the directrix",src:"M16L3V3Q4",t:180,q:"If 4x − 15 = 0 is the directrix of y<sup>2</sup> + ky − x + 5 = 0, the positive value of k is:",opts:["√6", "1", "√5", "2"],ans:3,why:["Wrong: this adds a = 1/4 instead of subtracting it, so it uses the abscissa of the focus.", "Wrong: the square was completed with k instead of k/2.", "Wrong: this puts the vertex on the line x = 15/4 and forgets to subtract a = 1/4.", "Right: the directrix is x = 5 − k<sup>2</sup>/4 − 1/4, and this equals 15/4 when k<sup>2</sup> = 4."],sol:"1. (y + k/2)<sup>2</sup> = x − 5 + k<sup>2</sup>/4 ⇒ vertex abscissa h = 5 − k<sup>2</sup>/4, 4a = 1 ⇒ a = 1/4.<br>2. Directrix: x = h − a = 5 − k<sup>2</sup>/4 − 1/4 = 19/4 − k<sup>2</sup>/4.<br>3. Set equal to 15/4: k<sup>2</sup>/4 = 1 ⇒ k = ±2, so the positive value is 2."},
+{id:38,lec:"L-3",blk:"Line and parabola",topic:"Which parabola is not touched?",src:"M16L3V6Q10",t:90,q:"The line x + y = 1 touches three of these parabolas. Which one does it NOT touch?",opts:["x<sup>2</sup> − 2x + 2y = 0", "x<sup>2</sup> − x + y = 0", "x<sup>2</sup> + 4y = 0", "4x<sup>2</sup> − 3x + y = 0"],ans:0,why:["Right: putting y = 1 − x gives x<sup>2</sup> − 4x + 2 = 0 with D = 8 &gt; 0, so the line cuts it at two points.", "Wrong: putting y = 1 − x gives (x − 1)<sup>2</sup> = 0, so the line touches it at (1, 0).", "Wrong: putting y = 1 − x gives (x − 2)<sup>2</sup> = 0, so the line touches it at (2, −1).", "Wrong: putting y = 1 − x gives (2x − 1)<sup>2</sup> = 0, so the line touches it at (1/2, 1/2)."],sol:"1. Substitute y = 1 − x and look for equal roots.<br>2. x<sup>2</sup> + 4 − 4x = 0 → D = 0. x<sup>2</sup> − 2x + 1 = 0 → D = 0. 4x<sup>2</sup> − 4x + 1 = 0 → D = 0.<br>3. x<sup>2</sup> − 2x + 2 − 2x = x<sup>2</sup> − 4x + 2 = 0 → D = 16 − 8 = 8 ≠ 0, so this one is not touched."},
+{id:39,lec:"L-3",blk:"Parabola and circle",topic:"External contact at the vertex",src:"M16L3V6Q8",t:60,q:"The parabola y<sup>2</sup> = 4ax and the circle x<sup>2</sup> + y<sup>2</sup> + 2bx = 0 touch each other externally. Then:",opts:["b = 2a only", "a and b have the same sign", "a and b can be any non-zero numbers", "a and b have opposite signs"],ans:1,why:["Wrong: external contact at the origin does not depend on the sizes of a and b, only on their signs.", "Right: the parabola lies on the side of a and the circle's centre is (−b, 0), so they are on opposite sides of the y-axis exactly when ab &gt; 0.", "Wrong: for ab &lt; 0 the circle lies on the same side as the parabola, so the contact is not external.", "Wrong: then the circle and the parabola are on the same side of the y-axis, so the contact is not external."],sol:"1. Both curves pass through the origin and have the y-axis as tangent there.<br>2. The parabola lies in x ≥ 0 if a &gt; 0 and in x ≤ 0 if a &lt; 0.<br>3. The circle has centre (−b, 0) and radius |b|: it lies in x ≤ 0 if b &gt; 0 and in x ≥ 0 if b &lt; 0.<br>4. External contact needs opposite sides: a &gt; 0, b &gt; 0 or a &lt; 0, b &lt; 0, that is ab &gt; 0."},
+{id:40,lec:"L-4",blk:"Focal chords",topic:"Shortest focal chord",src:"M16L4VSuggQ2",t:90,q:"The minimum length of a focal chord of the parabola y<sup>2</sup> = 36x is:",opts:["18", "12", "36", "9"],ans:2,why:["Wrong: this is 2a, the semi-latus rectum.", "Wrong: the module's key prints this, but no focal chord can be shorter than the latus rectum, 36.", "Right: the shortest focal chord is the latus rectum, 4a = 36.", "Wrong: this is a, the distance from the vertex to the focus."],sol:"1. Length of the focal chord at angle α to the axis = 4a cosec<sup>2</sup>α ≥ 4a.<br>2. The minimum is at α = 90°, where the chord is the latus rectum.<br>3. 4a = 36, so the minimum = 36.<br>⚠ The module's options stop at 18 and its key says 12; both are wrong for y<sup>2</sup> = 36x."},
+{id:41,lec:"L-4",blk:"Focal chords",topic:"Other end: t₁t₂ = −1",src:"M16L4V4Q5",t:90,q:"AB is a focal chord of y<sup>2</sup> = 32x and A is (2, 8). The ordinate of B is:",opts:["32", "−32", "−8", "−2"],ans:1,why:["Wrong: the sign is wrong: the ends of a focal chord lie on opposite sides of the axis (and 32 is also the abscissa of B).", "Right: a = 8 and 2at = 8 give t = 1/2, so B has parameter −2 and ordinate 2(8)(−2).", "Wrong: this is the reflection of A in the axis; the chord would then be a double ordinate, not through the focus (8, 0).", "Wrong: this is the parameter of B, not its ordinate 2at."],sol:"1. 4a = 32 ⇒ a = 8. At A: 2at = 16t = 8 ⇒ t<sub>1</sub> = 1/2.<br>2. Focal chord: t<sub>1</sub>t<sub>2</sub> = −1 ⇒ t<sub>2</sub> = −2.<br>3. Ordinate of B = 2at<sub>2</sub> = 16(−2) = −32. Check: y<sub>1</sub>y<sub>2</sub> = −256 = −4a<sup>2</sup> ✓."},
+{id:42,lec:"L-4",blk:"Focal chords",topic:"Length in terms of inclination",src:"M16L4V6Q3",t:90,q:"A focal chord of y<sup>2</sup> = 4ax makes an angle α with the axis, where π/4 ≤ α ≤ π/2. Its maximum length is:",opts:["4a", "16a", "4√2 a", "8a"],ans:3,why:["Wrong: this is the minimum length, at α = π/2 (the latus rectum).", "Wrong: this uses cosec<sup>4</sup>α = 4 at α = π/4.", "Wrong: this uses cosec α instead of cosec<sup>2</sup>α at α = π/4.", "Right: the length is 4a cosec<sup>2</sup>α, which is greatest at α = π/4, where cosec<sup>2</sup>α = 2."],sol:"1. Length = a(t<sub>1</sub> − t<sub>2</sub>)<sup>2</sup> = 4a cosec<sup>2</sup>α.<br>2. cosec<sup>2</sup>α decreases from 2 to 1 as α goes from π/4 to π/2.<br>3. Maximum = 4a × 2 = 8a, at α = π/4."},
+{id:43,lec:"L-4",blk:"Line and parabola",topic:"Length of the intercept",src:"M16L4VSuggQ4",t:90,q:"The line y = x − 8 meets the parabola y<sup>2</sup> = 4x at A and B. The length AB is:",opts:["12", "20√2", "12√2", "24"],ans:2,why:["Wrong: this is only the difference of the abscissae (or of the ordinates), not the distance AB.", "Wrong: this uses the sum of the abscissae, 20, instead of their difference, 12.", "Right: the abscissae are 4 and 16, and on a line of slope 1 the length is √2 times the difference 12.", "Wrong: the two differences 12 and 12 were added instead of combined by Pythagoras."],sol:"1. (x − 8)<sup>2</sup> = 4x ⇒ x<sup>2</sup> − 20x + 64 = 0 ⇒ x = 4, 16.<br>2. A(4, −4), B(16, 8).<br>3. AB = √(12<sup>2</sup> + 12<sup>2</sup>) = 12√2."},
+{id:44,lec:"L-4",blk:"Focal chords",topic:"Segments SP and SQ",src:"M16L4V6Q4",t:90,q:"A line through the focus S of y = ax<sup>2</sup> + bx + c meets the parabola at P and Q, with SP = 4 and SQ = 6. The values of a are:",opts:["±5/48", "±5/24", "±48/5", "±1/10"],ans:0,why:["Right: the semi-latus rectum is the harmonic mean 24/5, so the latus rectum 1/|a| = 48/5.", "Wrong: this equates 1/|a| to the semi-latus rectum 24/5 instead of the full latus rectum.", "Wrong: this is the latus rectum itself; a is its reciprocal.", "Wrong: this takes the length of the focal chord, 4 + 6 = 10, as the latus rectum."],sol:"1. The semi-latus rectum is the harmonic mean of SP and SQ: 2(4)(6)/(4 + 6) = 24/5.<br>2. Latus rectum = 48/5.<br>3. For y = ax<sup>2</sup> + bx + c the latus rectum is 1/|a| ⇒ |a| = 5/48 ⇒ a = ±5/48."},
+{id:45,lec:"L-4",blk:"Right angle at the vertex",topic:"Homogenisation",src:"M16L4V4Q7",t:90,q:"The part of the line lx + my + n = 0 cut off by y<sup>2</sup> = 4ax subtends a right angle at the vertex. Then:",opts:["4al + n = 0", "4am + n = 0", "al + n = 0", "4al − n = 0"],ans:0,why:["Right: such a chord always passes through the fixed point (4a, 0).", "Wrong: this says the line passes through (0, 4a), which is not the fixed point of these chords.", "Wrong: this says the line passes through the focus (a, 0), which is the condition for a focal chord.", "Wrong: the sign was lost when −(lx + my)/n was put equal to 1."],sol:"1. Make y<sup>2</sup> = 4ax homogeneous using (lx + my)/(−n) = 1:<br>2. y<sup>2</sup> = 4ax·(lx + my)/(−n) ⇒ 4al·x<sup>2</sup> + 4am·xy + n·y<sup>2</sup> = 0.<br>3. The lines are perpendicular when the coefficients of x<sup>2</sup> and y<sup>2</sup> add to zero: 4al + n = 0.<br>4. Check: this is the condition for the line to pass through (4a, 0) ✓."},
+{id:46,lec:"L-4",blk:"Right angle at the vertex",topic:"Locus of the mid-point",src:"M16L4V6Q5",t:90,q:"The locus of the mid-points of the chords of y<sup>2</sup> = 4ax that subtend a right angle at the vertex is:",opts:["y<sup>2</sup> = 2ax − 2a<sup>2</sup>", "y<sup>2</sup> = 2ax + 8a<sup>2</sup>", "y<sup>2</sup> = ax − 8a<sup>2</sup>", "y<sup>2</sup> = 2ax − 8a<sup>2</sup>"],ans:3,why:["Wrong: this uses t<sub>1</sub>t<sub>2</sub> = −1, which gives the mid-points of focal chords.", "Wrong: the sign of 2t<sub>1</sub>t<sub>2</sub> = −8 was changed.", "Wrong: the 1/2 in h = a(t<sub>1</sub><sup>2</sup> + t<sub>2</sub><sup>2</sup>)/2 was missed.", "Right: t<sub>1</sub>t<sub>2</sub> = −4 in k<sup>2</sup>/a<sup>2</sup> = (t<sub>1</sub> + t<sub>2</sub>)<sup>2</sup> gives k<sup>2</sup> = 2ah − 8a<sup>2</sup>."],sol:"1. Right angle at the vertex: (2/t<sub>1</sub>)(2/t<sub>2</sub>) = −1 ⇒ t<sub>1</sub>t<sub>2</sub> = −4.<br>2. Mid-point: h = a(t<sub>1</sub><sup>2</sup> + t<sub>2</sub><sup>2</sup>)/2, k = a(t<sub>1</sub> + t<sub>2</sub>).<br>3. (t<sub>1</sub> + t<sub>2</sub>)<sup>2</sup> = t<sub>1</sub><sup>2</sup> + t<sub>2</sub><sup>2</sup> + 2t<sub>1</sub>t<sub>2</sub> ⇒ k<sup>2</sup>/a<sup>2</sup> = 2h/a − 8.<br>4. So y<sup>2</sup> = 2ax − 8a<sup>2</sup> = 2a(x − 4a)."},
+{id:47,lec:"L-4",blk:"Right angle at the vertex",topic:"Area of the triangle",src:"M16L4V6Q6",t:180,q:"Chord BC of y<sup>2</sup> = 4x subtends a right angle at the vertex A, and AB = √5. The area of triangle ABC is:",opts:["40 sq. units", "5/2 sq. units", "20 sq. units", "2√10 sq. units"],ans:2,why:["Wrong: this is AB × AC = √5 × 8√5 without the factor 1/2.", "Wrong: this takes C with t<sub>1</sub>t<sub>2</sub> = −1 (the focal-chord condition), giving C = (1, −2) and AC = √5.", "Right: B = (1, 2) and C = (16, −8), so the area is (1/2)(√5)(8√5).", "Wrong: this takes C with t<sub>1</sub>t<sub>2</sub> = −2, giving C = (4, −4) and AC = 4√2."],sol:"1. Let B = (t<sup>2</sup>, 2t): AB<sup>2</sup> = t<sup>4</sup> + 4t<sup>2</sup> = 5 ⇒ t<sup>2</sup> = 1. Take B = (1, 2).<br>2. Right angle at the vertex: t<sub>1</sub>t<sub>2</sub> = −4 ⇒ t<sub>2</sub> = −4 ⇒ C = (16, −8).<br>3. AC = √(256 + 64) = 8√5.<br>4. Area = (1/2)·AB·AC = (1/2)(√5)(8√5) = 20."},
+{id:48,lec:"L-4",blk:"Focal chords",topic:"Given distance from the vertex",src:"M16L4V5Q1",t:90,q:"A focal chord of y<sup>2</sup> = 12x is at a distance 2 from the vertex. Its length is:",opts:["18", "27", "12", "54"],ans:1,why:["Wrong: this uses 4a<sup>2</sup>/d = 36/2; the length is 4a cosec<sup>2</sup>α with sin α = d/a, which gives 4a<sup>3</sup>/d<sup>2</sup>.", "Right: the length is 4a<sup>3</sup>/d<sup>2</sup> = 4(27)/4 with a = 3 and d = 2.", "Wrong: this is the latus rectum, which is at distance a = 3 from the vertex, not 2.", "Wrong: the distance d was not squared: 4a<sup>3</sup>/d = 108/2."],sol:"1. If the chord makes angle α with the axis, its distance from the vertex is d = a sin α.<br>2. Length = 4a cosec<sup>2</sup>α = 4a·a<sup>2</sup>/d<sup>2</sup> = 4a<sup>3</sup>/d<sup>2</sup>.<br>3. a = 3, d = 2: length = 4 × 27/4 = 27."},
+{id:49,lec:"L-4",blk:"Double ordinate",topic:"Locus of a point of trisection",src:"M16L4V5Q2",t:90,q:"PQ is a variable double ordinate of y<sup>2</sup> = 4ax. The locus of its points of trisection is:",opts:["9y<sup>2</sup> = 4ax", "9y<sup>2</sup> = 16ax", "y<sup>2</sup> = 36ax", "3y<sup>2</sup> = 4ax"],ans:0,why:["Right: a point of trisection is at height y = (1/3)·(ordinate of P), so the ordinate of P is 3y.", "Wrong: this puts the point at 2/3 of the ordinate from the axis, but the middle third runs from −1/3 to +1/3.", "Wrong: the ratio was inverted: the ordinate of P was taken as y/3.", "Wrong: the factor 3 was not squared."],sol:"1. P = (x, Y), Q = (x, −Y) with Y<sup>2</sup> = 4ax. PQ has length 2Y, so each part is 2Y/3.<br>2. Point of trisection: y = Y − 2Y/3 = Y/3 ⇒ Y = 3y.<br>3. (3y)<sup>2</sup> = 4ax ⇒ 9y<sup>2</sup> = 4ax."},
+{id:50,lec:"L-4",blk:"Position of a point",topic:"Outside two parabolas",src:"M16L4V5Q8",t:90,q:"The point (λ, −1) lies outside both the parabolas y<sup>2</sup> = |x|. The range of λ is:",opts:["λ &lt; −1 or λ &gt; 1", "−1 &lt; λ &lt; 1", "λ &lt; 1", "0 &lt; λ &lt; 1"],ans:1,why:["Wrong: this is the set of points that lie inside one of the two parabolas.", "Right: outside means y<sup>2</sup> &gt; |x|, that is 1 &gt; |λ|.", "Wrong: for λ &lt; −1 the point is inside y<sup>2</sup> = −x, so a lower limit is needed.", "Wrong: this uses only y<sup>2</sup> = x; negative λ must be tested against y<sup>2</sup> = −x."],sol:"1. y<sup>2</sup> = |x| is the pair y<sup>2</sup> = x (x ≥ 0) and y<sup>2</sup> = −x (x ≤ 0).<br>2. Outside y<sup>2</sup> = x: 1 − λ &gt; 0 ⇒ λ &lt; 1.<br>3. Outside y<sup>2</sup> = −x: 1 + λ &gt; 0 ⇒ λ &gt; −1.<br>4. Both: −1 &lt; λ &lt; 1."},
+{id:51,lec:"L-4",blk:"Position of a point",topic:"Inside a circle and a parabola",src:"M16L1V4Q6",t:60,q:"The point (α, 1) lies inside both the circle x<sup>2</sup> + y<sup>2</sup> = 4 and the parabola y<sup>2</sup> = 4x. The set of values of α is:",opts:["1/4 &lt; α &lt; 2", "α &gt; 1/4", "−√3 &lt; α &lt; √3", "1/4 &lt; α &lt; √3"],ans:3,why:["Wrong: the circle was read as |α| &lt; 2, forgetting the ordinate 1: α<sup>2</sup> + 1 &lt; 4.", "Wrong: this uses only the parabola; the circle limits α to less than √3.", "Wrong: this uses only the circle; negative α is outside the parabola.", "Right: the parabola needs 1 &lt; 4α and the circle needs α<sup>2</sup> &lt; 3."],sol:"1. Inside the circle: α<sup>2</sup> + 1 − 4 &lt; 0 ⇒ −√3 &lt; α &lt; √3.<br>2. Inside the parabola: 1 − 4α &lt; 0 ⇒ α &gt; 1/4.<br>3. Both: 1/4 &lt; α &lt; √3."},
+{id:52,lec:"L-4",blk:"Parabola and circle",topic:"Nature of contact",src:"M16L4V5Q5",t:90,q:"The curves y<sup>2</sup> = 4x and x<sup>2</sup> + y<sup>2</sup> − 6x + 1 = 0:",opts:["cut at two points without touching", "do not meet", "touch each other at exactly two points", "touch each other at exactly one point"],ans:2,why:["Wrong: x = 1 is a repeated root, which means contact, not crossing.", "Wrong: x = 1 ≥ 0 gives the real points (1, ±2).", "Right: substitution gives (x − 1)<sup>2</sup> = 0, so the double root x = 1 gives contact at (1, 2) and (1, −2).", "Wrong: there is one value of x, but it gives two values of y, ±2."],sol:"1. Put y<sup>2</sup> = 4x in the circle: x<sup>2</sup> + 4x − 6x + 1 = x<sup>2</sup> − 2x + 1 = (x − 1)<sup>2</sup> = 0.<br>2. x = 1 (repeated) ⇒ y = ±2.<br>3. Check at (1, 2): the tangent to the parabola has slope 1; the radius from (3, 0) has slope −1, so the circle has the same tangent ✓.<br>4. The curves touch at (1, 2) and (1, −2)."},
+{id:53,lec:"L-5",blk:"Condition of tangency",topic:"Standard condition",src:"M16L5VSuggQ1",t:90,q:"The line y = mx + c (m ≠ 0) touches y<sup>2</sup> = 4ax when:",opts:["c = −am<sup>2</sup>", "c = a/m", "c = am<sup>2</sup>", "c = −2am − am<sup>3</sup>"],ans:1,why:["Wrong: this is the condition for the parabola x<sup>2</sup> = 4ay.", "Right: equal roots of (mx + c)<sup>2</sup> = 4ax give a = mc.", "Wrong: the module's key prints this, but it belongs to the parabola x<sup>2</sup> = −4ay.", "Wrong: this is the condition for the line to be a normal to y<sup>2</sup> = 4ax."],sol:"1. (mx + c)<sup>2</sup> = 4ax ⇒ m<sup>2</sup>x<sup>2</sup> + (2mc − 4a)x + c<sup>2</sup> = 0.<br>2. D = 0: (2mc − 4a)<sup>2</sup> = 4m<sup>2</sup>c<sup>2</sup> ⇒ 16a<sup>2</sup> = 16amc ⇒ c = a/m.<br>⚠ The module's key marks c = am<sup>2</sup>; that fails for y<sup>2</sup> = 4x with m = 2: y = 2x + 1/2 touches it, but y = 2x + 4 gives x<sup>2</sup> + 3x + 4 = 0 with D &lt; 0 and does not meet it."},
+{id:54,lec:"L-5",blk:"Condition of tangency",topic:"Latus rectum from a tangent",src:"M16L5VSuggQ6",t:90,q:"If the line 2x + 3y = 1 touches the parabola y<sup>2</sup> = 4ax, the length of the latus rectum is:",opts:["2", "2/9", "4/9", "8/9"],ans:3,why:["Wrong: this uses a = c/m = −1/2 instead of a = mc.", "Wrong: this is |a|, not |4a|.", "Wrong: this is |2a|, the semi-latus rectum.", "Right: m = −2/3 and c = 1/3 give a = mc = −2/9, so |4a| = 8/9."],sol:"1. y = −(2/3)x + 1/3 ⇒ m = −2/3, c = 1/3.<br>2. Tangency: c = a/m ⇒ a = mc = −2/9.<br>3. Latus rectum = |4a| = 8/9 (a is negative, so the parabola opens to the left)."},
+{id:55,lec:"L-5",blk:"Condition of tangency",topic:"Shifted parabola",src:"M16L5V4Q1",t:90,q:"If y = 2x + c is a tangent to y<sup>2</sup> = 4(x + 1), then c equals:",opts:["1/2", "4", "5/2", "−3/2"],ans:2,why:["Wrong: this is the value for y<sup>2</sup> = 4x; the shift x → x + 1 was ignored.", "Wrong: this uses the constant am instead of a/m: 2(1) + 2.", "Right: the tangent of slope 2 is y = 2(x + 1) + 1/2.", "Wrong: the shift was made the wrong way: y = 2(x − 1) + 1/2."],sol:"1. For y<sup>2</sup> = 4a(x + 1) with a = 1, the tangent of slope m is y = m(x + 1) + a/m.<br>2. m = 2: y = 2(x + 1) + 1/2 = 2x + 5/2.<br>3. So c = 5/2."},
+{id:56,lec:"L-5",blk:"Common tangents",topic:"Of two parabolas",src:"M16L5VBoardQ2",t:90,q:"The common tangent of the parabolas y<sup>2</sup> = 4x and x<sup>2</sup> = 32y is:",opts:["x + 2y + 4 = 0", "4x + 2y + 1 = 0", "x + 2y − 4 = 0", "x − 2y + 4 = 0"],ans:0,why:["Right: 1/m = −8m<sup>2</sup> gives m = −1/2, and then c = 1/m = −2.", "Wrong: this uses m = −2, the reciprocal of the correct slope; it touches only y<sup>2</sup> = 4x.", "Wrong: this takes c = +2 with m = −1/2; it touches neither curve.", "Wrong: this is y = x/2 + 2, which touches y<sup>2</sup> = 4x but not x<sup>2</sup> = 32y; the sign of m was lost."],sol:"1. Tangent to y<sup>2</sup> = 4x: y = mx + 1/m.<br>2. Tangent to x<sup>2</sup> = 4ay with a = 8: y = mx − 8m<sup>2</sup>.<br>3. Same line: 1/m = −8m<sup>2</sup> ⇒ m<sup>3</sup> = −1/8 ⇒ m = −1/2, c = −2.<br>4. y = −x/2 − 2 ⇒ x + 2y + 4 = 0."},
+{id:57,lec:"L-5",blk:"Common tangents",topic:"Two facing parabolas",src:"M16L5VSuggQ9",t:90,q:"The common tangents of y = x<sup>2</sup> and y = −(x − 2)<sup>2</sup> are:",opts:["y = 0 only", "y = 0 and y = 4(x − 1)", "y = 4(x − 1) only", "y = 0 and y = −4(x − 1)"],ans:1,why:["Wrong: s = 2 also works, giving the second common tangent y = 4x − 4.", "Right: the tangent at (s, s<sup>2</sup>) touches the second curve only for s = 0 and s = 2.", "Wrong: the x-axis also touches both curves, at their vertices (0, 0) and (2, 0).", "Wrong: the slope sign is wrong; y = −4x + 4 meets y = x<sup>2</sup> in x<sup>2</sup> + 4x − 4 = 0, which has D ≠ 0."],sol:"1. Tangent to y = x<sup>2</sup> at x = s: y = 2sx − s<sup>2</sup>.<br>2. Meet y = −(x − 2)<sup>2</sup>: x<sup>2</sup> + (2s − 4)x + 4 − s<sup>2</sup> = 0.<br>3. D = 0: (s − 2)<sup>2</sup> = 4 − s<sup>2</sup> ⇒ 2s<sup>2</sup> − 4s = 0 ⇒ s = 0 or 2.<br>4. Tangents: y = 0 and y = 4x − 4 = 4(x − 1)."},
+{id:58,lec:"L-5",blk:"Two tangents from a point",topic:"Angle between them",src:"M16L5VSuggQ8",t:90,q:"If α is the acute angle between the tangents drawn from (−2, −1) to y<sup>2</sup> = 4x, then tan α equals:",opts:["1/3", "3/2", "3", "1"],ans:2,why:["Wrong: this is the reciprocal of the correct value.", "Wrong: this is only the difference of the slopes; it was not divided by 1 + m<sub>1</sub>m<sub>2</sub>.", "Right: the slopes are 1 and −1/2, and tan α = (3/2)/(1/2).", "Wrong: this uses 1 − m<sub>1</sub>m<sub>2</sub> = 3/2 in the denominator instead of 1 + m<sub>1</sub>m<sub>2</sub> = 1/2."],sol:"1. y = mx + 1/m through (−2, −1): −1 = −2m + 1/m ⇒ 2m<sup>2</sup> − m − 1 = 0 ⇒ m = 1, −1/2.<br>2. tan α = |(m<sub>1</sub> − m<sub>2</sub>)/(1 + m<sub>1</sub>m<sub>2</sub>)| = (3/2)/(1 − 1/2) = 3."},
+{id:59,lec:"L-5",blk:"Tangents at the ends of a focal chord",topic:"Tangent at the other end",src:"M16L5V6Q3",t:90,q:"The line y = 3x + c touches y<sup>2</sup> = 12x at P, and PQ is a focal chord. The tangent at Q is:",opts:["x + 3y − 27 = 0", "x + 3y + 9 = 0", "x − 3y + 27 = 0", "x + 3y + 27 = 0"],ans:3,why:["Wrong: the sign of a/m was lost: 3/(−1/3) = −9.", "Wrong: this writes the constant a/m = −9 without clearing the fraction in y = −x/3 − 9.", "Wrong: this is the tangent of slope +1/3; the tangents at P and Q must be perpendicular.", "Right: it is perpendicular to the first tangent, so m = −1/3 and c = a/m = −9."],sol:"1. a = 3. The tangents at the ends of a focal chord are perpendicular, so the slope at Q = −1/3.<br>2. Tangent: y = mx + a/m = −x/3 + 3/(−1/3) = −x/3 − 9.<br>3. So x + 3y + 27 = 0."},
+{id:60,lec:"L-5",blk:"Intersection of tangents",topic:"Relation between ordinates",src:"M16L5VSuggQ7",t:90,q:"y<sub>1</sub>, y<sub>2</sub> are the ordinates of P and Q on y<sup>2</sup> = 4ax, and y<sub>3</sub> is the ordinate of the point where the tangents at P and Q meet. Then:",opts:["y<sub>1</sub>, y<sub>3</sub>, y<sub>2</sub> are in A.P.", "y<sub>1</sub>, y<sub>3</sub>, y<sub>2</sub> are in G.P.", "y<sub>1</sub>, y<sub>3</sub>, y<sub>2</sub> are in H.P.", "y<sub>1</sub>, y<sub>2</sub>, y<sub>3</sub> are in A.P."],ans:0,why:["Right: y<sub>3</sub> = a(t<sub>1</sub> + t<sub>2</sub>) is the mean of 2at<sub>1</sub> and 2at<sub>2</sub>.", "Wrong: that relation holds for the abscissae: (at<sub>1</sub>t<sub>2</sub>)<sup>2</sup> = at<sub>1</sub><sup>2</sup> × at<sub>2</sub><sup>2</sup>.", "Wrong: the harmonic mean 4at<sub>1</sub>t<sub>2</sub>/(t<sub>1</sub> + t<sub>2</sub>) is not equal to a(t<sub>1</sub> + t<sub>2</sub>) in general.", "Wrong: y<sub>3</sub> lies midway between y<sub>1</sub> and y<sub>2</sub>, so it is the middle term, not the last."],sol:"1. P(at<sub>1</sub><sup>2</sup>, 2at<sub>1</sub>), Q(at<sub>2</sub><sup>2</sup>, 2at<sub>2</sub>). The tangents meet at (at<sub>1</sub>t<sub>2</sub>, a(t<sub>1</sub> + t<sub>2</sub>)).<br>2. y<sub>3</sub> = a(t<sub>1</sub> + t<sub>2</sub>) = (2at<sub>1</sub> + 2at<sub>2</sub>)/2 = (y<sub>1</sub> + y<sub>2</sub>)/2.<br>3. So y<sub>1</sub>, y<sub>3</sub>, y<sub>2</sub> are in A.P."},
+{id:61,lec:"L-5",blk:"Tangent, normal and axis",topic:"Area of the triangle",src:"M16L5V6Q1",t:90,q:"The tangent and the normal to y<sup>2</sup> = 4ax are drawn at the same end of the latus rectum. The area of the triangle they form with the axis is:",opts:["2√2 a<sup>2</sup>", "4a<sup>2</sup>", "8a<sup>2</sup>", "2a<sup>2</sup>"],ans:1,why:["Wrong: this multiplies the side length 2√2 a by a; each of the two equal sides is 2√2 a, so the area is (1/2)(2√2 a)<sup>2</sup>.", "Right: the base on the axis is from (−a, 0) to (3a, 0), length 4a, and the height is 2a.", "Wrong: this is base × height = 4a × 2a, without the factor 1/2.", "Wrong: this takes the base only from T(−a, 0) to the focus (a, 0), length 2a."],sol:"1. At L(a, 2a): the tangent is y = x + a, meeting the axis at T(−a, 0); the normal is y = −x + 3a, meeting it at G(3a, 0).<br>2. Base TG = 4a, height = 2a.<br>3. Area = (1/2)(4a)(2a) = 4a<sup>2</sup>."},
+{id:62,lec:"L-5",blk:"Triangle PTN",topic:"Locus of the centroid",src:"M16L5V6Q9",t:90,q:"The tangent and the normal at P on y<sup>2</sup> = 4ax meet the axis at T and N. The locus of the centroid of triangle PTN is a parabola with:",opts:["vertex (2a/3, 0) and directrix x = 0", "focus (a, 0) and latus rectum 2a/3", "focus (a, 0) and latus rectum 4a/3", "vertex (a, 0) and latus rectum 4a/3"],ans:2,why:["Wrong: the vertex is right, but the directrix is x = 2a/3 − a/3 = a/3.", "Wrong: the focus is right, but the latus rectum is the full coefficient 4a/3.", "Right: the locus is y<sup>2</sup> = (4a/3)(x − 2a/3), so its vertex is (2a/3, 0) and its own \"a\" is a/3.", "Wrong: (a, 0) is the focus; the vertex is (2a/3, 0)."],sol:"1. P(at<sup>2</sup>, 2at), T(−at<sup>2</sup>, 0), N(2a + at<sup>2</sup>, 0).<br>2. Centroid: x = (2a + at<sup>2</sup>)/3, y = 2at/3.<br>3. at<sup>2</sup> = 3x − 2a ⇒ y<sup>2</sup> = 4a<sup>2</sup>t<sup>2</sup>/9 = (4a/9)(3x − 2a) = (4a/3)(x − 2a/3).<br>4. Vertex (2a/3, 0), latus rectum 4a/3, focus (2a/3 + a/3, 0) = (a, 0), directrix x = a/3."},
+{id:63,lec:"L-5",blk:"Tangent, ordinate and axis",topic:"Maximum area",src:"M16L5V6Q6",t:180,q:"The tangent to y<sup>2</sup> = 4x is drawn at P, whose abscissa lies in [1, 4]. The maximum area of the triangle formed by this tangent, the ordinate of P and the x-axis is:",opts:["2", "8", "32", "16"],ans:3,why:["Wrong: this is the minimum area, at t = 1.", "Wrong: this takes the base from the vertex to the foot of the ordinate, t<sup>2</sup>, instead of from T(−t<sup>2</sup>, 0), which is 2t<sup>2</sup>.", "Wrong: the factor 1/2 in the area was missed.", "Right: the area is 2t<sup>3</sup> with 1 ≤ t ≤ 2, so the maximum is 2(8)."],sol:"1. P = (t<sup>2</sup>, 2t); the tangent ty = x + t<sup>2</sup> meets the axis at T(−t<sup>2</sup>, 0).<br>2. Base = t<sup>2</sup> + t<sup>2</sup> = 2t<sup>2</sup>, height = 2t.<br>3. Area = (1/2)(2t<sup>2</sup>)(2t) = 2t<sup>3</sup>, which increases with t.<br>4. t<sup>2</sup> ≤ 4 ⇒ t = 2 ⇒ area = 2 × 8 = 16."},
+{id:64,lec:"L-5",blk:"Pole of a line",topic:"Tangents at the ends of a chord",src:"M16L5V5Q1",t:90,q:"The line x cos α + y sin α − p = 0 cuts y<sup>2</sup> = 4ax at two points. The tangents at these points meet at:",opts:["(−p sec α, −2a tan α)", "(−p sec α, 2a tan α)", "(p sec α, 2a tan α)", "(−p cos α, −2a tan α)"],ans:0,why:["Right: comparing the line with ky = 2a(x + h) gives k = −2a tan α and h = −p sec α.", "Wrong: the sign of k was lost: −k/sin α = 2a/cos α.", "Wrong: both signs were lost when the two equations were compared.", "Wrong: h was multiplied by cos α instead of being divided by it."],sol:"1. Let the tangents meet at (h, k). The chord of contact is ky = 2a(x + h) ⇒ 2ax − ky + 2ah = 0.<br>2. Compare with x cos α + y sin α − p = 0: 2a/cos α = −k/sin α = 2ah/(−p).<br>3. k = −2a tan α and h = −p sec α."},
+{id:65,lec:"L-5",blk:"Locus from tangency",topic:"Point (α, β) with y = αx + β a tangent",src:"M16L5V5Q5",t:90,q:"P(α, β) moves so that the line y = αx + β is always a tangent to y<sup>2</sup> = 4ax. The locus of P is:",opts:["y<sup>2</sup> = 4ax", "xy = 4a", "xy = a", "y = ax<sup>2</sup>"],ans:2,why:["Wrong: this says that P itself is on the parabola, which is not the given condition.", "Wrong: the 4a of the equation was used in place of a.", "Right: tangency c = a/m with m = α and c = β gives αβ = a.", "Wrong: this uses c = am<sup>2</sup>, which is not the condition for y<sup>2</sup> = 4ax."],sol:"1. The line has m = α and c = β. Tangency to y<sup>2</sup> = 4ax: c = a/m ⇒ β = a/α ⇒ αβ = a.<br>2. Locus: xy = a (a rectangular hyperbola)."},
+{id:66,lec:"L-6",blk:"Chord with a given mid-point",topic:"T = S₁",src:"M16L6V2Q2",t:90,q:"The chord of y<sup>2</sup> = 8x whose mid-point is (1, 2) is:",opts:["y = 2x", "x − 2y + 3 = 0", "y = 2x + 2", "2y − x − 2 = 0"],ans:0,why:["Right: T = S<sub>1</sub> gives 2y − 4(x + 1) = 4 − 8, which simplifies to y = 2x.", "Wrong: this passes through (1, 2), but its slope 1/2 is the reciprocal of the correct slope 2a/k = 2.", "Wrong: this is T = 0, the chord of contact of (1, 2); it does not even pass through (1, 2).", "Wrong: the module's key prints this, but (1, 2) does not satisfy it: 4 − 1 − 2 = 1."],sol:"1. T = S<sub>1</sub>: yy<sub>1</sub> − 4(x + x<sub>1</sub>) = y<sub>1</sub><sup>2</sup> − 8x<sub>1</sub> ⇒ 2y − 4(x + 1) = 4 − 8.<br>2. 2y = 4x ⇒ y = 2x.<br>3. Check: y = 2x meets y<sup>2</sup> = 8x at (0, 0) and (2, 4), whose mid-point is (1, 2) ✓.<br>⚠ The module's key is wrong here: its line does not contain the given mid-point."},
+{id:67,lec:"L-6",blk:"Pair of tangents",topic:"Angle between them",src:"M16L6V3Q2",t:90,q:"The angle between the tangents drawn from (1, 4) to the parabola y<sup>2</sup> = 4x is:",opts:["π/6", "π/3", "π/4", "π/2"],ans:1,why:["Wrong: this is the angle for tan θ = 1/√3; the fraction was inverted.", "Right: m<sup>2</sup> − 4m + 1 = 0 gives |m<sub>1</sub> − m<sub>2</sub>| = 2√3 and 1 + m<sub>1</sub>m<sub>2</sub> = 2, so tan θ = √3.", "Wrong: this needs tan θ = 1, but here tan θ = 2√3/2 = √3.", "Wrong: this needs the point to be on the directrix x = −1, but (1, 4) is not."],sol:"1. y = mx + 1/m through (1, 4): 4 = m + 1/m ⇒ m<sup>2</sup> − 4m + 1 = 0.<br>2. m<sub>1</sub> + m<sub>2</sub> = 4, m<sub>1</sub>m<sub>2</sub> = 1 ⇒ |m<sub>1</sub> − m<sub>2</sub>| = √(16 − 4) = 2√3.<br>3. tan θ = 2√3/(1 + 1) = √3 ⇒ θ = π/3."},
+{id:68,lec:"L-6",blk:"Director circle",topic:"Perpendicular tangents",src:"M16L6VSuggQ6",t:90,q:"The tangents drawn from (−6, 9) to the parabola y<sup>2</sup> = kx are perpendicular. Then k equals:",opts:["−24", "6", "−27/2", "24"],ans:3,why:["Wrong: the sign is wrong: with k = −24 the directrix is x = +6.", "Wrong: this is a, and k = 4a.", "Wrong: this puts (−6, 9) on the parabola itself (81 = −6k), not on its directrix.", "Right: the point must be on the directrix x = −k/4, so k/4 = 6."],sol:"1. Perpendicular tangents meet on the directrix.<br>2. y<sup>2</sup> = kx has 4a = k, so the directrix is x = −k/4.<br>3. −6 = −k/4 ⇒ k = 24."},
+{id:69,lec:"L-6",blk:"Chord of contact",topic:"Its length",src:"M16L6VSuggQ3",t:90,q:"The length of the chord of contact of the tangents from (2, 5) to y<sup>2</sup> = 8x is:",opts:["(3/2)√41", "3√41", "(9/2)√41", "(3/2)√33"],ans:0,why:["Right: the length is (1/a)√[(25 − 16)(25 + 16)] with a = 2.", "Wrong: the factor 1/a = 1/2 was missed.", "Wrong: the square root of y<sub>1</sub><sup>2</sup> − 4ax<sub>1</sub> = 9 was not taken.", "Wrong: this uses y<sub>1</sub><sup>2</sup> + 4a = 33 instead of y<sub>1</sub><sup>2</sup> + 4a<sup>2</sup> = 41."],sol:"1. Length = (1/a)√[(y<sub>1</sub><sup>2</sup> − 4ax<sub>1</sub>)(y<sub>1</sub><sup>2</sup> + 4a<sup>2</sup>)].<br>2. a = 2: y<sub>1</sub><sup>2</sup> − 8x<sub>1</sub> = 25 − 16 = 9 and y<sub>1</sub><sup>2</sup> + 16 = 41.<br>3. Length = (1/2)√(9 × 41) = (3/2)√41.<br>4. Check: the chord 5y = 4(x + 2) gives y<sup>2</sup> − 10y + 16 = 0, y = 2, 8; points (1/2, 2), (8, 8): √(56.25 + 36) = √92.25 ✓."},
+{id:70,lec:"L-6",blk:"Chord of contact",topic:"Area with the two tangents",src:"M16L6VSuggQ7",t:90,q:"Tangents from R(2, −4) touch the parabola y<sup>2</sup> = 6x at P and Q. The area of triangle PQR is:",opts:["8", "4/3", "8/3", "16/3"],ans:2,why:["Wrong: this is 4<sup>3/2</sup>; the division by 2a = 3 was missed.", "Wrong: the power 3/2 was missed: 4/3 instead of 8/3.", "Right: the area is (y<sub>1</sub><sup>2</sup> − 4ax<sub>1</sub>)<sup>3/2</sup>/(2a) = 4<sup>3/2</sup>/3.", "Wrong: this divides by a = 3/2 instead of 2a = 3."],sol:"1. 4a = 6 ⇒ a = 3/2, 2a = 3.<br>2. S<sub>1</sub> = y<sub>1</sub><sup>2</sup> − 6x<sub>1</sub> = 16 − 12 = 4.<br>3. Area = S<sub>1</sub><sup>3/2</sup>/(2a) = 8/3.<br>4. Check: −4y = 3(x + 2) gives the contacts (2/3, −2) and (6, −6); area with (2, −4) = 8/3 ✓."},
+{id:71,lec:"L-6",blk:"Locus from slopes of tangents",topic:"Sum of the slopes constant",src:"M16L6V5Q1",t:90,q:"From P, tangents to y<sup>2</sup> = 4ax make angles θ<sub>1</sub>, θ<sub>2</sub> with the x-axis such that tan θ<sub>1</sub> + tan θ<sub>2</sub> = k. The locus of P is:",opts:["y = −kx", "y = kx", "kx = a", "x = ky"],ans:1,why:["Wrong: the sign was lost: the sum of the roots is −(−y)/x = +y/x.", "Right: xm<sup>2</sup> − ym + a = 0 has sum of roots y/x = k.", "Wrong: this is the locus for the product tan θ<sub>1</sub>·tan θ<sub>2</sub> = k.", "Wrong: the sum of the roots was inverted to x/y."],sol:"1. y = mx + a/m through P(x, y) ⇒ xm<sup>2</sup> − ym + a = 0.<br>2. Sum of the slopes = y/x, product = a/x.<br>3. y/x = k ⇒ y = kx."},
+{id:72,lec:"L-6",blk:"Locus from slopes of tangents",topic:"Sum of the inclinations 45°",src:"M16L6V6Q1",t:90,q:"The tangents from P to y<sup>2</sup> = 4x have inclinations θ<sub>1</sub> and θ<sub>2</sub> with θ<sub>1</sub> + θ<sub>2</sub> = π/4. The locus of P is:",opts:["y = x", "y = x + 1", "y = 1 − x", "y = x − 1"],ans:3,why:["Wrong: this sets tan θ<sub>1</sub> + tan θ<sub>2</sub> = 1 and forgets the denominator 1 − tan θ<sub>1</sub>·tan θ<sub>2</sub>.", "Wrong: this uses 1 + tan θ<sub>1</sub>·tan θ<sub>2</sub> in the denominator, which belongs to the difference of the angles.", "Wrong: the sign of the denominator x − 1 was reversed.", "Right: tan(θ<sub>1</sub> + θ<sub>2</sub>) = (y/x)/(1 − 1/x) = y/(x − 1) = 1."],sol:"1. xm<sup>2</sup> − ym + 1 = 0 ⇒ m<sub>1</sub> + m<sub>2</sub> = y/x, m<sub>1</sub>m<sub>2</sub> = 1/x.<br>2. tan(θ<sub>1</sub> + θ<sub>2</sub>) = (y/x)/(1 − 1/x) = y/(x − 1).<br>3. This equals tan 45° = 1 ⇒ y = x − 1."},
+{id:73,lec:"L-6",blk:"Locus from slopes of tangents",topic:"One slope thrice the other",src:"M16L6V6Q6",t:90,q:"The slopes of the two tangents from P to y<sup>2</sup> = 4ax are in the ratio 1 : 3. The locus of P is:",opts:["3y<sup>2</sup> = 16ax", "16y<sup>2</sup> = 3ax", "3y<sup>2</sup> = 4ax", "y<sup>2</sup> = 16ax"],ans:0,why:["Right: m + 3m = y/x and 3m<sup>2</sup> = a/x give 3(y/4x)<sup>2</sup> = a/x.", "Wrong: the coefficients 3 and 16 were interchanged in the last step.", "Wrong: the sum of the slopes was taken as 2m instead of 4m.", "Wrong: the product of the slopes was taken as m<sup>2</sup> instead of 3m<sup>2</sup>."],sol:"1. xm<sup>2</sup> − ym + a = 0 with roots m and 3m.<br>2. 4m = y/x ⇒ m = y/(4x); 3m<sup>2</sup> = a/x.<br>3. 3y<sup>2</sup>/(16x<sup>2</sup>) = a/x ⇒ 3y<sup>2</sup> = 16ax."},
+{id:74,lec:"L-6",blk:"Chord of contact",topic:"Through a fixed point",src:"M16L6VRecapQ4",t:90,q:"Tangents are drawn to y<sup>2</sup> = 8x from points on the line x − y + 3 = 0. The chords of contact all pass through the point:",opts:["(−3, −4)", "(4, 3)", "(3, 4)", "(3, 2)"],ans:2,why:["Wrong: the signs are wrong; y − 4 = 0 gives y = +4.", "Wrong: the coordinates were interchanged: y = 4 comes first, then x = 3y/4 = 3.", "Right: with T(h, h + 3) the chord is h(y − 4) + (3y − 4x) = 0, so y = 4 and x = 3.", "Wrong: this uses ky = 2(x + h), the chord of contact for y<sup>2</sup> = 4x."],sol:"1. Let T = (h, h + 3). Chord of contact: (h + 3)y = 4(x + h).<br>2. Collect h: h(y − 4) + (3y − 4x) = 0 for every h.<br>3. y = 4 and 4x = 3y = 12 ⇒ x = 3. Fixed point (3, 4)."},
+{id:75,lec:"L-6",blk:"Director circle",topic:"Shifted parabola",src:"M16L6V6Q8",t:90,q:"The locus of the point of intersection of perpendicular tangents to y<sup>2</sup> + 4y − 6x − 2 = 0 is:",opts:["x + 7 = 0", "x + 1 = 0", "2x − 1 = 0", "2x + 5 = 0"],ans:3,why:["Wrong: this uses a = 6, but 6 is 4a.", "Wrong: this is the tangent at the vertex.", "Wrong: this is the line x = −1 + 3/2 through the focus (the latus rectum).", "Right: the locus is the directrix x = −1 − 3/2 = −5/2."],sol:"1. (y + 2)<sup>2</sup> = 6x + 2 + 4 = 6(x + 1) ⇒ vertex (−1, −2), 4a = 6 ⇒ a = 3/2.<br>2. Perpendicular tangents meet on the directrix: x = −1 − 3/2 = −5/2 ⇒ 2x + 5 = 0.<br>⚠ The module's key for this question prints an expression in a that belongs to another problem."},
+{id:76,lec:"L-6",blk:"Number of tangents",topic:"Sign of S₁",src:"M16L6V4Q4",t:90,q:"The number of real tangents that can be drawn to y<sup>2</sup> = 8x from the point (2, 1) is:",opts:["2", "0", "1", "3"],ans:1,why:["Wrong: two tangents need the point to be outside, S<sub>1</sub> &gt; 0.", "Right: S<sub>1</sub> = 1 − 16 = −15 &lt; 0, so the point is inside the parabola.", "Wrong: one tangent needs the point to be on the curve, S<sub>1</sub> = 0.", "Wrong: the slope equation xm<sup>2</sup> − ym + a = 0 is a quadratic, so there are never more than 2 (three is the limit for normals)."],sol:"1. S<sub>1</sub> = y<sub>1</sub><sup>2</sup> − 8x<sub>1</sub> = 1 − 16 = −15 &lt; 0 ⇒ the point is inside.<br>2. Check: 2m<sup>2</sup> − m + 2 = 0 has D = 1 − 16 &lt; 0, so there is no real slope."},
+{id:77,lec:"L-6",blk:"Tangent and tangent at the vertex",topic:"Fourth vertex of a rectangle",src:"M16L6V6Q4",t:180,q:"A tangent to y<sup>2</sup> = 4ax meets the axis at T and the tangent at the vertex A at P. The rectangle TAPQ is completed. The locus of Q is:",opts:["y<sup>2</sup> + 4ax = 0", "x<sup>2</sup> + ay = 0", "y<sup>2</sup> = ax", "y<sup>2</sup> + ax = 0"],ans:3,why:["Wrong: this takes the ordinate of P as 2at, which is the ordinate of the point of contact.", "Wrong: the coordinates of Q were interchanged.", "Wrong: the sign of T was lost; T lies on the negative side of the axis.", "Right: T = (−at<sup>2</sup>, 0) and P = (0, at) give Q = (−at<sup>2</sup>, at)."],sol:"1. Tangent at t: ty = x + at<sup>2</sup>. It meets y = 0 at T(−at<sup>2</sup>, 0) and x = 0 at P(0, at).<br>2. In the rectangle TAPQ, Q = T + P − A = (−at<sup>2</sup>, at).<br>3. y = at, x = −at<sup>2</sup> ⇒ y<sup>2</sup> = a<sup>2</sup>t<sup>2</sup> = −ax ⇒ y<sup>2</sup> + ax = 0."},
+{id:78,lec:"L-6",blk:"Perpendicular tangents",topic:"Where they meet the axis",src:"M16L6V5Q9",t:90,q:"Two perpendicular tangents to y<sup>2</sup> = 4ax meet the axis at P<sub>1</sub> and P<sub>2</sub>. If S is the focus, then 1/SP<sub>1</sub> + 1/SP<sub>2</sub> equals:",opts:["1/(4a)", "1/(2a)", "1/a", "2/a"],ans:2,why:["Wrong: this is the reciprocal of the latus rectum 4a; the sum of the reciprocals is 1/a, whatever the pair of tangents.", "Wrong: this is the value of each term when t = 1, not the sum.", "Right: SP<sub>1</sub> = a(1 + t<sup>2</sup>) and SP<sub>2</sub> = a(1 + 1/t<sup>2</sup>), and the reciprocals add to 1/a.", "Wrong: this treats both distances as a, which would need both tangents to pass through the vertex."],sol:"1. The tangent at t meets the axis at (−at<sup>2</sup>, 0), so SP<sub>1</sub> = a + at<sup>2</sup> = a(1 + t<sup>2</sup>).<br>2. Perpendicular tangents: t<sub>1</sub>t<sub>2</sub> = −1 ⇒ SP<sub>2</sub> = a(1 + 1/t<sup>2</sup>) = a(1 + t<sup>2</sup>)/t<sup>2</sup>.<br>3. 1/SP<sub>1</sub> + 1/SP<sub>2</sub> = (1 + t<sup>2</sup>)/[a(1 + t<sup>2</sup>)] = 1/a."},
+{id:79,lec:"L-7",blk:"Equation of the normal",topic:"Given slope",src:"M16L7VSuggQ5",t:90,q:"The normal to y<sup>2</sup> = 8x parallel to the line x − y + 1 = 0 is:",opts:["x − y − 6 = 0", "x − y − 4 = 0", "x − y + 2 = 0", "x − y + 6 = 0"],ans:0,why:["Right: y = mx − 2am − am<sup>3</sup> with a = 2 and m = 1 gives y = x − 6.", "Wrong: the term am<sup>3</sup> = 2 was missed.", "Wrong: this is y = mx + a/m, the tangent of slope 1.", "Wrong: the sign of the constant was lost."],sol:"1. 4a = 8 ⇒ a = 2, m = 1.<br>2. Normal: y = mx − 2am − am<sup>3</sup> = x − 4 − 2 = x − 6.<br>3. So x − y − 6 = 0. Its foot is (am<sup>2</sup>, −2am) = (2, −4) ✓."},
+{id:80,lec:"L-7",blk:"Condition for a normal",topic:"Line of slope −1",src:"M16L7V3Q4",t:90,q:"If x + y + k = 0 is a normal to y<sup>2</sup> = 4ax, then k equals:",opts:["a", "−3a", "3a", "−a"],ans:1,why:["Wrong: with k = a the line is a tangent: c = a/m = −a.", "Right: m = −1 gives y = −x + 2a + a, so k = −3a.", "Wrong: the sign was lost when −x + 3a was written as x + y + k = 0.", "Wrong: the terms 2a and a were subtracted instead of added."],sol:"1. Normal: y = mx − 2am − am<sup>3</sup> with m = −1: y = −x + 2a + a = −x + 3a.<br>2. x + y − 3a = 0 ⇒ k = −3a.<br>3. Check: this is the normal at the end (a, 2a) of the latus rectum ✓."},
+{id:81,lec:"L-7",blk:"Condition for a normal",topic:"Parabola opening to the left",src:"M16L7V4Q9",t:90,q:"If 2x + y + k = 0 is a normal to the parabola y<sup>2</sup> = −8x, then k equals:",opts:["16", "−24", "8", "24"],ans:3,why:["Wrong: only −am<sup>3</sup> was used and the term 2am was missed.", "Wrong: this is the value for y<sup>2</sup> = 8x; the sign of a was not changed.", "Wrong: only −2am was used and the term am<sup>3</sup> was missed.", "Right: with a = −2 and m = −2 the constant is −2am − am<sup>3</sup> = −8 − 16 = −24, and −k = −24."],sol:"1. y<sup>2</sup> = −8x ⇒ replace a by −2. The line is y = −2x − k, so m = −2.<br>2. −k = −2am − am<sup>3</sup> = −2(−2)(−2) − (−2)(−8) = −8 − 16 = −24 ⇒ k = 24.<br>3. Check: the foot is (am<sup>2</sup>, −2am) = (−8, −8): 64 = 64 ✓ and 2(−8) − 8 + 24 = 0 ✓."},
+{id:82,lec:"L-7",blk:"Normal meeting the curve again",topic:"Length of a normal chord",src:"M16L7VRecapQ3iv",t:90,q:"The normal to y<sup>2</sup> = 8x at P(2, 4) meets the parabola again at Q. The length PQ is:",opts:["16", "8", "16√2", "6√5"],ans:2,why:["Wrong: this is only the difference of the abscissae, 18 − 2.", "Wrong: this is the latus rectum; P is one end of it, but the normal at P does not pass through the focus.", "Right: t<sub>1</sub> = 1 gives t<sub>2</sub> = −3, Q = (18, −12), and PQ = √(16<sup>2</sup> + 16<sup>2</sup>).", "Wrong: this uses t<sub>2</sub> = −t<sub>1</sub> − 1/t<sub>1</sub> = −2, giving Q = (8, −8)."],sol:"1. a = 2, 2at<sub>1</sub> = 4 ⇒ t<sub>1</sub> = 1.<br>2. t<sub>2</sub> = −t<sub>1</sub> − 2/t<sub>1</sub> = −3 ⇒ Q = (2 × 9, 4 × (−3)) = (18, −12).<br>3. PQ = √(16<sup>2</sup> + 16<sup>2</sup>) = 16√2."},
+{id:83,lec:"L-7",blk:"Normal meeting the curve again",topic:"Least value of t₂²",src:"M16L7V5Q1",t:90,q:"The normal to y<sup>2</sup> = 4ax at t<sub>1</sub> meets the parabola again at t<sub>2</sub>. The least value of t<sub>2</sub><sup>2</sup> is:",opts:["2√2", "8", "4", "2"],ans:1,why:["Wrong: this is the least value of |t<sub>2</sub>|, not of t<sub>2</sub><sup>2</sup>.", "Right: t<sub>2</sub><sup>2</sup> = t<sub>1</sub><sup>2</sup> + 4/t<sub>1</sub><sup>2</sup> + 4 ≥ 4 + 4.", "Wrong: this is the least value of t<sub>1</sub><sup>2</sup> + 4/t<sub>1</sub><sup>2</sup>; the middle term 4 was missed.", "Wrong: this is the value of t<sub>1</sub><sup>2</sup> at which the minimum occurs."],sol:"1. t<sub>2</sub> = −(t<sub>1</sub> + 2/t<sub>1</sub>) ⇒ t<sub>2</sub><sup>2</sup> = t<sub>1</sub><sup>2</sup> + 4 + 4/t<sub>1</sub><sup>2</sup>.<br>2. A.M. ≥ G.M.: t<sub>1</sub><sup>2</sup> + 4/t<sub>1</sub><sup>2</sup> ≥ 4, with equality at t<sub>1</sub><sup>2</sup> = 2.<br>3. Least t<sub>2</sub><sup>2</sup> = 4 + 4 = 8."},
+{id:84,lec:"L-7",blk:"Normal chord",topic:"Right angle at the vertex",src:"M16L7V4Q5",t:90,q:"A normal chord of y<sup>2</sup> = 4x subtends a right angle at the vertex. Its length is:",opts:["6√3", "6√2", "12", "6"],ans:0,why:["Right: the ends are (2, 2√2) and (8, −4√2), so the length is √(36 + 72).", "Wrong: this is only the difference of the ordinates, 2√2 + 4√2.", "Wrong: this uses x<sub>1</sub> + x<sub>2</sub> + 2a, which is valid only for a focal chord.", "Wrong: this is only the difference of the abscissae, 8 − 2."],sol:"1. Normal chord: t<sub>2</sub> = −t<sub>1</sub> − 2/t<sub>1</sub>. Right angle at the vertex: t<sub>1</sub>t<sub>2</sub> = −4.<br>2. −t<sub>1</sub><sup>2</sup> − 2 = −4 ⇒ t<sub>1</sub><sup>2</sup> = 2. Take t<sub>1</sub> = √2, t<sub>2</sub> = −2√2.<br>3. P(2, 2√2), Q(8, −4√2).<br>4. PQ = √(6<sup>2</sup> + (6√2)<sup>2</sup>) = √108 = 6√3."},
+{id:85,lec:"L-7",blk:"Normals meeting on the curve",topic:"Product of the ordinates",src:"M16L7V6Q5",t:90,q:"The normals to y<sup>2</sup> = 4ax at P and Q meet at a point R of the parabola itself. The product of the ordinates of P and Q is:",opts:["8a<sup>2</sup>", "−4a<sup>2</sup>", "2a<sup>2</sup>", "−16a<sup>2</sup>"],ans:0,why:["Right: t<sub>1</sub>t<sub>2</sub> = 2, so the product is 4a<sup>2</sup>t<sub>1</sub>t<sub>2</sub> = 8a<sup>2</sup>.", "Wrong: this uses t<sub>1</sub>t<sub>2</sub> = −1, which is the condition for PQ to be a focal chord.", "Wrong: the product of the ordinates is (2at<sub>1</sub>)(2at<sub>2</sub>) = 4a<sup>2</sup>t<sub>1</sub>t<sub>2</sub>, not a<sup>2</sup>t<sub>1</sub>t<sub>2</sub>.", "Wrong: this uses t<sub>1</sub>t<sub>2</sub> = −4, the condition for PQ to subtend a right angle at the vertex."],sol:"1. If both normals pass through t<sub>3</sub>: t<sub>3</sub> = −t<sub>1</sub> − 2/t<sub>1</sub> = −t<sub>2</sub> − 2/t<sub>2</sub>.<br>2. t<sub>1</sub> − t<sub>2</sub> = 2(t<sub>1</sub> − t<sub>2</sub>)/(t<sub>1</sub>t<sub>2</sub>) ⇒ t<sub>1</sub>t<sub>2</sub> = 2.<br>3. Product of the ordinates = (2at<sub>1</sub>)(2at<sub>2</sub>) = 4a<sup>2</sup> × 2 = 8a<sup>2</sup>."},
+{id:86,lec:"L-7",blk:"Number of normals",topic:"Three real normals from an axis point",src:"M16L7VRecapQ1i",t:90,q:"Three distinct real normals can be drawn to y<sup>2</sup> = 8x from the point (c, 0) when:",opts:["c &gt; 8", "c &gt; 2", "0 &lt; c &lt; 4", "c &gt; 4"],ans:3,why:["Wrong: this takes a = 4, or reads the coefficient 8 directly.", "Wrong: this uses c &gt; a, which only puts the point beyond the focus.", "Wrong: here only the axis itself is a real normal, because m<sup>2</sup> = (c − 2a)/a is negative.", "Right: the condition is c &gt; 2a, and here a = 2."],sol:"1. Normal through (c, 0): 0 = mc − 2am − am<sup>3</sup> ⇒ m = 0 or am<sup>2</sup> = c − 2a.<br>2. Two more real and distinct slopes need c − 2a &gt; 0.<br>3. a = 2 ⇒ c &gt; 4."},
+{id:87,lec:"L-7",blk:"Co-normal points",topic:"Centroid of the triangle",src:"M16L7V6Q8",t:180,q:"From (15, 12), three normals are drawn to y<sup>2</sup> = 4x. The centroid of the triangle formed by their feet is:",opts:["(5, 4)", "(26/3, 0)", "(26, 0)", "(13/3, 0)"],ans:1,why:["Wrong: this is (h/3, k/3), but the centroid depends on the feet, not directly on the point.", "Right: Σt = 0 and Σt<sub>1</sub>t<sub>2</sub> = −13 give Σt<sup>2</sup> = 26, so x = 26/3 and y = 0.", "Wrong: the sum of the abscissae was not divided by 3.", "Wrong: Σt<sup>2</sup> = −2Σt<sub>1</sub>t<sub>2</sub> = 26; the factor 2 was missed."],sol:"1. Normal at t: y + tx = 2t + t<sup>3</sup>. Through (15, 12): t<sup>3</sup> − 13t − 12 = 0.<br>2. Σt = 0, Σt<sub>1</sub>t<sub>2</sub> = −13 ⇒ Σt<sup>2</sup> = 0 − 2(−13) = 26.<br>3. Centroid: x = Σt<sup>2</sup>/3 = 26/3, y = 2Σt/3 = 0.<br>4. Check: t = 4, −1, −3 ⇒ 16 + 1 + 9 = 26 ✓."},
+{id:88,lec:"L-7",blk:"Co-normal points",topic:"Third foot",src:"M16L7V6Q7",t:90,q:"The line x − y = 1 cuts y<sup>2</sup> = 4x at A and B, and the normals at A and B meet at C. If CD is a third normal with foot D, then D is:",opts:["(1, −2)", "(7, 2)", "(4, −4)", "(4, 4)"],ans:2,why:["Wrong: this takes t<sub>3</sub> = t<sub>1</sub>t<sub>2</sub> = −1 instead of −(t<sub>1</sub> + t<sub>2</sub>).", "Wrong: this is the point C where the normals meet, not the foot D.", "Right: t<sub>1</sub> + t<sub>2</sub> = 2, and Σt = 0 for co-normal points gives t<sub>3</sub> = −2.", "Wrong: the sign of t<sub>3</sub> was lost: t<sub>3</sub> = −(t<sub>1</sub> + t<sub>2</sub>) = −2."],sol:"1. The chord AB has slope 2/(t<sub>1</sub> + t<sub>2</sub>) = 1 ⇒ t<sub>1</sub> + t<sub>2</sub> = 2.<br>2. For three concurrent normals t<sub>1</sub> + t<sub>2</sub> + t<sub>3</sub> = 0 ⇒ t<sub>3</sub> = −2.<br>3. D = (t<sub>3</sub><sup>2</sup>, 2t<sub>3</sub>) = (4, −4).<br>4. Check: C = (t<sub>1</sub><sup>2</sup> + t<sub>2</sub><sup>2</sup> + t<sub>1</sub>t<sub>2</sub> + 2, −t<sub>1</sub>t<sub>2</sub>(t<sub>1</sub> + t<sub>2</sub>)) = (7, 2), and the normal at D, y = 2x − 12, contains it ✓."},
+{id:89,lec:"L-7",blk:"Normals meeting on the curve",topic:"Area of the triangle",src:"M16L7V6Q3",t:90,q:"The normals to y<sup>2</sup> = 4x at A and B meet at C(9, 6), which is on the parabola. The area of triangle ABC is:",opts:["40", "20", "2", "10"],ans:1,why:["Wrong: the factor 1/2 in the area formula was missed.", "Right: A and B are (1, −2) and (4, −4), and the determinant gives (1/2)(40).", "Wrong: this takes A and B as (1, 2) and (4, 4); the sum of the parameters must be −3, not +3.", "Wrong: the factor 1/2 was applied twice."],sol:"1. C has t<sub>3</sub> = 3. Normals at A and B meeting on the curve: t<sub>1</sub>t<sub>2</sub> = 2 and t<sub>1</sub> + t<sub>2</sub> = −t<sub>3</sub> = −3.<br>2. t<sub>1</sub>, t<sub>2</sub> = −1, −2 ⇒ A(1, −2), B(4, −4).<br>3. Area = (1/2)|1(−4 − 6) + 4(6 + 2) + 9(−2 + 4)| = (1/2)|−10 + 32 + 18| = 20."},
+{id:90,lec:"L-7",blk:"Locus",topic:"Mid-point of the normal PG",src:"M16L7VSuggQ7",t:90,q:"The normal at P on y<sup>2</sup> = 4ax meets the axis at G. The locus of the mid-point of PG is:",opts:["y<sup>2</sup> = a(x − 2a)", "y<sup>2</sup> = a(x + a)", "y<sup>2</sup> = 2a(x − a)", "y<sup>2</sup> = a(x − a)"],ans:3,why:["Wrong: the 2a in OG = 2a + at<sup>2</sup> was not halved.", "Wrong: the sign of a was changed while eliminating t.", "Wrong: this is the locus of the mid-points of focal chords.", "Right: the mid-point is (a + at<sup>2</sup>, at)."],sol:"1. P(at<sup>2</sup>, 2at); the normal y + tx = 2at + at<sup>3</sup> meets y = 0 at G(2a + at<sup>2</sup>, 0).<br>2. Mid-point: x = a + at<sup>2</sup>, y = at.<br>3. y<sup>2</sup> = a<sup>2</sup>t<sup>2</sup> = a(x − a)."},
+{id:91,lec:"L-7",blk:"Normals through a point",topic:"Which line is not a normal?",src:"M16L7V4Q3",t:90,q:"L is a normal to y<sup>2</sup> = 4x that passes through (9, 6). Which of these can NOT be L?",opts:["y + x − 15 = 0", "y + 3x − 33 = 0", "y − 2x + 12 = 0", "y − x + 3 = 0"],ans:0,why:["Right: it passes through (9, 6), but the normal of slope −1 is y + x − 3 = 0.", "Wrong: this is the normal with m = −3: y = −3x + 6 + 27.", "Wrong: this is the normal with m = 2: y = 2x − 4 − 8.", "Wrong: this is the normal with m = 1: y = x − 2 − 1."],sol:"1. Normal: y = mx − 2m − m<sup>3</sup>. Through (9, 6): 6 = 7m − m<sup>3</sup> ⇒ m<sup>3</sup> − 7m + 6 = 0.<br>2. (m − 1)(m − 2)(m + 3) = 0 ⇒ m = 1, 2, −3.<br>3. The normals are y = x − 3, y = 2x − 12 and y = −3x + 33. Slope −1 is not in the list, so y + x − 15 = 0 is not a normal."},
+{id:92,lec:"L-8",blk:"Circles on chords",topic:"Circle on a focal radius",src:"M16L8VRecapQ1i",t:90,q:"P is any point on a parabola with focus S. The circle with SP as diameter always touches:",opts:["the axis of the parabola", "the latus rectum", "the tangent at the vertex", "the directrix"],ans:2,why:["Wrong: the circle passes through S, which is on the axis, and in general cuts the axis again.", "Wrong: the circle passes through S on the latus rectum, but does not touch that line in general.", "Right: the centre is (SP)/2 from that line, which equals the radius.", "Wrong: that line is touched by the circle drawn on a whole focal chord as diameter."],sol:"1. Let P(at<sup>2</sup>, 2at), S(a, 0). Centre = (a(1 + t<sup>2</sup>)/2, at), radius = SP/2 = a(1 + t<sup>2</sup>)/2.<br>2. The distance from the centre to x = 0 is a(1 + t<sup>2</sup>)/2 = radius.<br>3. So the circle touches the tangent at the vertex, at (0, at)."},
+{id:93,lec:"L-8",blk:"Circles on chords",topic:"Circle on a focal chord",src:"M16L8V5Q1",t:90,q:"Circles are drawn on the focal chords of y<sup>2</sup> − 4x − y − 4 = 0 as diameters. They all touch the line:",opts:["16x + 81 = 0", "16x + 33 = 0", "16x + 1 = 0", "16x + 17 = 0"],ans:1,why:["Wrong: this subtracts 4a = 4 instead of a = 1 from the abscissa of the vertex.", "Right: this is the directrix: x = −17/16 − 1.", "Wrong: this is the line x = −17/16 + 1 through the focus.", "Wrong: this is the tangent at the vertex, which is touched by circles on focal radii."],sol:"1. (y − 1/2)<sup>2</sup> = 4x + 4 + 1/4 = 4(x + 17/16) ⇒ vertex (−17/16, 1/2), a = 1.<br>2. A circle on a focal chord as diameter touches the directrix.<br>3. Directrix: x = −17/16 − 1 = −33/16 ⇒ 16x + 33 = 0."},
+{id:94,lec:"L-8",blk:"Foot of the perpendicular from the focus",topic:"On a given tangent",src:"M16L8VRecapQ3ii",t:180,q:"The foot of the perpendicular from the focus of y<sup>2</sup> = 12x to the tangent at the point t = 2 is:",opts:["(0, 6)", "(−3, 9/2)", "(−12, 0)", "(0, 12)"],ans:0,why:["Right: the foot always lies on the tangent at the vertex, at (0, at) with a = 3, t = 2.", "Wrong: this is where the tangent meets the directrix.", "Wrong: this is where the tangent meets the axis.", "Wrong: this uses the ordinate of the point of contact, 2at = 12."],sol:"1. a = 3. Tangent at t = 2: ty = x + at<sup>2</sup> ⇒ 2y = x + 12.<br>2. Perpendicular from S(3, 0): slope −2 ⇒ y = −2(x − 3).<br>3. Solve: −4(x − 3) = x + 12 ⇒ x = 0, y = 6.<br>4. Foot (0, 6) = (0, at) ✓."},
+{id:95,lec:"L-8",blk:"Reflection property",topic:"Angle between tangent and focal radius",src:"M16L8V4Q5",t:180,q:"The tangent to y<sup>2</sup> = 16x at P(16, 16) meets the axis at T, and S is the focus. The value of tan ∠TPS is:",opts:["5/6", "4/3", "1/2", "2"],ans:2,why:["Wrong: this is only the difference of the slopes; it was not divided by 1 + (4/3)(1/2).", "Wrong: this is the slope of SP, which is tan 2θ, where θ is the required angle.", "Right: the tangent has slope 1/2 and SP has slope 4/3, so tan ∠TPS = (5/6)/(5/3).", "Wrong: this is cot ∠TPS."],sol:"1. a = 4, 2at = 16 ⇒ t = 2. Slope of the tangent = 1/t = 1/2.<br>2. S = (4, 0): slope of SP = 16/12 = 4/3.<br>3. tan ∠TPS = (4/3 − 1/2)/(1 + 2/3) = (5/6)/(5/3) = 1/2.<br>4. Check: ST = SP, so ∠TPS = ∠PTS, whose tangent is the slope 1/2 ✓."},
+{id:96,lec:"L-8",blk:"Reflection property",topic:"Where the reflected ray goes",src:"M16L8VRecapQ3i",t:90,q:"A ray parallel to the x-axis is reflected by the parabolic mirror (y − 2)<sup>2</sup> = 4(x + 1). The reflected ray passes through:",opts:["(−1, 2)", "(3, 2)", "(1, 0)", "(0, 2)"],ans:3,why:["Wrong: this is the vertex; only the ray along the axis passes through it.", "Wrong: this takes a = 4, but 4 is 4a.", "Wrong: this is the focus of y<sup>2</sup> = 4x; the shift of the vertex was ignored.", "Right: this is the focus: vertex (−1, 2) and a = 1."],sol:"1. Vertex (−1, 2), 4a = 4 ⇒ a = 1. The axis is y = 2, parallel to the x-axis.<br>2. A ray parallel to the axis is reflected through the focus.<br>3. Focus = (−1 + 1, 2) = (0, 2)."},
+{id:97,lec:"L-8",blk:"Triangle inscribed in a parabola",topic:"Area from the ordinates",src:"M16L8V5Q6",t:90,q:"The vertices of a triangle inscribed in y<sup>2</sup> = 4x have ordinates 2, 4 and 8. Its area is:",opts:["6", "3", "12", "48"],ans:0,why:["Right: the area is (1/8a)|(y<sub>1</sub> − y<sub>2</sub>)(y<sub>2</sub> − y<sub>3</sub>)(y<sub>3</sub> − y<sub>1</sub>)| = 48/8.", "Wrong: this is the area of the triangle formed by the tangents at the three points.", "Wrong: this uses 1/(4a) in place of 1/(8a).", "Wrong: this is the product of the differences, before dividing by 8a."],sol:"1. Area = (1/8a)|(y<sub>1</sub> − y<sub>2</sub>)(y<sub>2</sub> − y<sub>3</sub>)(y<sub>3</sub> − y<sub>1</sub>)| with a = 1.<br>2. = (1/8)|(−2)(−4)(6)| = 48/8 = 6.<br>3. Check: the points are (1, 2), (4, 4), (16, 8): (1/2)|1(−4) + 4(6) + 16(−2)| = (1/2)(12) = 6 ✓."},
+{id:98,lec:"L-8",blk:"Triangle inscribed in a parabola",topic:"Compared with the triangle of tangents",src:"M16L8VRecapQ1iii",t:60,q:"P, Q, R are three points on a parabola. (Area of triangle PQR) : (area of the triangle formed by the tangents at P, Q, R) is:",opts:["1 : 2", "4 : 1", "2 : 1", "1 : 1"],ans:2,why:["Wrong: the ratio is inverted: the triangle of tangents is the smaller one.", "Wrong: this squares the ratio; 2 is already the ratio of the areas.", "Right: the areas are a<sup>2</sup>|Π(t<sub>i</sub> − t<sub>j</sub>)| and (1/2)a<sup>2</sup>|Π(t<sub>i</sub> − t<sub>j</sub>)|.", "Wrong: the two areas share the same product of differences but have different constants."],sol:"1. With parameters t<sub>1</sub>, t<sub>2</sub>, t<sub>3</sub>: area PQR = a<sup>2</sup>|(t<sub>1</sub> − t<sub>2</sub>)(t<sub>2</sub> − t<sub>3</sub>)(t<sub>3</sub> − t<sub>1</sub>)|.<br>2. The tangents meet at (at<sub>1</sub>t<sub>2</sub>, a(t<sub>1</sub> + t<sub>2</sub>)) and so on; their triangle has area (1/2)a<sup>2</sup>|(t<sub>1</sub> − t<sub>2</sub>)(t<sub>2</sub> − t<sub>3</sub>)(t<sub>3</sub> − t<sub>1</sub>)|.<br>3. Ratio = 2 : 1."},
+{id:99,lec:"L-8",blk:"Tangents at the ends of a focal chord",topic:"Length of the chord",src:"M16L8V5Q5",t:180,q:"PQ is a focal chord of y<sup>2</sup> = 8x. The tangents at P and Q meet on the line y = 2x + 2. The length PQ is:",opts:["5", "10", "2√5", "8"],ans:1,why:["Wrong: this is (t<sub>1</sub> − t<sub>2</sub>)<sup>2</sup>; the factor a = 2 was missed.", "Right: the tangents meet at (−2, −2), so t<sub>1</sub> + t<sub>2</sub> = −1 and PQ = 2(1 + 4).", "Wrong: this is a|t<sub>1</sub> − t<sub>2</sub>|; the length of a focal chord is a(t<sub>1</sub> − t<sub>2</sub>)<sup>2</sup>.", "Wrong: this is the latus rectum, which needs t<sub>1</sub> + t<sub>2</sub> = 0."],sol:"1. a = 2. The tangents at the ends of a focal chord meet on the directrix x = −2.<br>2. On y = 2x + 2: y = −2. The meeting point has ordinate a(t<sub>1</sub> + t<sub>2</sub>) = −2 ⇒ t<sub>1</sub> + t<sub>2</sub> = −1.<br>3. t<sub>1</sub>t<sub>2</sub> = −1 ⇒ (t<sub>1</sub> − t<sub>2</sub>)<sup>2</sup> = 1 + 4 = 5.<br>4. PQ = a(t<sub>1</sub> − t<sub>2</sub>)<sup>2</sup> = 2 × 5 = 10."},
+{id:100,lec:"L-8",blk:"Circle and parabola",topic:"Through the ends of the latus rectum",src:"M16L8V5Q2",t:90,q:"A circle passes through the ends of the latus rectum of y<sup>2</sup> = 8x and touches the directrix. Its radius is:",opts:["2√5", "8", "2", "4"],ans:3,why:["Wrong: this puts the centre at the vertex: the distance from (0, 0) to (2, 4).", "Wrong: this is the diameter (and the latus rectum), not the radius.", "Wrong: this is a, the distance from the vertex to the focus.", "Right: the centre is the focus (2, 0), which is 4 from the directrix and 4 from each end."],sol:"1. The ends are (2, ±4) and the directrix is x = −2. By symmetry the centre is (h, 0).<br>2. h + 2 = √[(h − 2)<sup>2</sup> + 16] ⇒ 8h = 16 ⇒ h = 2.<br>3. Radius = h + 2 = 4."},
+{id:101,lec:"L-8",blk:"Triangle inscribed in a parabola",topic:"Equilateral, one vertex at the origin",src:"M16L8V6Q4",t:90,q:"An equilateral triangle is inscribed in y<sup>2</sup> = 4ax with one vertex at the vertex of the parabola. Its side is:",opts:["4√3 a", "8√3 a", "8a/√3", "12a"],ans:1,why:["Wrong: this is the ordinate of one vertex, only half of the side.", "Right: the line y = x/√3 meets the curve at (12a, 4√3 a), and the side is twice that ordinate.", "Wrong: this uses 60° with the axis instead of 30°.", "Wrong: this is the abscissa of the two other vertices, which is the height of the triangle."],sol:"1. By symmetry the two sides through O make ±30° with the axis: y = x/√3.<br>2. x<sup>2</sup>/3 = 4ax ⇒ x = 12a, y = 4√3 a.<br>3. Side = 2y = 8√3 a. Check: √(144 + 48)a = √192 a = 8√3 a ✓."},
+{id:102,lec:"L-8",blk:"Triangle inscribed in a parabola",topic:"Maximum area",src:"M16L8V6Q8",t:90,q:"A(4, −4) and B(9, 6) lie on y<sup>2</sup> = 4x, and C moves on the parabola between A and B. The area of triangle ABC is greatest when C is:",opts:["(1/4, 1)", "(1/4, −1)", "(0, 0)", "(4, 4)"],ans:0,why:["Right: there the tangent is parallel to AB, whose slope is 2.", "Wrong: this has t = −1/2, where the tangent has slope −2.", "Wrong: the tangent at the vertex is vertical, not parallel to AB.", "Wrong: this is t = 2; the slope of the tangent is 1/t, so slope 2 needs t = 1/2."],sol:"1. AB is fixed, so the area is greatest when C is farthest from AB, where the tangent is parallel to AB.<br>2. Slope of AB = 10/5 = 2. Slope of the tangent at t = 1/t = 2 ⇒ t = 1/2.<br>3. C = (t<sup>2</sup>, 2t) = (1/4, 1). (In general t<sub>C</sub> = (t<sub>A</sub> + t<sub>B</sub>)/2 = (−2 + 3)/2 ✓.)"},
+{id:103,lec:"L-8",blk:"Extreme distances",topic:"Maximum of |PR − PQ|",src:"M16L8V4Q3",t:90,q:"R is (−a, 0) and Q is (0, a), with a &gt; 0. The point P on y<sup>2</sup> = 4ax for which |PR − PQ| is maximum is:",opts:["(a, −2a)", "(0, 0)", "(a, 2a)", "(4a, 4a)"],ans:2,why:["Wrong: this is the other end of the latus rectum, and it is not on the line RQ.", "Wrong: here PR = PQ = a, so the difference is 0, the smallest possible value.", "Right: P must be on the line RQ, y = x + a, which touches the parabola at (a, 2a).", "Wrong: this is on the parabola, but 4a ≠ 4a + a, so it is not on the line RQ."],sol:"1. By the triangle inequality |PR − PQ| ≤ RQ, with equality when P is on the line RQ outside the segment.<br>2. Line RQ: y = x + a. Meet the parabola: (x + a)<sup>2</sup> = 4ax ⇒ (x − a)<sup>2</sup> = 0 ⇒ x = a, y = 2a.<br>3. P = (a, 2a)."},
+{id:104,lec:"L-8",blk:"Extreme distances",topic:"Nearest point on the curve",src:"M16L8V4Q6",t:90,q:"The point of the parabola y = x<sup>2</sup> nearest to (3, 0) is:",opts:["(3/2, 9/4)", "(0, 0)", "(−1, 1)", "(1, 1)"],ans:3,why:["Wrong: this takes the midpoint of 0 and 3 as abscissa; its distance is √(9/4 + 81/16) ≈ 2.70 &gt; √5.", "Wrong: this is the vertex, 3 units away, which is more than √5.", "Wrong: this is the reflection of the correct point; it is √17 away from (3, 0), not √5.", "Right: the normal at (t, t<sup>2</sup>) passes through (3, 0) only if 2t<sup>3</sup> + t − 3 = 0, so t = 1."],sol:"1. Let P(t, t<sup>2</sup>). D = (t − 3)<sup>2</sup> + t<sup>4</sup>.<br>2. dD/dt = 2(t − 3) + 4t<sup>3</sup> = 0 ⇒ 2t<sup>3</sup> + t − 3 = 0 ⇒ (t − 1)(2t<sup>2</sup> + 2t + 3) = 0 ⇒ t = 1 (the quadratic has D &lt; 0).<br>3. P = (1, 1), distance √(4 + 1) = √5."},
+{id:105,lec:"L-8",blk:"Tangent, directrix and tangent at the vertex",topic:"Product AC·BC",src:"M16L8V5Q4",t:90,q:"The line x + y − 1 = 0 touches a parabola with focus S(1, 2) at A, and meets the directrix at B and the tangent at the vertex at C. Then AC·BC equals:",opts:["4", "1/2", "2", "√2"],ans:2,why:["Wrong: the distance √2 was doubled before multiplying by √2.", "Wrong: the module's key prints this; it is 1/SC<sup>2</sup>, not SC<sup>2</sup>.", "Right: ∠ASB = 90° and SC is the altitude, so AC·BC = SC<sup>2</sup> = (√2)<sup>2</sup>.", "Wrong: this is SC, the distance from the focus to the tangent; it has to be squared."],sol:"1. The part of a tangent between the curve and the directrix subtends 90° at the focus: ∠ASB = 90°.<br>2. The foot of the perpendicular from S to the tangent is on the tangent at the vertex, so SC ⊥ AB.<br>3. In the right triangle ASB: AC·BC = SC<sup>2</sup>.<br>4. SC = |1 + 2 − 1|/√2 = √2 ⇒ AC·BC = 2.<br>⚠ The module's key says 1/2; the working gives 2."},
+{id:106,lec:"SB",blk:"Normal chord",topic:"Angles made with the axis",src:"M16SBV7Q1",t:180,q:"The normal to y<sup>2</sup> = 4ax at P meets the curve again at Q. If PQ and the normal at Q make angles α and β with the x-axis, then tan α(tan α + tan β) equals:",opts:["−2", "0", "2", "−1"],ans:0,why:["Right: tan α = −t<sub>1</sub> and tan α + tan β = −t<sub>1</sub> − t<sub>2</sub> = 2/t<sub>1</sub>, so the product is −2.", "Wrong: this assumes t<sub>2</sub> = −t<sub>1</sub>, which would make PQ a double ordinate.", "Wrong: the sign of tan α = −t<sub>1</sub> was lost.", "Wrong: this uses t<sub>2</sub> = −t<sub>1</sub> − 1/t<sub>1</sub>; the correct relation has 2/t<sub>1</sub>."],sol:"1. The normal at t has slope −t: tan α = −t<sub>1</sub>, tan β = −t<sub>2</sub>.<br>2. PQ is the normal at P: t<sub>2</sub> = −t<sub>1</sub> − 2/t<sub>1</sub>.<br>3. tan α + tan β = −(t<sub>1</sub> + t<sub>2</sub>) = 2/t<sub>1</sub>.<br>4. Product = (−t<sub>1</sub>)(2/t<sub>1</sub>) = −2."},
+{id:107,lec:"SB",blk:"Co-normal points",topic:"Third normal",src:"M16SBV7Q2",t:180,q:"The normals to y<sup>2</sup> = 4x at (4, −4) and (9, −6) meet at C. The other normal through C is:",opts:["x − 5y + 25 = 0", "5x − y − 135 = 0", "5x + y − 115 = 0", "5x + y − 135 = 0"],ans:3,why:["Wrong: this is the tangent at t = 5, not the normal.", "Wrong: this is the normal at t = −5; the sum of the three parameters must be 0.", "Wrong: the term 2at = 10 was subtracted from at<sup>3</sup> = 125 instead of added.", "Right: the feet have t = −2 and −3, so the third has t = 5."],sol:"1. 2t<sub>1</sub> = −4 ⇒ t<sub>1</sub> = −2; 2t<sub>2</sub> = −6 ⇒ t<sub>2</sub> = −3.<br>2. Σt = 0 ⇒ t<sub>3</sub> = 5.<br>3. Normal: y + tx = 2t + t<sup>3</sup> ⇒ y + 5x = 10 + 125 = 135.<br>4. So 5x + y − 135 = 0."},
+{id:108,lec:"SB",blk:"Pair of tangents",topic:"Intercept on a line",src:"M16SBV7Q5",t:180,q:"Tangents are drawn from (−1, 2) to y<sup>2</sup> = 4x. The length they intercept on the line x = 2 is:",opts:["6", "6√2", "2√2", "4√2"],ans:1,why:["Wrong: this uses |m<sub>1</sub> − m<sub>2</sub>| = 2, which is the size of the sum of the slopes, not of their difference.", "Right: the slopes differ by 2√2, and the line is 3 units from the point.", "Wrong: this is only the difference of the slopes.", "Wrong: this multiplies by the abscissa 2 instead of the horizontal distance 2 − (−1) = 3."],sol:"1. y = mx + 1/m through (−1, 2): 2 = −m + 1/m ⇒ m<sup>2</sup> + 2m − 1 = 0.<br>2. |m<sub>1</sub> − m<sub>2</sub>| = √(4 + 4) = 2√2.<br>3. On x = 2 each tangent is at y = 2 + 3m ⇒ intercept = 3|m<sub>1</sub> − m<sub>2</sub>| = 6√2."},
+{id:109,lec:"SB",blk:"Common tangents",topic:"Area with the chords of contact",src:"M16SBV7Q8",t:180,q:"Common tangents from A touch x<sup>2</sup> + y<sup>2</sup> = 8 and y<sup>2</sup> = 16x. The area of the quadrilateral formed by these tangents and the two chords of contact is:",opts:["68", "64", "120", "60"],ans:3,why:["Wrong: the small triangle of area 4 was added to 64 instead of subtracted.", "Wrong: this is the whole triangle from A to the chord of the parabola; the small triangle at the circle was not removed.", "Wrong: the factor 1/2 in the area of the trapezium was missed.", "Right: it is a trapezium with parallel sides 4 and 16 at a distance 6 apart."],sol:"1. y = mx + 4/m is a tangent to the circle: 16/m<sup>2</sup> = 8(1 + m<sup>2</sup>) ⇒ m<sup>4</sup> + m<sup>2</sup> − 2 = 0 ⇒ m = ±1.<br>2. Tangents y = ±(x + 4) meet at A(−4, 0).<br>3. Chord of contact of the circle: −4x = 8 ⇒ x = −2, y = ±2, length 4.<br>4. Chord of contact of the parabola: 0 = 8(x − 4) ⇒ x = 4, y = ±8, length 16.<br>5. Area = (1/2)(4 + 16)(6) = 60."},
+{id:110,lec:"SB",blk:"Chords with 90° at the vertex",topic:"Foot of the perpendicular from the vertex",src:"M16SBV8Q1",t:180,q:"Chords of y<sup>2</sup> = 4ax subtend a right angle at the vertex. The locus of the feet of the perpendiculars from the vertex to these chords is:",opts:["x<sup>2</sup> + y<sup>2</sup> + 4ax = 0", "x<sup>2</sup> + y<sup>2</sup> − 2ax = 0", "x<sup>2</sup> + y<sup>2</sup> − 4ax = 0", "x<sup>2</sup> + y<sup>2</sup> − ax = 0"],ans:2,why:["Wrong: this puts the fixed point at (−4a, 0), on the wrong side.", "Wrong: this uses the fixed point (2a, 0); t<sub>1</sub>t<sub>2</sub> = −4 gives (4a, 0).", "Right: all the chords pass through (4a, 0), so the foot lies on the circle with O and (4a, 0) as ends of a diameter.", "Wrong: this uses the fixed point (a, 0), which belongs to focal chords."],sol:"1. Right angle at O: t<sub>1</sub>t<sub>2</sub> = −4. The chord is (t<sub>1</sub> + t<sub>2</sub>)y = 2x + 2at<sub>1</sub>t<sub>2</sub> = 2(x − 4a), so it passes through K(4a, 0).<br>2. If F is the foot from O, then ∠OFK = 90°, so F is on the circle with diameter OK.<br>3. x(x − 4a) + y<sup>2</sup> = 0 ⇒ x<sup>2</sup> + y<sup>2</sup> − 4ax = 0."},
+{id:111,lec:"SB",blk:"Locus",topic:"Line OP and a perpendicular from the focus",src:"M16SBV8Q3",t:90,q:"The line joining P on y<sup>2</sup> = 4ax to the vertex, and the perpendicular from the focus to the tangent at P, meet at R. The locus of R is:",opts:["x<sup>2</sup> + y<sup>2</sup> − ax = 0", "2x<sup>2</sup> + y<sup>2</sup> − 2ax = 0", "2x<sup>2</sup> − y<sup>2</sup> − 2ax = 0", "2x<sup>2</sup> + y<sup>2</sup> + 2ax = 0"],ans:1,why:["Wrong: this uses the slope 1/t for OP; the slope of OP is 2at/(at<sup>2</sup>) = 2/t.", "Right: multiplying y = (2/t)x by y = −t(x − a) removes t.", "Wrong: the minus sign of the slope −t was lost.", "Wrong: the sign of a was changed in the line through the focus (a, 0)."],sol:"1. OP: y = (2/t)x. The tangent at P has slope 1/t, so the perpendicular from S(a, 0) is y = −t(x − a).<br>2. Multiply: y<sup>2</sup> = −2x(x − a).<br>3. So 2x<sup>2</sup> + y<sup>2</sup> − 2ax = 0."},
+{id:112,lec:"SB",blk:"Circle and parabola",topic:"Contact at two points",src:"M16SBV8Q7",t:180,q:"A circle of radius 1 with its centre on the positive y-axis touches y = 2x<sup>2</sup> at P and Q. The sum of the ordinates of P and Q is:",opts:["15/4", "15/8", "17/8", "17/4"],ans:0,why:["Right: each point has ordinate 15/8.", "Wrong: this is the ordinate of one point only.", "Wrong: this is the ordinate of the centre of the circle.", "Wrong: this adds the ordinate of the centre, 17/8, twice."],sol:"1. Circle: x<sup>2</sup> + (y − k)<sup>2</sup> = 1 with x<sup>2</sup> = y/2 ⇒ y<sup>2</sup> + (1/2 − 2k)y + k<sup>2</sup> − 1 = 0.<br>2. Contact: D = 0 ⇒ (2k − 1/2)<sup>2</sup> = 4k<sup>2</sup> − 4 ⇒ −2k + 1/4 = −4 ⇒ k = 17/8.<br>3. y = (2k − 1/2)/2 = k − 1/4 = 15/8 at both points.<br>4. Sum = 15/4."},
+{id:113,lec:"SB",blk:"Tangent and parallel normal",topic:"Distance between them",src:"M16SBV8Q10",t:180,q:"A tangent and a normal to y<sup>2</sup> = 8x are parallel, both inclined at 30° to the x-axis. The distance between them is:",opts:["2/3", "3", "32/(3√3)", "16/3"],ans:3,why:["Wrong: the two constants have opposite signs, so their sizes must be added, not subtracted.", "Wrong: this is the distance of the tangent alone from the vertex.", "Wrong: this is the difference of the y-intercepts; it was not divided by √(1 + m<sup>2</sup>) = 2/√3.", "Right: the constants are 2√3 and −14/(3√3), and the difference is divided by √(1 + 1/3)."],sol:"1. a = 2, m = 1/√3.<br>2. Tangent: c<sub>1</sub> = a/m = 2√3. Normal: c<sub>2</sub> = −2am − am<sup>3</sup> = −4/√3 − 2/(3√3) = −14/(3√3).<br>3. c<sub>1</sub> − c<sub>2</sub> = 18/(3√3) + 14/(3√3) = 32/(3√3).<br>4. Distance = [32/(3√3)]/√(1 + 1/3) = [32/(3√3)](√3/2) = 16/3."},
+{id:114,lec:"SB",blk:"Three normals",topic:"Two of them perpendicular",src:"M16SBV9Q2",t:180,q:"Three normals are drawn from (c, 0) to y<sup>2</sup> = x. One is the x-axis and the other two are perpendicular to each other. Then c equals:",opts:["3/4", "3", "1/4", "1/2"],ans:0,why:["Right: c = 2a + am<sup>2</sup> with a = 1/4 and m<sup>2</sup> = 1.", "Wrong: this uses a = 1 (the parabola y<sup>2</sup> = 4x) in c = 3a.", "Wrong: this is a, the abscissa of the focus.", "Wrong: this is 2a, the limiting value at which all three normals coincide with the axis."],sol:"1. 4a = 1 ⇒ a = 1/4.<br>2. Normal through (c, 0): m(c − 2a − am<sup>2</sup>) = 0 ⇒ m<sup>2</sup> = (c − 2a)/a, with slopes +m and −m.<br>3. Perpendicular: −m<sup>2</sup> = −1 ⇒ m<sup>2</sup> = 1 ⇒ c = 3a = 3/4."},
+{id:115,lec:"SB",blk:"Chord cut by the axis",topic:"Ratio of the parts",src:"M16SBV9Q6",t:180,q:"The chord AB of y<sup>2</sup> = 4ax joins A(t<sub>1</sub>) and B(t<sub>2</sub>) and meets the axis at C, with AC : AB = 1 : 3. Then:",opts:["t<sub>2</sub> + 3t<sub>1</sub> = 0", "t<sub>1</sub> + 2t<sub>2</sub> = 0", "t<sub>2</sub> + 2t<sub>1</sub> = 0", "t<sub>2</sub> = 2t<sub>1</sub>"],ans:2,why:["Wrong: this uses AC : CB = 1 : 3, but 1 : 3 is AC : AB.", "Wrong: the weights were interchanged; this is for AC : CB = 2 : 1.", "Right: AC : CB = 1 : 2, so the ordinate of C is (2·2at<sub>1</sub> + 2at<sub>2</sub>)/3 = 0.", "Wrong: then A and B are on the same side of the axis, and the segment AB does not cross it."],sol:"1. AC : AB = 1 : 3 ⇒ AC : CB = 1 : 2.<br>2. Ordinate of C = (1·2at<sub>2</sub> + 2·2at<sub>1</sub>)/3 = 0.<br>3. So t<sub>2</sub> + 2t<sub>1</sub> = 0."},
+{id:116,lec:"SB",blk:"Tangents and the tangent at the vertex",topic:"Triangle of constant area",src:"M16SBV11Q2",t:180,q:"Two tangents to y<sup>2</sup> = 4ax form with the tangent at the vertex a triangle of constant area c<sup>2</sup>. Their point of intersection lies on x<sup>2</sup>(y<sup>2</sup> − 4ax) = λc<sup>4</sup>, where λ equals:",opts:["2", "4", "1", "1/4"],ans:1,why:["Wrong: the 2 was not squared when both sides were squared.", "Right: (1/2)|x|√(y<sup>2</sup> − 4ax) = c<sup>2</sup>, and squaring gives x<sup>2</sup>(y<sup>2</sup> − 4ax) = 4c<sup>4</sup>.", "Wrong: the factor 1/2 in the area of the triangle was missed.", "Wrong: the factor (1/2)<sup>2</sup> was left on the wrong side."],sol:"1. The tangents at t<sub>1</sub>, t<sub>2</sub> meet x = 0 at (0, at<sub>1</sub>), (0, at<sub>2</sub>), and each other at R(at<sub>1</sub>t<sub>2</sub>, a(t<sub>1</sub> + t<sub>2</sub>)) = (x, y).<br>2. Area = (1/2)|x|·a|t<sub>1</sub> − t<sub>2</sub>| = c<sup>2</sup>.<br>3. a<sup>2</sup>(t<sub>1</sub> − t<sub>2</sub>)<sup>2</sup> = y<sup>2</sup> − 4ax.<br>4. Square: (1/4)x<sup>2</sup>(y<sup>2</sup> − 4ax) = c<sup>4</sup> ⇒ x<sup>2</sup>(y<sup>2</sup> − 4ax) = 4c<sup>4</sup> ⇒ λ = 4."},
+{id:117,lec:"SB",blk:"Intersection of tangents",topic:"Ordinates in the ratio 4 : 1",src:"M16SBV11Q4",t:180,q:"Tangents are drawn to y<sup>2</sup> = 16x at points whose ordinates are in the ratio 4 : 1. They meet on the curve y<sup>2</sup> = kx, where k equals:",opts:["100", "20", "25/4", "25"],ans:3,why:["Wrong: the abscissa was taken as at<sup>2</sup> = 4t<sup>2</sup> instead of a(4t)(t) = 16t<sup>2</sup>.", "Wrong: this reads the coefficient of t in the ordinate 20t as k.", "Wrong: the factor a = 4 was missed: (5t)<sup>2</sup>/(4t<sup>2</sup>).", "Right: with parameters 4t and t the point is (16t<sup>2</sup>, 20t), so y<sup>2</sup>/x = 400/16."],sol:"1. a = 4. Parameters 4t and t. The tangents meet at (a·4t·t, a(4t + t)) = (16t<sup>2</sup>, 20t).<br>2. y<sup>2</sup> = 400t<sup>2</sup> = 25(16t<sup>2</sup>) = 25x ⇒ k = 25.<br>3. (The book asks for [k/3] = 8.)"},
+{id:118,lec:"SB",blk:"PYQ · Centroid locus",topic:"Right angle at P",src:"M16SBVPYQQ2",t:180,q:"P is on y<sup>2</sup> = 12x with vertex O, and A is on the x-axis with ∠OPA = 90°. The locus of the centroid of triangle OPA is: (JEE Main 2026)",opts:["y<sup>2</sup> − 2x + 8 = 0", "y<sup>2</sup> − 2x − 8 = 0", "y<sup>2</sup> − 2x + 4 = 0", "y<sup>2</sup> − x + 4 = 0"],ans:0,why:["Right: P(3t<sup>2</sup>, 6t) and A(3t<sup>2</sup> + 12, 0) give the centroid (2t<sup>2</sup> + 4, 2t).", "Wrong: the sign of the constant was changed while eliminating t.", "Wrong: this takes the foot-to-A distance as 2a = 6, which is for the normal at P; here it is 4a = 12.", "Wrong: this uses y<sup>2</sup> = 2t<sup>2</sup>, but y = 2t gives y<sup>2</sup> = 4t<sup>2</sup>."],sol:"1. a = 3: P(3t<sup>2</sup>, 6t). Slope of OP = 2/t, so the slope of PA = −t/2.<br>2. PA meets y = 0 at x = 3t<sup>2</sup> + 6t(2/t) = 3t<sup>2</sup> + 12.<br>3. Centroid: x = (6t<sup>2</sup> + 12)/3 = 2t<sup>2</sup> + 4, y = 2t.<br>4. y<sup>2</sup> = 4t<sup>2</sup> = 2(x − 4) ⇒ y<sup>2</sup> − 2x + 8 = 0."},
+{id:119,lec:"SB",blk:"PYQ · Chord bisected at a point",topic:"After a ratio locus",src:"M16SBVPYQQ5",t:180,q:"O is the vertex of x<sup>2</sup> = 4y and Q is any point on it. P divides OQ internally in the ratio 2 : 3, and its locus is the conic C. The chord of C bisected at (1, 2) is: (JEE Main 2026)",opts:["5x − 6y + 7 = 0", "5x − 4y + 3 = 0", "x − 2y + 3 = 0", "5x − 4y − 8 = 0"],ans:1,why:["Wrong: this uses the ratio 3 : 2, which gives the conic 5x<sup>2</sup> = 12y.", "Right: C is 5x<sup>2</sup> = 8y, and T = S<sub>1</sub> gives 5x − 4(y + 2) = 5 − 16.", "Wrong: this is the chord of the original parabola x<sup>2</sup> = 4y bisected at (1, 2).", "Wrong: this is T = 0 instead of T = S<sub>1</sub>; it does not pass through (1, 2)."],sol:"1. P = (2/5)Q ⇒ Q = (5x/2, 5y/2). On x<sup>2</sup> = 4y: 25x<sup>2</sup>/4 = 10y ⇒ C: 5x<sup>2</sup> = 8y.<br>2. T = S<sub>1</sub> at (1, 2): 5x(1) − 4(y + 2) = 5 − 16.<br>3. 5x − 4y − 8 = −11 ⇒ 5x − 4y + 3 = 0.<br>4. Check: 5(1) − 8 + 3 = 0 ✓."},
+{id:120,lec:"SB",blk:"PYQ · Focal chord",topic:"Divided in a given ratio",src:"M16SBVPYQQ6",t:180,q:"One end of a focal chord of y<sup>2</sup> = 16x is (16, 16). P(α, β) divides this chord internally in the ratio 5 : 2. The minimum value of α + β is: (JEE Main 2026)",opts:["5", "22", "7", "−3"],ans:2,why:["Wrong: the module's key prints this, but neither point of division gives 5.", "Wrong: this is the sum when P is the point nearer to (16, 16); the question asks for the minimum.", "Right: the other end is (1, −4), and the two possible points give the sums 7 and 22.", "Wrong: this is the sum of the coordinates of the end (1, −4), not of P."],sol:"1. a = 4, 8t = 16 ⇒ t = 2; the other end has t = −1/2 ⇒ (1, −4).<br>2. Case 1, ratio 5 : 2 from (16, 16): ((5 + 32)/7, (−20 + 32)/7) = (37/7, 12/7), sum = 49/7 = 7.<br>3. Case 2, ratio 5 : 2 from (1, −4): ((80 + 2)/7, (80 − 8)/7) = (82/7, 72/7), sum = 154/7 = 22.<br>4. Minimum = 7.<br>⚠ The module's key says 5; the working gives 7."},
+{id:121,lec:"SB",blk:"PYQ · Chord from a centroid",topic:"Square of its length",src:"M16SBVPYQQ8",t:180,q:"A is the focus of y<sup>2</sup> = 8x. The line y = mx + c cuts the parabola at B and C, and the centroid of triangle ABC is (7/3, 4/3). Then BC<sup>2</sup> equals: (JEE Main 2026)",opts:["16", "64", "80", "4√5"],ans:2,why:["Wrong: this is only (x<sub>1</sub> − x<sub>2</sub>)<sup>2</sup>.", "Wrong: this is only (y<sub>1</sub> − y<sub>2</sub>)<sup>2</sup>.", "Right: the line is y = 2x − 3, which gives |x<sub>1</sub> − x<sub>2</sub>| = 4 and BC<sup>2</sup> = 16(1 + 4).", "Wrong: this is BC, not BC<sup>2</sup>."],sol:"1. A(2, 0). x<sub>1</sub> + x<sub>2</sub> = 7 − 2 = 5, y<sub>1</sub> + y<sub>2</sub> = 4.<br>2. Slope m = 8/(y<sub>1</sub> + y<sub>2</sub>) = 2. The mid-point (5/2, 2) is on the line ⇒ c = 2 − 5 = −3.<br>3. (2x − 3)<sup>2</sup> = 8x ⇒ 4x<sup>2</sup> − 20x + 9 = 0 ⇒ x = 1/2, 9/2 ⇒ |x<sub>1</sub> − x<sub>2</sub>| = 4.<br>4. BC<sup>2</sup> = 16(1 + m<sup>2</sup>) = 16 × 5 = 80."},
+{id:122,lec:"SB",blk:"PYQ · Circle on a focal chord",topic:"Comparing coefficients",src:"M16SBVPYQQ10",t:180,q:"PQ is a focal chord of y<sup>2</sup> = 12x with SP·SQ = 147/4, where S is the focus. The circle on PQ as diameter is 64x<sup>2</sup> + 64y<sup>2</sup> − αx − 64√3 y = β. Then β − α equals: (JEE Main 2025)",opts:["2128", "1328", "−1328", "132"],ans:1,why:["Wrong: this is β + α.", "Right: α = 400 and β = 1728.", "Wrong: this is α − β.", "Wrong: the module's key prints this; it looks like 1328 with the last digit lost."],sol:"1. a = 3. SP·SQ = 9(1 + t<sup>2</sup>)(1 + 1/t<sup>2</sup>) = 9(t<sup>2</sup> + 1/t<sup>2</sup> + 2) = 147/4 ⇒ t<sup>2</sup> + 1/t<sup>2</sup> = 25/12 ⇒ t<sup>2</sup> = 4/3 or 3/4.<br>2. Circle on the focal chord: x<sup>2</sup> + y<sup>2</sup> − 3(t<sup>2</sup> + 1/t<sup>2</sup>)x − 6(t − 1/t)y + x<sub>1</sub>x<sub>2</sub> + y<sub>1</sub>y<sub>2</sub> = 0.<br>3. 3 × 25/12 = 25/4 and 6(2/√3 − √3/2) = √3; x<sub>1</sub>x<sub>2</sub> + y<sub>1</sub>y<sub>2</sub> = 9 − 36 = −27.<br>4. × 64: 64x<sup>2</sup> + 64y<sup>2</sup> − 400x − 64√3 y = 1728.<br>5. β − α = 1728 − 400 = 1328.<br>⚠ The module's key says 132; the working gives 1328."},
+{id:123,lec:"SB",blk:"PYQ · Trapezium on a focal chord",topic:"Area with the directrix",src:"M16SBVPYQQ11",t:180,q:"P(4, 4√3) is on y<sup>2</sup> = 4ax and PQ is a focal chord. M and N are the feet of the perpendiculars from P and Q to the directrix. The area of PQNM is: (JEE Main 2025)",opts:["34√3/8", "49√3/2", "343√3/4", "343√3/8"],ans:3,why:["Wrong: the module's key prints this; it is 343√3/8 with a digit missing.", "Wrong: this is only the triangle PMN, (1/2)(7)(7√3).", "Wrong: the factor 1/2 in the area of the trapezium was missed.", "Right: the parallel sides are 7 and 21/4 and the height is 7√3."],sol:"1. 48 = 16a ⇒ a = 3. 6t = 4√3 ⇒ t = 2/√3; the other end has t = −√3/2 ⇒ Q(9/4, −3√3).<br>2. PM = 4 + 3 = 7, QN = 9/4 + 3 = 21/4, MN = 4√3 + 3√3 = 7√3.<br>3. Area = (1/2)(7 + 21/4)(7√3) = (1/2)(49/4)(7√3) = 343√3/8.<br>⚠ The module's key says 34√3/8; the working gives 343√3/8."},
+{id:124,lec:"SB",blk:"PYQ · Circle touching a parabola",topic:"Also touching the x-axis",src:"M16SBVPYQQ12",t:180,q:"A circle touches the x-axis at (a, 0) with a &lt; 0, and touches the parabola y<sup>2</sup> = 9x at (4, 6). Its radius is: (JEE Main 2025)",opts:["30", "10/3", "14", "10"],ans:0,why:["Right: the contact with the x-axis is at (−14, 0), and the normal at (4, 6) gives the centre (−14, 30).", "Wrong: this is the other circle, which touches the x-axis at (6, 0), where a &gt; 0.", "Wrong: this is |a|, the distance of the contact point from the origin.", "Wrong: this is the length of the tangent from (−4, 0) to the circle, not the radius."],sol:"1. Tangent at (4, 6): 6y = (9/2)(x + 4) ⇒ 3x − 4y + 12 = 0. It meets the x-axis at T(−4, 0).<br>2. T to (4, 6) = √(64 + 36) = 10, and the two tangents from T to the circle are equal ⇒ a = −4 ± 10. With a &lt; 0: a = −14.<br>3. The centre is (−14, r) on the normal at (4, 6), of slope −4/3: r = 6 − (4/3)(−14 − 4) = 6 + 24 = 30.<br>4. Check: distance from (−14, 30) to (4, 6) = √(324 + 576) = 30 ✓."},
+{id:125,lec:"SB",blk:"PYQ · Normal and focus",topic:"Area of triangle PFQ",src:"M16SBVPYQQ17",t:180,q:"The normal at P on y<sup>2</sup> = 4ax (a &gt; 0) meets the x-axis at Q, and F is the focus. The area of triangle PFQ is 120, and the slope m of the normal and a are positive integers. Then (a, m) is: (JEE Advanced 2023)",opts:["(1, 3)", "(2, 4)", "(3, 4)", "(2, 3)"],ans:3,why:["Wrong: this gives 1 × 3 × 10 = 30.", "Wrong: this gives 4 × 4 × 17 = 272.", "Wrong: this gives 9 × 4 × 17 = 612.", "Right: the area is a<sup>2</sup>m(1 + m<sup>2</sup>) = 4 × 3 × 10 = 120."],sol:"1. P = (am<sup>2</sup>, −2am), Q = (2a + am<sup>2</sup>, 0), F = (a, 0).<br>2. FQ = a + am<sup>2</sup> = a(1 + m<sup>2</sup>), height = 2am.<br>3. Area = (1/2)·a(1 + m<sup>2</sup>)·2am = a<sup>2</sup>m(1 + m<sup>2</sup>) = 120.<br>4. a = 1: m(1 + m<sup>2</sup>) = 120 has no integer solution (4 gives 68, 5 gives 130). a = 2: m(1 + m<sup>2</sup>) = 30 ⇒ m = 3 ✓."},
+{id:126,lec:"SB",blk:"PYQ · Largest circle in a region",topic:"Point of contact",src:"M16SBVPYQQ18",t:180,q:"R is the region x ≥ 0, y<sup>2</sup> ≤ 4 − x. C is the largest circle inside R with its centre on the x-axis. It meets the curve y<sup>2</sup> = 4 − x at (α, β). Then α equals: (JEE Advanced 2021)",opts:["2", "3/2", "1/2", "3"],ans:0,why:["Right: the contact is at x = r + 1/2 with r = 3/2.", "Wrong: this is the radius, and also the abscissa of the centre.", "Wrong: this is the difference between α and the abscissa of the centre.", "Wrong: this is the rightmost point (2r, 0) of the circle, which is inside the region."],sol:"1. The largest circle touches the y-axis, so its centre is (r, 0) and its radius is r.<br>2. Meet the curve: (x − r)<sup>2</sup> + 4 − x = r<sup>2</sup> ⇒ x<sup>2</sup> − (2r + 1)x + 4 = 0.<br>3. Contact: D = 0 ⇒ (2r + 1)<sup>2</sup> = 16 ⇒ r = 3/2.<br>4. x = (2r + 1)/2 = 2 ⇒ α = 2 (and β = ±√2)."},
+{id:127,lec:"SB",blk:"PYQ · Circle through P, A and B",topic:"Tangent and normal at P",src:"M16SBVPYQQ14",t:180,q:"The tangent and the normal at P(16, 16) on y<sup>2</sup> = 16x meet the axis at A and B. C is the centre of the circle through P, A, B and ∠CPB = θ. A value of tan θ is: (JEE Main 2018)",opts:["1/2", "10/3", "2", "4/3"],ans:2,why:["Wrong: this is tan ∠CPA; ∠CPA and ∠CPB add up to 90°.", "Wrong: this is only the difference of the slopes, 4/3 + 2; it was not divided by |1 + (4/3)(−2)| = 5/3.", "Right: C is the focus (4, 0); the slopes of CP and PB are 4/3 and −2.", "Wrong: this is the slope of CP, not the tangent of the angle between CP and PB."],sol:"1. a = 4, t = 2. Tangent: 2y = x + 16 ⇒ A(−16, 0). Normal: y + 2x = 48 ⇒ B(24, 0).<br>2. ∠APB = 90°, so AB is a diameter: C = mid-point of AB = (4, 0), the focus.<br>3. Slope of CP = 16/12 = 4/3, slope of PB = −2.<br>4. tan θ = |(4/3 + 2)/(1 − 8/3)| = (10/3)/(5/3) = 2."}
+];
+
+/* ============================================================
+   ENGINE  v2 — one question at a time · soft per-question timer ·
+   downloadable result page.  Identical across chapters.
+   ============================================================ */
+const BY_ID = {}; QUIZ.forEach(q => BY_ID[q.id] = q);
+const LETTERS = ["A","B","C","D","E","F"];
+const DEFAULT_T = 90;                       // seconds, for a question with no t
+const CH_TITLE = document.querySelector("header.hero h1").textContent.trim();
+const CH_TAG   = CH_TITLE.split("·")[0].trim();
+const DONE_TITLE = "Chapter " + CH_TAG + " mastered";
+const FILE_TAG = (decodeURIComponent(location.pathname.split("/").pop() || "").replace(/\.html?$/i, "") || CH_TAG + "_Quiz").replace(/[^\w-]+/g, "");
+
+let selected = LECTURES.map(l => l.key);   // all lectures on by default
+let selIds   = [];                          // ids in the chosen lectures
+let round = 0, pool = [], order = {}, picked = {};
+let wrongIds = [], leftIds = [], attempts = {}, history = [];
+let cur = 0, spent = {}, roundSecs = 0, totalSecs = 0, log = [];
+let startedAt = null, autoSaved = false;
+
+function $(id){ return document.getElementById(id); }
+function show(scr){
+  ["intro","quiz","sub","review","done"].forEach(s => $("scr-"+s).classList.add("hide"));
+  $("scr-"+scr).classList.remove("hide");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function lecName(key){ const l = LECTURES.find(x => x.key === key); return l ? l.name : key; }
+function countIn(key){ return QUIZ.filter(q => q.lec === key).length; }
+function budget(q){ return q.t || DEFAULT_T; }
+function fmt(s){ s = Math.round(s || 0); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* ---------- lecture picker ---------- */
+function renderPicker(){
+  const box = $("lecPicker");
+  box.innerHTML = "";
+  LECTURES.forEach(l => {
+    const on = selected.indexOf(l.key) !== -1;
+    const lab = document.createElement("label");
+    lab.className = "lecpick" + (on ? " on" : "");
+    lab.id = "lp_" + l.key;
+    lab.onclick = function(e){ if (e.target.tagName !== "INPUT") { e.preventDefault(); } toggleLecture(l.key); };
+    lab.innerHTML = '<input type="checkbox" ' + (on ? "checked" : "") + '>' +
+      '<span><span class="nm">' + l.name + '</span><br><span class="ds">' + l.desc + '</span></span>' +
+      '<span class="ct">' + countIn(l.key) + ' Q</span>';
+    box.appendChild(lab);
+  });
+  const n = QUIZ.filter(q => selected.indexOf(q.lec) !== -1).length;
+  $("selCount").textContent = n + " question" + (n === 1 ? "" : "s") + " selected";
+  $("startBtn").disabled = (n === 0);
+}
+function toggleLecture(key){
+  const i = selected.indexOf(key);
+  if (i === -1) selected.push(key); else selected.splice(i, 1);
+  renderPicker();
+}
+function setAllLectures(on){
+  selected = on ? LECTURES.map(l => l.key) : [];
+  renderPicker();
+}
+
+/* ---------- rounds ---------- */
+function startQuiz(){
+  selIds = QUIZ.filter(q => selected.indexOf(q.lec) !== -1).map(q => q.id);
+  if (!selIds.length) return;
+  round = 0; pool = selIds.slice(); attempts = {}; history = []; log = [];
+  totalSecs = 0; startedAt = new Date(); autoSaved = false;
+  $("pSel").textContent = selIds.length;
+  examStart();
+  nextRound();
+}
+function backToIntro(){
+  examStop();
+  round = 0; pool = []; picked = {}; order = {}; spent = {};
+  wrongIds = []; leftIds = []; attempts = {}; history = []; log = [];
+  renderPicker();
+  show("intro");
+}
+
+function nextRound(){
+  round++;
+  pool.forEach(id => { attempts[id] = (attempts[id] || 0) + 1; });
+  renderPool();
+}
+
+function renderPool(){
+  picked = {}; order = {}; spent = {}; roundSecs = 0; cur = 0;
+  pool.forEach(id => { order[id] = shuffle(BY_ID[id].opts.map((_, k) => k)); });
+  $("pRound").textContent = round;
+  $("pCount").textContent = pool.length;
+  $("pTot").textContent = pool.length;
+  $("pMast").textContent = selIds.length - pool.length;
+  $("pSel").textContent = selIds.length;
+  $("pTime").textContent = "0:00";
+
+  // palette: one button per question, grouped by lecture
+  const pal = $("palette");
+  pal.innerHTML = "";
+  let grp = null, curLec = null;
+  pool.forEach((id, i) => {
+    const q = BY_ID[id];
+    if (q.lec !== curLec){
+      curLec = q.lec;
+      grp = document.createElement("div"); grp.className = "pgrp";
+      grp.innerHTML = '<span class="plab">' + q.lec + '</span>';
+      pal.appendChild(grp);
+    }
+    const b = document.createElement("button");
+    b.className = "pb"; b.id = "pb" + id; b.textContent = i + 1;
+    b.title = q.blk + " · " + q.topic;
+    b.onclick = function(){ showQ(i); };
+    grp.appendChild(b);
+  });
+  showQ(0);
+  updateProgress();
+  show("quiz");
+}
+
+function showQ(i){
+  if (i < 0 || i >= pool.length) return;
+  cur = i;
+  const id = pool[i], q = BY_ID[id];
+  let h = '<div class="sechead" style="margin-top:0">' + lecName(q.lec) + '</div>' +
+          '<div class="q" id="q' + id + '">' +
+          '<div class="qhead"><span class="qnum">Q' + (i + 1) + '</span>' +
+          '<span class="qlec">' + q.lec + '</span>' +
+          '<span class="qtopic">' + q.blk + ' · ' + q.topic + '</span>';
+  if (attempts[id] > 1) h += '<span class="qtopic">· attempt ' + attempts[id] + '</span>';
+  h += '<span class="clock" id="clock" title="time on this question / soft budget">0:00 / ' + fmt(budget(q)) + '</span>' +
+       '</div><div class="qtext">' + q.q + '</div>';
+  order[id].forEach((orig, k) => {
+    const on = picked[id] === orig;
+    h += '<label class="opt' + (on ? ' picked' : '') + '" id="o' + id + '_' + orig + '" onclick="pick(' + id + ',' + orig + ')">' +
+         '<input type="radio" name="q' + id + '"' + (on ? ' checked' : '') + '>' +
+         '<span class="lt">' + LETTERS[k] + '.</span>' +
+         '<span>' + q.opts[orig] + '</span></label>';
+  });
+  h += '</div>';
+  $("qcard").innerHTML = h;
+  $("pCur").textContent = i + 1;
+  $("prevBtn").disabled = (i === 0);
+  $("nextBtn").disabled = (i === pool.length - 1);
+  pool.forEach(x => { const b = $("pb" + x); if (b) b.classList.toggle("cur", x === id); });
+  paintClock();
+}
+
+function pick(id, orig){
+  dirty = true;
+  picked[id] = orig;
+  BY_ID[id].opts.forEach((_, k) => {
+    const el = $("o" + id + "_" + k);
+    if (el) el.classList.toggle("picked", k === orig);
+  });
+  const b = $("pb" + id); if (b) b.classList.add("ans");
+  updateProgress();
+}
+
+function updateProgress(){
+  const n = Object.keys(picked).length, left = pool.length - n;
+  $("pAns").textContent = n;
+  $("pBar").style.width = (pool.length ? (n / pool.length * 100) : 0) + "%";
+  $("submitHint").innerHTML = left
+    ? "<b>" + left + "</b> question" + (left === 1 ? "" : "s") + " still unanswered — unanswered counts as wrong and comes back in the next round."
+    : "Every question in this round has an answer. Submit to see your score and the review.";
+}
+
+/* ---------- soft timer: counts only while the question screen is up ---------- */
+function timerOn(){
+  return examActive && !examPaused && !$("scr-quiz").classList.contains("hide") && !isAway();
+}
+function tick(){
+  if (!timerOn()) return;
+  const id = pool[cur];
+  if (id === undefined) return;
+  spent[id] = (spent[id] || 0) + 1;
+  roundSecs++; totalSecs++;
+  $("pTime").textContent = fmt(roundSecs);
+  paintClock();
+}
+function paintClock(){
+  const id = pool[cur]; if (id === undefined) return;
+  const s = spent[id] || 0, b = budget(BY_ID[id]);
+  const c = $("clock"), card = $("q" + id), pb = $("pb" + id);
+  if (!c) return;
+  c.textContent = fmt(s) + " / " + fmt(b);
+  const over = s >= b, warn = !over && s >= 0.75 * b;
+  c.classList.toggle("warn", warn); c.classList.toggle("over", over);
+  if (card){ card.classList.toggle("warn", warn); card.classList.toggle("over", over); }
+  if (pb) pb.classList.toggle("over", over);
+}
+setInterval(tick, 1000);
+
+document.addEventListener("keydown", e => {
+  if ($("scr-quiz").classList.contains("hide") || examPaused) return;
+  if (e.key === "ArrowRight"){ showQ(cur + 1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft"){ showQ(cur - 1); e.preventDefault(); }
+  else if (/^[1-6]$/.test(e.key)){
+    const id = pool[cur]; if (id === undefined) return;
+    const orig = order[id][+e.key - 1];
+    if (orig !== undefined) pick(id, orig);
+  }
+});
+
+/* ---------- submit → review is compulsory ---------- */
+function submitRound(){
+  wrongIds = []; leftIds = [];
+  let right = 0, slow = 0;
+  pool.forEach(id => {
+    const q = BY_ID[id], secs = spent[id] || 0, b = budget(q);
+    const has = (id in picked), ok = has && picked[id] === q.ans;
+    if (!has) leftIds.push(id);
+    else if (ok) right++;
+    else wrongIds.push(id);
+    if (ok && secs > b) slow++;
+    log.push({ round: round, id: id, pick: has ? picked[id] : null, ok: ok,
+               secs: secs, budget: b, over: secs > b });
+  });
+
+  const missed = wrongIds.concat(leftIds);
+  history.push({ round: round, asked: pool.length, right: right,
+                 wrong: wrongIds.length, left: leftIds.length, secs: roundSecs, slow: slow });
+  pool = pool.filter(id => missed.indexOf(id) !== -1);
+
+  if (pool.length === 0){ finish(); return; }
+
+  $("subTitle").textContent = "Round " + round + " submitted";
+  $("subScore").textContent = right + " / " + history[history.length - 1].asked + " correct";
+  $("subDetail").innerHTML =
+    "<b>" + wrongIds.length + "</b> answered wrong · <b>" + leftIds.length + "</b> left blank · " +
+    "<b>" + (selIds.length - pool.length) + "/" + selIds.length + "</b> of the selection now mastered.<br>" +
+    "Round time <b>" + fmt(roundSecs) + "</b> · <b>" + slow + "</b> correct answer" + (slow === 1 ? "" : "s") +
+    " ran over the time budget.";
+  $("subBtn").textContent = "Review the " + pool.length + " missed question(s) →";
+  show("sub");
+}
+
+function showReview(){
+  $("rvRound").textContent = round;
+  $("rvHead").innerHTML = "Showing the <b>" + wrongIds.length + " wrong</b> and <b>" +
+    leftIds.length + " unanswered</b> question(s). For each one: why the correct option is correct, and why every other option is wrong.";
+  $("rvBtn").textContent = "Re-quiz these " + pool.length + " question(s) →";
+
+  const list = $("rvlist");
+  list.innerHTML = "";
+
+  // correct but over budget — no solutions, just the flag
+  const slowOnes = log.filter(e => e.round === round && e.ok && e.over);
+  if (slowOnes.length){
+    const d = document.createElement("div");
+    d.className = "banner";
+    let h = '<h2>⏱ Correct, but over time (' + slowOnes.length + ')</h2>' +
+            '<div style="font-size:.88rem;color:var(--muted)">Right answer, slow route. Worth a second look at the ⚡ shortcut before the exam.</div>';
+    slowOnes.forEach(e => {
+      const q = BY_ID[e.id];
+      h += '<div class="slowrow"><span class="qlec">' + q.lec + '</span> ' + q.blk + ' · ' + q.topic +
+           ' — <span class="tover">' + fmt(e.secs) + '</span> of ' + fmt(e.budget) + '</div>';
+    });
+    d.innerHTML = h;
+    list.appendChild(d);
+  }
+
+  wrongIds.concat(leftIds).forEach(id => {
+    const q = BY_ID[id];
+    const wasLeft = leftIds.indexOf(id) !== -1;
+    const secs = spent[id] || 0, b = budget(q);
+    const div = document.createElement("div");
+    div.className = "rv" + (wasLeft ? " left" : "");
+    let h = '<div class="qhead"><span class="tagbad' + (wasLeft ? ' tagleft' : '') + '">' +
+            (wasLeft ? 'Left blank' : 'Wrong') + '</span>' +
+            '<span class="qlec">' + q.lec + '</span>' +
+            '<span class="qtopic">' + q.blk + ' · ' + q.topic + '</span></div>' +
+            '<div class="qtext">' + q.q + '</div>' +
+            '<div class="yourans">Your answer: <b>' +
+            (wasLeft ? "— nothing selected —" : q.opts[picked[id]]) + '</b> · ⏱ ' +
+            (secs > b ? '<span class="tover">' + fmt(secs) + '</span>' : fmt(secs)) + ' of ' + fmt(b) + ' budget</div>';
+    order[id].forEach((orig, k) => {
+      const isAns = (orig === q.ans);
+      const isYours = (!wasLeft && picked[id] === orig);
+      h += '<div class="orow' + (isAns ? " correct" : (isYours ? " yours" : "")) + '">' +
+           '<span class="mark">' + (isAns ? "✓" : (isYours ? "✗" : "·")) + '</span>' +
+           '<span class="txt">' + LETTERS[k] + '. ' + q.opts[orig] + '</span>' +
+           (isAns ? ' <b style="color:var(--good);font-size:.8rem">CORRECT</b>' : '') +
+           (isYours ? ' <b style="color:var(--bad);font-size:.8rem">YOUR PICK</b>' : '') +
+           '<span class="why">' + q.why[orig] + '</span></div>';
+    });
+    h += '<div class="sol"><span class="h">Full working</span>' + q.sol + '</div>';
+    div.innerHTML = h;
+    list.appendChild(div);
+  });
+  show("review");
+}
+
+function finish(){
+  const names = selected.map(k => k).join(", ");
+  $("dnTitle").textContent = (selected.length === LECTURES.length)
+    ? DONE_TITLE : "Selection mastered";
+  $("dnLine").innerHTML = "All <b>" + selIds.length + "</b> question(s) across <b>" + names +
+    "</b> answered correctly, in <b>" + round + "</b> round(s) and <b>" + fmt(totalSecs) + "</b>.";
+  $("dnHist").innerHTML = historyTable() + '<p style="margin-top:10px">' + summaryLine() +
+    (leaveCount ? ' <b style="color:var(--bad)">Left the quiz ' + leaveCount + ' time(s).</b>' : '') +
+    '</p><p style="margin-top:6px">A result page has been downloaded for later review — keep it in <b>Quiz/Results/</b>.</p>';
+  examStop();
+  show("done");
+  if (!autoSaved){ autoSaved = true; downloadResult(); }
+}
+
+function historyTable(){
+  let t = '<table><tr><th>Round</th><th>Asked</th><th>Correct</th><th>Wrong</th><th>Blank</th><th>Time</th><th>Correct but slow</th></tr>';
+  history.forEach(h => {
+    t += '<tr><td>' + h.round + '</td><td>' + h.asked + '</td><td>' + h.right +
+         '</td><td>' + h.wrong + '</td><td>' + h.left + '</td><td>' + fmt(h.secs) + '</td><td>' + h.slow + '</td></tr>';
+  });
+  return t + '</table>';
+}
+function summaryLine(){
+  const repeats = Object.keys(attempts).filter(k => attempts[k] > 1).length;
+  const overAny = selIds.filter(id => log.some(e => e.id === id && e.over)).length;
+  return repeats + ' of the ' + selIds.length + ' questions needed more than one attempt; ' +
+         overAny + ' went over the time budget at least once.';
+}
+
+/* ============================================================
+   RESULT PAGE — self-contained HTML, downloaded for later review
+   ============================================================ */
+function buildResultHTML(){
+  const now = new Date();
+  const when = now.toLocaleString();
+  const done = pool.length === 0 && history.length > 0;
+  const lecs = selected.map(k => lecName(k)).join(" · ");
+  const idx = {}; selIds.forEach((id, i) => idx[id] = i + 1);
+  const byId = {}; log.forEach(e => { (byId[e.id] = byId[e.id] || []).push(e); });
+
+  let h = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+    '<title>' + esc(CH_TAG) + ' Quiz Result · ' + esc(when) + '</title>' +
+    '<style>' + document.querySelector("style").textContent +
+    '\n.rs table{width:100%;border-collapse:collapse;font-size:.85rem;margin:8px 0}' +
+    '.rs th,.rs td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}' +
+    '.rs th{background:var(--card2);color:var(--brand2)}' +
+    'tr.miss td{background:var(--bad-bg)} tr.slowq td:first-child{box-shadow:inset 4px 0 0 var(--warn)}' +
+    '.ok{color:var(--good);font-weight:700}.bad{color:var(--bad);font-weight:700}.ovr{color:var(--warn);font-weight:700}' +
+    '.tag{display:inline-block;font-size:.68rem;font-weight:800;border-radius:6px;padding:1px 7px;color:#fff;margin-left:6px}' +
+    '</style></head><body><div class="wrap rs">';
+
+  h += '<header class="hero"><p>ICAD · Chapter Mastery Quiz · result sheet</p><h1>' + CH_TITLE + '</h1>' +
+       '<p>' + esc(when) + ' · ' + (done ? '🏆 mastered' : '⏳ in progress — ' + pool.length + ' question(s) still open') +
+       ' · ' + selIds.length + ' questions · ' + round + ' round(s) · total time ' + fmt(totalSecs) + '</p>' +
+       '<p style="font-size:.82rem">Lectures: ' + lecs + '</p></header>';
+
+  h += '<div class="banner"><h2>Rounds</h2>' + historyTable() + '<p style="margin:8px 0 0;font-size:.9rem">' + summaryLine() +
+       (leaveCount ? ' Left the quiz ' + leaveCount + ' time(s).' : '') + '</p></div>';
+
+  // per-lecture summary
+  h += '<div class="banner"><h2>By lecture</h2><table><tr><th>Lecture</th><th>Q</th><th>Right first time</th><th>Over budget (any round)</th><th>Avg time, 1st attempt</th><th>Total time</th></tr>';
+  selected.forEach(k => {
+    const ids = selIds.filter(id => BY_ID[id].lec === k);
+    if (!ids.length) return;
+    let first = 0, over = 0, firstSecs = 0, tot = 0;
+    ids.forEach(id => {
+      const es = byId[id] || [];
+      if (es.length && es[0].ok) first++;
+      if (es.some(e => e.over)) over++;
+      if (es.length) firstSecs += es[0].secs;
+      es.forEach(e => tot += e.secs);
+    });
+    h += '<tr><td>' + lecName(k) + '</td><td>' + ids.length + '</td><td>' + first + ' / ' + ids.length +
+         ' (' + Math.round(100 * first / ids.length) + '%)</td><td>' + over + '</td><td>' +
+         fmt(ids.length ? firstSecs / ids.length : 0) + '</td><td>' + fmt(tot) + '</td></tr>';
+  });
+  h += '</table></div>';
+
+  // per-question table
+  h += '<div class="banner"><h2>Every question</h2><table><tr><th>#</th><th>Lecture · topic</th><th>Budget</th><th>Round by round</th><th>Status</th></tr>';
+  selIds.forEach(id => {
+    const q = BY_ID[id], es = byId[id] || [];
+    const missed = es.some(e => !e.ok), slow = es.some(e => e.ok && e.over);
+    const cells = es.map(e => 'R' + e.round + ' ' + (e.pick === null ? '<span class="bad">— blank</span>' : (e.ok ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>')) +
+                               ' ' + (e.over ? '<span class="ovr">' + fmt(e.secs) + '</span>' : fmt(e.secs))).join(' · ');
+    const last = es[es.length - 1];
+    const status = !es.length ? 'not reached' : (last.ok ? '<span class="ok">mastered</span>' : '<span class="bad">open</span>');
+    h += '<tr class="' + (missed ? 'miss ' : '') + (slow ? 'slowq' : '') + '"><td>' + idx[id] + '</td><td><span class="qlec">' + q.lec +
+         '</span> ' + q.blk + ' · ' + q.topic + '</td><td>' + fmt(budget(q)) + '</td><td>' + (cells || '—') + '</td><td>' + status + '</td></tr>';
+  });
+  h += '</table><p style="font-size:.8rem;color:var(--muted)">Red rows were missed at least once; an amber bar marks a correct answer that ran over its budget.</p></div>';
+
+  // full revision cards for everything missed at least once
+  const missedIds = selIds.filter(id => (byId[id] || []).some(e => !e.ok));
+  h += '<div class="banner mix"><h2>Revision sheet · ' + missedIds.length + ' question(s) missed at least once</h2>' +
+       '<div style="font-size:.9rem">Options are in the book order here. Every option carries its reason, followed by the full working.</div></div>';
+  missedIds.forEach(id => {
+    const q = BY_ID[id], es = byId[id] || [];
+    h += '<div class="rv"><div class="qhead"><span class="qnum">#' + idx[id] + '</span><span class="qlec">' + q.lec + '</span>' +
+         '<span class="qtopic">' + q.blk + ' · ' + q.topic + ' · budget ' + fmt(budget(q)) + '</span></div>' +
+         '<div class="qtext">' + q.q + '</div>' +
+         '<div class="yourans">' + es.map(e => 'Round ' + e.round + ': ' + (e.pick === null ? 'left blank' : (e.ok ? 'correct' : 'wrong')) + ' in ' + fmt(e.secs)).join(' · ') + '</div>';
+    q.opts.forEach((o, k) => {
+      const isAns = (k === q.ans);
+      const yours = es.filter(e => e.pick === k && !e.ok).map(e => 'R' + e.round);
+      h += '<div class="orow' + (isAns ? ' correct' : (yours.length ? ' yours' : '')) + '">' +
+           '<span class="mark">' + (isAns ? '✓' : (yours.length ? '✗' : '·')) + '</span>' +
+           '<span class="txt">' + LETTERS[k] + '. ' + o + '</span>' +
+           (isAns ? ' <b style="color:var(--good);font-size:.8rem">CORRECT</b>' : '') +
+           (yours.length ? ' <b style="color:var(--bad);font-size:.8rem">YOUR PICK ' + yours.join(', ') + '</b>' : '') +
+           '<span class="why">' + q.why[k] + '</span></div>';
+    });
+    h += '<div class="sol"><span class="h">Full working</span>' + q.sol + '</div></div>';
+  });
+
+  h += '<div class="foot">Generated by ' + esc(CH_TAG) + ' mastery quiz · ' + esc(when) +
+       ' · started ' + esc(startedAt ? startedAt.toLocaleString() : '—') + '</div></div></body></html>';
+  return h;
+}
+
+function downloadResult(){
+  if (!history.length && !Object.keys(picked).length){ return; }
+  const html = buildResultHTML();
+  const d = new Date(), p = n => ("0" + n).slice(-2);
+  const stamp = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  const name = "Result_" + FILE_TAG + "_" + stamp + ".html";   // Result_M8A_Quiz_20261104_183045.html
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+/* ============================================================
+   EXAM LOCK — fullscreen + leave detection
+   Always on. Leaving is only scored if they stay away longer than
+   LEAVE_GRACE_MS. First scored leave warns; every one after that
+   clears the current round. Mastered questions are never touched.
+   ============================================================ */
+const LEAVE_GRACE_MS = 5000;   // come back inside this and it never happened
+
+let examActive = false, examPaused = false, strikes = 0, leaveCount = 0;
+let fsOk = false, dirty = false, pendingLeave = null;
+
+function enterFullscreen(){
+  const el = document.documentElement;
+  if (!el.requestFullscreen) return;                 // unsupported: lock still works, minus fullscreen
+  el.requestFullscreen().then(() => { fsOk = true; }).catch(() => {});
+}
+function examStart(){
+  examActive = true; examPaused = false;
+  strikes = 0; leaveCount = 0; fsOk = false; dirty = false;
+  cancelLeave();
+  enterFullscreen();
+}
+function examStop(){
+  examActive = false; examPaused = false; dirty = false;
+  cancelLeave();
+  $("lockOverlay").classList.add("hide");
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+function restartRound(){ picked = {}; renderPool(); }
+
+/* The single source of truth for "they are not sitting the quiz right now".
+   Alt-Tabbing to another app leaves the tab VISIBLE but unfocused, so
+   document.hidden alone is not enough — hasFocus() is what catches it. */
+function isAway(){
+  return document.hidden || !document.hasFocus() || (fsOk && !document.fullscreenElement);
+}
+function reassess(){
+  if (!examActive || examPaused) return;
+  isAway() ? scheduleLeave() : cancelLeave();
+}
+
+/* away → start the clock. One Alt-Tab fires blur + visibilitychange +
+   fullscreenchange together; the pendingLeave guard collapses them into one. */
+function scheduleLeave(){
+  if (!examActive || examPaused || pendingLeave) return;
+  pendingLeave = setTimeout(commitLeave, LEAVE_GRACE_MS);
+}
+function cancelLeave(){
+  if (pendingLeave){ clearTimeout(pendingLeave); pendingLeave = null; }
+}
+function commitLeave(){
+  pendingLeave = null;
+  if (!examActive || examPaused) return;
+  if (!isAway()) return;              // came back without firing an event — no penalty
+  leaveCount++; strikes++;
+  examPaused = true;
+
+  // the round can only be cleared while the question screen is up — not mid-review
+  const onQuiz  = !$("scr-quiz").classList.contains("hide");
+  const penalty = strikes >= 2 && onQuiz;
+  if (penalty) restartRound();
+
+  $("lockIcon").innerHTML  = penalty ? "&#9940;" : "&#9888;";
+  $("lockTitle").textContent = penalty ? "This round has been restarted" : "You left the quiz";
+  $("lockMsg").innerHTML = penalty
+    ? "You left again, so <b>every answer in this round has been cleared</b> and you sit it again. Questions you had already mastered in earlier rounds are untouched."
+    : "This quiz is meant to be sat in one go, without leaving the window. <b>Leave again and this round restarts</b> \u2014 every answer in it is cleared and you sit it again.";
+  $("lockSub").textContent = "Times you have left: " + leaveCount;
+  $("lockOverlay").classList.remove("hide");
+}
+function resumeQuiz(){
+  $("lockOverlay").classList.add("hide");
+  examPaused = false;
+  cancelLeave();
+  enterFullscreen();
+}
+
+window.addEventListener("blur",  reassess);
+window.addEventListener("focus", reassess);
+document.addEventListener("visibilitychange", reassess);
+document.addEventListener("fullscreenchange", reassess);
+window.addEventListener("beforeunload", e => {
+  if (examActive && dirty){ e.preventDefault(); e.returnValue = ""; return ""; }
+});
+
+renderPicker();
+</script>
+</body>
+</html>

@@ -152,7 +152,7 @@ for folder in sorted(os.listdir(Q)):
 if setcards:
     html.append('  <h2 class="sub">Exam revision sets</h2>')
     for sc in setcards:
-        html.append(f'''  <a class="card" href="{sc["href"]}">
+        html.append(f'''  <a class="card" href="{sc["href"]}" target="_blank" rel="noopener">
     <span class="tag">{sc["tag"]}</span>
     <span>
       <span class="nm">{sc["name"]}</span>
@@ -168,7 +168,7 @@ for label, codes in GROUPS:
     subj, vol = [x.strip() for x in label.split("·")]
     short = f'{_ABBR.get(subj, subj)}-V{vol.split()[-1]}'
     chips = "".join(
-        f'<a href="{c}_Quiz.html"><b>{cards[c]["tag"]}</b>{cards[c]["name"]}</a>'
+        f'<a href="{c}_Quiz.html" target="_blank" rel="noopener"><b>{cards[c]["tag"]}</b>{cards[c]["name"]}</a>'
         for c in codes)
     html.append(f'    <div class="grp"><span class="lbl">{short}</span>{chips}</div>')
 html.append('  </div>')
@@ -177,7 +177,7 @@ for label, codes in GROUPS:
     html.append(f'  <h2 class="sub">{label}</h2>')
     for c in codes:
         d=cards[c]
-        html.append(f'''  <a class="card" href="{c}_Quiz.html">
+        html.append(f'''  <a class="card" href="{c}_Quiz.html" target="_blank" rel="noopener">
     <span class="tag">{d["tag"]}</span>
     <span>
       <span class="nm">{d["name"]}</span>

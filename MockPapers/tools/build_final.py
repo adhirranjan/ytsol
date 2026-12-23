@@ -242,7 +242,7 @@ def grid(codes, start, key=False):
         for n, c in enumerate(codes, start))
 
 card = ['<div class="setcard" id="s1" data-sources="%s"><div class="sethead"><h2>Final Set %s <span class="tier">%s</span>'
-        '</h2><a class="top" href="#top">top ↑</a></div>'
+        '</h2><a class="top" href="#top" target="_blank" rel="noopener">top ↑</a></div>'
         % (",".join(sorted({MISS[c][1] for c in MISS}, key=nat)), WHICH, "Your top-priority misses" if WHICH == "A" else "The next tier of misses")]
 for s, (a, b) in parts.items():
     card.append('<div class="subj"><h3>%s</h3><div class="subj"><h4>Part A · 20 MCQ (4R−1W)</h4>%s</div>'

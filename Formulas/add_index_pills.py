@@ -13,7 +13,7 @@ INDEX = HERE.parent / "Notes" / "Notes_Index.html"
 have = {p.name.split("_")[0] for p in HERE.glob("*_Formula_Tricks.html")}
 s = INDEX.read_text(encoding="utf-8")
 
-CARD = re.compile(r'(<div class="card (?:chem|math|phy)"><a class="cardlink" href="([A-Z]+\d+[A-Z]?)_Notes\.html">.*?</a><span class="qn">.*?</span>)(.*?)</div>')
+CARD = re.compile(r'(<div class="card (?:chem|math|phy)"><a class="cardlink" href="([A-Z]+\d+[A-Z]?)_Notes\.html"[^>]*>.*?</a><span class="qn">.*?</span>)(.*?)</div>')
 added = []
 
 

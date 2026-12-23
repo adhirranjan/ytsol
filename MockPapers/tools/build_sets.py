@@ -160,10 +160,10 @@ def grid(codes,akey=False):
             cells.append('<div class="cell"><span class="n">%d</span><span class="code">%s</span></div>'%(i,c))
     return '<div class="grid">'+"".join(cells)+'</div>'
 TIER=CFG["tiers"]
-nav='<nav><b>Sets</b>'+"".join('<a href="#s%d">%d</a>'%(i+1,i+1) for i in range(NSETS))+'</nav>'
+nav='<nav><b>Sets</b>'+"".join('<a href="#s%d" target="_blank" rel="noopener">%d</a>'%(i+1,i+1) for i in range(NSETS))+'</nav>'
 body=[]
 for si in range(NSETS):
-    parts=['<div class="setcard" id="s%d"><div class="sethead"><h2>Set %d <span class="tier">%s</span></h2><a class="top" href="#top">top ↑</a></div>'%(si+1,si+1,TIER[si])]
+    parts=['<div class="setcard" id="s%d"><div class="sethead"><h2>Set %d <span class="tier">%s</span></h2><a class="top" href="#top" target="_blank" rel="noopener">top ↑</a></div>'%(si+1,si+1,TIER[si])]
     for subj,label in [("PHY","Physics"),("CHEM","Chemistry"),("MATH","Mathematics")]:
         s=BUILD[subj][si]
         parts.append('<div class="subj"><h3>%s</h3>'%label)

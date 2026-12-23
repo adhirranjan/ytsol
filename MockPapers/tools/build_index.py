@@ -90,33 +90,49 @@ for name, pre, date, when, master, extras in EXAMS:
         if not st: continue
         q, k, figs, noopt = st
         ready = figs > 0 and noopt == 0
-        rows.append('<tr><td class="n">%s</td><td><a href="%s">Question paper</a></td>'
+        rows.append('<tr><td class="n">%s</td><td><a href="%s" target="_blank" rel="noopener">Question paper</a></td>'
                     '<td>%s</td><td class="%s">%s</td><td class="meta">%s</td></tr>'
-                    % (n if isinstance(n, int) else n.replace("Final-", "Final "), q, '<a href="%s">Key</a>' % k if k else "&#8212;",
+                    % (n if isinstance(n, int) else n.replace("Final-", "Final "), q, '<a href="%s" target="_blank" rel="noopener">Key</a>' % k if k else "&#8212;",
                        "ready" if ready else "pending",
                        "ready to sit" if ready else "needs figures / options",
                        "%d figures" % figs if figs else ""))
     body.append('<div class="exam"><h2>%s <span class="when">exam %s</span>'
                 '<span class="badge %s">%s</span></h2>'
-                '<p class="master">Master sheet: <a href="%s">%s</a> '
+                '<p class="master">Master sheet: <a href="%s" target="_blank" rel="noopener">%s</a> '
                 '<span class="meta">&#8212; all sets as book-code grids with a collapsible key</span></p>%s%s</div>'
                 % (name, date, "past" if when == "past" else "now", when, master, master,
-                   "".join('<p class="master"><a href="%s">%s</a> <span class="meta">&#8212; %s</span></p>'
+                   "".join('<p class="master"><a href="%s" target="_blank" rel="noopener">%s</a> <span class="meta">&#8212; %s</span></p>'
                            % (f, f, d) for f, d in extras if os.path.exists(os.path.join(MP, f))),
                    ('<table><tr><th>Set</th><th>Paper</th><th>Key</th><th>State</th><th></th></tr>%s</table>'
                     % "".join(rows)) if rows else ""))
+
+# homework-assignment mocks (Assignments/tools/build_<ch>_mock.py): one row per chapter, found by name
+asg = []
+for q in sorted(glob.glob(os.path.join(MP, "*-Assignment-Mock-Questions.html"))):
+    qn = os.path.basename(q); kn = qn.replace("-Questions.html", "-Key.html"); chap = qn.split("-")[0]
+    nq = io.open(q, encoding="utf-8").read().count('<div class="q">')
+    asg.append('<tr><td class="n">%s</td><td><a href="%s" target="_blank" rel="noopener">Question paper</a></td><td>%s</td>'
+               '<td class="meta">%d Q &#183; worked solutions: <a href="../Assignments/%s_Assignment.html" target="_blank" rel="noopener">%s_Assignment.html</a></td></tr>'
+               % (chap, qn, '<a href="%s" target="_blank" rel="noopener">Key</a>' % kn if os.path.exists(os.path.join(MP, kn)) else "&#8212;",
+                  nq, chap, chap))
+if asg:
+    body.append('<div class="exam"><h2>Assignment mocks</h2>'
+                '<p class="master"><span class="meta">Every question from a homework assignment list, as one paper: '
+                'Part A single correct (+4 / &#8722;1), Part B numerical (+4 / 0), Part C proofs (5 marks each)</span></p>'
+                '<table><tr><th>Chapter</th><th>Paper</th><th>Key</th><th></th></tr>%s</table></div>' % "".join(asg))
 
 ch = os.path.join(MP, "ChapterPapers", "Chapter_Index.html")
 if os.path.exists(ch):
     nch = len(set(os.path.basename(p).split("-")[0]
                   for p in glob.glob(os.path.join(MP, "ChapterPapers", "*-Coverage.html"))))
     body.append('<div class="exam"><h2>Chapter drills</h2>'
-                '<p class="master"><a href="ChapterPapers/Chapter_Index.html">Chapter_Index.html</a> '
+                '<p class="master"><a href="ChapterPapers/Chapter_Index.html" target="_blank" rel="noopener">Chapter_Index.html</a> '
                 '<span class="meta">&#8212; %d chapters, each as Coverage (every lecture at every '
                 'level) and Mock (that chapter\'s mock-paper picks)</span></p></div>' % nch)
 
 html = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        '<base target="_blank">'   # every link opens in a new tab (page has no in-page anchors)
         '<title>ICAD Mock Papers</title>' + CSS +
         '</head><body><div class="wrap"><header id="top"><h1>ICAD Mock Papers</h1>'
         '<p>75 Q per set &#183; 25 Physics &#183; 25 Chemistry &#183; 25 Mathematics &#183; '

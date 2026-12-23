@@ -162,7 +162,7 @@ for subject, plan in PLAN.items():
     for r in [x for x in rows if x["subject"] == subject]:
         chips = " · ".join(f"{NAME[c].split()[0]} {v}" for c, v in r["dist"])
         chips += f" · {r['hard']} hard · {r['pyq']} JEE PYQ"
-        cards.append(f'  <a class="card" href="{r["file"]}">\n    <span class="tag">S{r["n"]}</span>\n'
+        cards.append(f'  <a class="card" href="{r["file"]}" target="_blank" rel="noopener">\n    <span class="tag">S{r["n"]}</span>\n'
                      f'    <span><span class="nm">CAT-8 {subject} · Set {r["n"]}</span>'
                      f'<span class="ds">{chips}</span></span>\n    <span class="ct">{r["total"]} Q</span>\n  </a>')
 TOTAL, THARD, TPYQ = (sum(r[k] for r in rows) for k in ("total", "hard", "pyq"))
@@ -194,7 +194,7 @@ index = f"""<!DOCTYPE html>
   <div class="howto">
     <h2>How to use these</h2>
     <ol>
-      <li>Do the <a href="../Quiz_Index.html">chapter mastery quizzes</a> first (concepts), then these (book-exercise practice).</li>
+      <li>Do the <a href="../Quiz_Index.html" target="_blank" rel="noopener">chapter mastery quizzes</a> first (concepts), then these (book-exercise practice).</li>
       <li>One set a day: <b>Phy / Chem / Maths, Set 1</b> first, then Set 2, then Set 3.</li>
       <li>Same loop as the chapter quizzes: Submit → compulsory review → re-quiz only what you missed, until all correct 🏆.</li>
       <li>Full-screen exam lock is on: leave the window for more than 5 s and the round restarts.</li>
@@ -204,7 +204,7 @@ index = f"""<!DOCTYPE html>
 
 {chr(10).join(cards)}
 
-  <div class="foot"><a href="../Quiz_Index.html" style="color:var(--brand2)">← All chapter mastery quizzes</a> · drawn from the ICAD exercise lists of the six CAT-8 chapters, every answer independently re-derived</div>
+  <div class="foot"><a href="../Quiz_Index.html" style="color:var(--brand2)" target="_blank" rel="noopener">← All chapter mastery quizzes</a> · drawn from the ICAD exercise lists of the six CAT-8 chapters, every answer independently re-derived</div>
 </div>
 </body>
 </html>

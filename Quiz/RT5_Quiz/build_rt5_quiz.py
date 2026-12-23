@@ -201,7 +201,7 @@ for subject in ["Physics", "Chemistry", "Maths"]:
         bn, dist = set_dist[(subject, n)]
         chips = " · ".join(f"{c[0]}-{c[1:]} {v}" for c, v in dist)
         cards.append(
-          f'  <a class="card" href="{bn}">\n'
+          f'  <a class="card" href="{bn}" target="_blank" rel="noopener">\n'
           f'    <span class="tag">S{n}</span>\n'
           f'    <span><span class="nm">RT-5 {subject} · Set {n}</span>'
           f'<span class="ds">{chips}</span></span>\n'
@@ -242,7 +242,7 @@ index = f"""<!DOCTYPE html>
 
 {chr(10).join(cards)}
 
-  <div class="foot"><a href="../Quiz_Index.html" style="color:var(--brand2)">← All chapter mastery quizzes</a> · priority-weighted from your RT-5 chapter &amp; study-priority analysis</div>
+  <div class="foot"><a href="../Quiz_Index.html" style="color:var(--brand2)" target="_blank" rel="noopener">← All chapter mastery quizzes</a> · priority-weighted from your RT-5 chapter &amp; study-priority analysis</div>
 </div>
 </body>
 </html>

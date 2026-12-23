@@ -272,7 +272,7 @@ for subject in PLAN:
         if r["repeat"]:
             chips += f" · {r['repeat']} also in the mock sets"
         cards.append(
-            f'  <a class="card" href="{r["file"]}">\n'
+            f'  <a class="card" href="{r["file"]}" target="_blank" rel="noopener">\n'
             f'    <span class="tag">S{r["n"]}</span>\n'
             f'    <span><span class="nm">CAT-7 {subject} · Set {r["n"]}</span>'
             f'<span class="ds">{chips}</span></span>\n'
@@ -310,7 +310,7 @@ index = f"""<!DOCTYPE html>
     <h2>How to use these</h2>
     <ol>
       <li>Nine days, nine sets — one a day: <b>Phy / Chem / Maths, Set 1</b> first, then Set 2, then Set 3.</li>
-      <li>Set 1 and Set 2 are questions the <a href="../../MockPapers/CAT7-Mock-Sets.html">CAT-7 mock sets</a> do <b>not</b> use, so your first two passes are fresh. The overlap sits in Set 3 on purpose — by then repetition is the point.</li>
+      <li>Set 1 and Set 2 are questions the <a href="../../MockPapers/CAT7-Mock-Sets.html" target="_blank" rel="noopener">CAT-7 mock sets</a> do <b>not</b> use, so your first two passes are fresh. The overlap sits in Set 3 on purpose — by then repetition is the point.</li>
       <li>Same loop as the chapter quizzes: Submit → compulsory review → re-quiz only what you missed, until all correct 🏆.</li>
       <li>Full-screen exam lock is on: leave the window for more than 5 s and the round restarts.</li>
       <li>Each block label carries the book address (e.g. <code>P-12 L-3 L5</code>) so a wrong answer sends you straight back to the right exercise.</li>
@@ -319,7 +319,7 @@ index = f"""<!DOCTYPE html>
 
 {chr(10).join(cards)}
 
-  <div class="foot"><a href="../Quiz_Index.html" style="color:var(--brand2)">← All chapter mastery quizzes</a> · drawn from the P-12 / C-7 / M-10 / M-11 mastery quizzes, every answer independently re-derived</div>
+  <div class="foot"><a href="../Quiz_Index.html" style="color:var(--brand2)" target="_blank" rel="noopener">← All chapter mastery quizzes</a> · drawn from the P-12 / C-7 / M-10 / M-11 mastery quizzes, every answer independently re-derived</div>
 </div>
 </body>
 </html>

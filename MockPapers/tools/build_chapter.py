@@ -94,7 +94,7 @@ def render(ch, rows, version, subtitle):
     for band in DISPLAY:
         if band not in byband: continue
         rs=byband[band]; bid="b_"+band
-        nav.append('<a href="#%s">%s (%d)</a>'%(bid,BANDSHORT[band],len(rs)))
+        nav.append('<a href="#%s" target="_blank" rel="noopener">%s (%d)</a>'%(bid,BANDSHORT[band],len(rs)))
         body.append('<div class="subj" id="%s"><h3>%s <span style="color:var(--mut);font-weight:400;font-size:.85rem">(%d)</span></h3>%s</div>'%(bid,BANDNAME[band],len(rs),grid(rs)))
         ak.append('<div class="akey subj"><h4>%s</h4>%s</div>'%(BANDNAME[band],grid(rs,True)))
     ak.append('</details>')
@@ -103,7 +103,7 @@ def render(ch, rows, version, subtitle):
      '<meta name="viewport" content="width=device-width, initial-scale=1"><title>ICAD %s %s</title>'%(ch,version)
      +CSS+'</head><body><div class="wrap"><header id="top"><h1>%s · %s <span class="tier">%s</span></h1>'%(ch,CHNAME.get(ch,ch),version)
      +'<p>%s · %d questions · %s</p></header>'%(subtitle,total,tag)
-     +'<nav><b>Levels</b>'+"".join(nav)+' &nbsp; <a href="Chapter_Index.html">all chapters ↗</a></nav>'
+     +'<nav><b>Levels</b>'+"".join(nav)+' &nbsp; <a target="_blank" rel="noopener" href="Chapter_Index.html">all chapters ↗</a></nav>'
      +'<div class="legend">Codes are book pointers <code>{Lecture}V{Level}Q{Number}</code>. '
       'Answers are the book key — re-verify (ICAD keys ~1-in-14 defective).</div>'
      +'<div class="setcard">'+"".join(body)+"".join(ak)+'</div></div></body></html>')
@@ -142,8 +142,8 @@ def build_index(_=None):
             cards=["".join([
               '<div class="cell" style="flex-direction:column;align-items:stretch;gap:4px;padding:8px 10px">',
               '<b>%s · %s</b>'%(ch,CHNAME.get(ch,ch)),
-              '<span><a href="%s-Coverage.html">Coverage (%d)</a> &nbsp;·&nbsp; '
-              '<a href="%s-Mock.html">Mock (%d)</a></span></div>'%(
+              '<span><a target="_blank" rel="noopener" href="%s-Coverage.html">Coverage (%d)</a> &nbsp;·&nbsp; '
+              '<a target="_blank" rel="noopener" href="%s-Mock.html">Mock (%d)</a></span></div>'%(
                   ch,found[ch].get("Coverage",0),ch,found[ch].get("Mock",0))]) for ch in mine]
             rows.append('<div class="subj"><h3>%s</h3><div class="grid" '
                         'style="grid-template-columns:repeat(2,1fr)">%s</div></div>'%(

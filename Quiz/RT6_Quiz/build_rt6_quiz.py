@@ -289,7 +289,7 @@ for subject in BASE:
     for r in [x for x in rows if x["subject"] == subject]:
         chips = " · ".join(f"{short(c)} {v}" for c, v in r["dist"] if v) + f" · {r['hard']} hard"
         if r["seen"]: chips += f" · {r['seen']} seen in RT-5/CAT-7 sets"
-        cards.append(f'  <a class="card" href="{r["file"]}">\n    <span class="tag">S{r["n"]}</span>\n'
+        cards.append(f'  <a class="card" href="{r["file"]}" target="_blank" rel="noopener">\n    <span class="tag">S{r["n"]}</span>\n'
                      f'    <span><span class="nm">RT-6 {subject} · Set {r["n"]}</span><span class="ds">{chips}</span></span>\n'
                      f'    <span class="ct">{r["total"]} Q</span>\n  </a>')
 wt = []
@@ -347,7 +347,7 @@ index = f"""<!DOCTYPE html>
 
 {chr(10).join(cards)}
 
-  <div class="foot"><a href="../Quiz_Index.html" style="color:var(--brand2)">← All chapter mastery quizzes</a> · drawn from the per-chapter mastery quizzes · weights from ExamPapers result overlays</div>
+  <div class="foot"><a href="../Quiz_Index.html" style="color:var(--brand2)" target="_blank" rel="noopener">← All chapter mastery quizzes</a> · drawn from the per-chapter mastery quizzes · weights from ExamPapers result overlays</div>
 </div>
 </body>
 </html>

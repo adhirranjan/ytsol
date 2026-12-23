@@ -205,7 +205,7 @@ def grid(codes, start, key=False):
         % (n, c, '<span class="ans">%s</span>' % ans(c) if key else "") for n, c in enumerate(codes, start))
 cards = []
 for i in range(1, NSETS + 1):
-    card = ['<div class="setcard" id="s%d"><div class="sethead"><h2>Set %d</h2><a class="top" href="#top">top ↑</a></div>' % (i, i)]
+    card = ['<div class="setcard" id="s%d"><div class="sethead"><h2>Set %d</h2><a class="top" href="#top" target="_blank" rel="noopener">top ↑</a></div>' % (i, i)]
     for s, (a, b) in SETS[i].items():
         card.append('<div class="subj"><h3>%s</h3><div class="subj"><h4>Part A · 20 MCQ (4R−1W)</h4>%s</div>'
                     '<div class="subj"><h4>Part B · 5 Numerical (4R−1W)</h4>%s</div></div>' % (s, grid(a, 1), grid(b, 21)))

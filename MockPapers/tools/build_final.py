@@ -74,6 +74,9 @@ for L in LETTERS:
     used |= set(re.findall(r'<span class="code">([^<]+)</span>', t))
     seen |= set(re.search(r'data-sources="([^"]*)"', t).group(1).split(","))
 fresh = {MISS[c][1] for c in MISS} - seen if LETTERS else set()
+# questions on the exam's "Top N must-check" page (solutions already read) stay out of its Finals
+top = os.path.join(MP, "rankings", "%s_top60.json" % EXAM)
+if os.path.exists(top): used |= set(json.load(io.open(top, encoding="utf-8")))
 
 def usable(c):
     a = ANS.get(c, "")
@@ -108,7 +111,7 @@ def quotas(codes, subj, n=25):
 # also draws unseen past-ICAD questions (X = <CH>XV<EXAM>Q codes).
 # CAT7: the sets already spent most of P12/C7's SB+PYQ (left: P 27, C 3, M 76) - Chem gets misses instead
 SBMIX = {"CAT6": {"P": 7, "C": 6, "M": 7}, "RT5": {"P": 7, "C": 7, "M": 7},
-         "CAT7": {"P": 6, "C": 2, "M": 6}}.get(EXAM, {})
+         "CAT7": {"P": 6, "C": 2, "M": 6}, "CAT8": {"P": 7, "C": 7, "M": 7}}.get(EXAM, {})
 META = g["META"]
 # what kind each of those is: L = SB Level 7-11, S = SB PYQ section, T = JEE-PYQ-tagged lecture row.
 # The 33 SB questions in past ICAD papers were 26 L / 7 S, and 17 of their 39 JEE PYQs sat in lecture
@@ -117,7 +120,9 @@ KINDMIX = {("CAT6", "B"): {"P": {"L": 3, "S": 2, "T": 2}, "C": {"L": 4, "S": 1, 
                            "M": {"L": 5, "S": 1, "T": 1}},
            **{("RT5", w): {s: {"X": 3, "L": 2, "S": 1, "T": 1} for s in "PCM"} for w in "AB"},
            **{("CAT7", w): {"P": {"L": 1, "S": 2, "T": 3}, "C": {"L": 0, "S": 0, "T": 2},
-                            "M": {"L": 4, "S": 1, "T": 1}} for w in "AB"}}.get((EXAM, WHICH), {})
+                            "M": {"L": 4, "S": 1, "T": 1}} for w in "AB"},
+           **{("CAT8", w): {"P": {"L": 2, "S": 2, "T": 3}, "C": {"L": 3, "S": 3, "T": 1},
+                            "M": {"L": 4, "S": 1, "T": 2}} for w in "AB"}}.get((EXAM, WHICH), {})
 KIND = lambda c: "X" if LEC(c).endswith("X") else "T" if not LEC(c).endswith("SB") else "S" if META[c]["sec"] == "PYQ" else "L"
 BOOKCH = {re.match(r"[PCM]\d+[A-D]?", c).group(0) for c in ANS}          # M8D, not M8
 def secnorm(s):
@@ -144,10 +149,14 @@ for f in glob.glob(os.path.join(MP, "*.html")) + glob.glob(os.path.join(MP, "Cha
         SEEN |= set(re.findall(r'<span class="code">([^<]+)</span>', io.open(f, encoding="utf-8").read()))
 
 SKIP = {"P12SBV9Q7"}   # unprintable: its match row A is on the previous page, faded (CAT-7 sets skipped it too)
+if EXAM == "CAT8":     # borderline rows the CAT-8 sets left out, and questions already met in the CAT-8 quizzes
+    SKIP |= set(re.search(r'SKIP = set\("""(.*?)"""', io.open(os.path.join(MP, "tools", "build_cat8.py"), encoding="utf-8").read(), re.S).group(1).split())
+    SKIP |= {r["code"] for r in json.load(io.open(os.path.join(MP, "..", "Quiz", "CAT8_Quiz", "cat8_bank.json"), encoding="utf-8"))}
+    SKIP.add("P13L5V1Q5")          # = P13L7V4Q5, the same launch-to-2R question
 SBPOOL = [c for c, r in META.items() if SBMIX and re.match(r"[PCM]\d+[A-D]?", c).group(0) in BOOKCH
           and (LEC(c).endswith("SB") or c in TAG or EXAM.startswith("RT") and LEC(c).endswith("X")) and r.get("verified") == "ok" and r["sec"] != "Recap"
           and c not in ANS and c not in used and c not in SEEN and (g["has_choices"](c) or r.get("integer"))
-          and "⚠" not in g["ans"](c) and c not in SKIP]
+          and "⚠" not in g["ans"](c) and c not in SKIP and re.search(r"Q\d+$", c)]   # no passage sub-parts (Q8vii)
 
 def sbpick(subj, n, chosen):
     """n Strong Box / PYQ questions, split over the subject's chapters by miss count, at most 2 per
@@ -183,9 +192,11 @@ for subj, name in (("P", "Physics"), ("C", "Chemistry"), ("M", "Mathematics")):
     sp = sorted((c for c in pool if c[0] == subj), key=lambda c: (-score(c), nat(c)))
     q = quotas(sp, subj, N)
     chosen = []
+    # the real Part A is 20 MCQs, so option-less questions stop at the five Part B slots
+    fits = lambda c: g["has_choices"](c) or sum(not g["has_choices"](x) for x in chosen) < 5
     # seeds: the best question of every lecture that has beaten the student 4+ times
     for lec in sorted({LEC(c) for c in sp if hits[LEC(c)] >= 4}, key=nat):
-        chosen.append(next(c for c in sp if LEC(c) == lec))
+        chosen += [c for c in sp if LEC(c) == lec and fits(c)][:1]
     for k in q: q[k] = max(q[k], sum(CHAP(c) == k for c in chosen))
     while sum(q.values()) > N:                     # seeds pushed a chapter over: trim the largest
         k = max((k for k in q if q[k] > sum(CHAP(c) == k for c in chosen)), key=q.get); q[k] -= 1
@@ -193,15 +204,15 @@ for subj, name in (("P", "Physics"), ("C", "Chemistry"), ("M", "Mathematics")):
         for k in sorted(q, key=nat):
             for c in sp:
                 if sum(CHAP(x) == k for x in chosen) >= q[k]: break
-                if CHAP(c) == k and c not in chosen and sum(LEC(x) == LEC(c) for x in chosen) < cap:
+                if CHAP(c) == k and c not in chosen and fits(c) and sum(LEC(x) == LEC(c) for x in chosen) < cap:
                     chosen.append(c)
     for c in sp:                                     # chapters ran dry: top up from the best left
         if len(chosen) >= N: break
-        if c not in chosen: chosen.append(c)
+        if c not in chosen and fits(c): chosen.append(c)
     sb = sbpick(subj, 25 - N, chosen) if N < 25 else []
     SBP += sb
     chosen += sb
-    chosen += [c for c in sp if c not in chosen][:25 - len(chosen)]   # Strong Box ran short: more misses
+    chosen += [c for c in sp if c not in chosen and g["has_choices"](c)][:25 - len(chosen)]   # Strong Box ran short: more misses
     assert len(chosen) == 25, (subj, len(chosen))
     pick[name] = sorted(chosen, key=nat)
     print("%-11s %s" % (name, " · ".join("%s %d" % (k, n) for k, n in

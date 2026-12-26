@@ -36,11 +36,13 @@ def set_state(exam, n):
     return (os.path.basename(q), k if os.path.exists(os.path.join(MP, k)) else None, figs, noopt)
 
 EXAMS = [
-    ("RT-6",  "RT6",  "14-12-2026", "next",    "RT6-Mock-Sets.html",
+    ("RT-6",  "RT6",  "14-12-2026", "past",    "RT6-Mock-Sets.html",
      [("RT6-Final-A.html", "Final Set A - your top-priority wrong/blank questions from Sets 1-10"),
       ("RT6-Final-B.html", "Final Set B - the next tier of misses plus Final-A's, no repeats of A")]),
-    ("CAT-8", "CAT8", "28-12-2026", "after RT-6", "CAT8-Mock-Sets.html",
-     [("CAT8-Final-A.html", "Final Set A - your top-priority wrong/blank questions from Sets 1-8"),
+    ("CAT-8", "CAT8", "28-12-2026", "next",    "CAT8-Mock-Sets.html",
+     [("CAT8-Strategy.html", "Strategy - what the 8 mocks show, the plan for the last day and for the exam"),
+      ("CAT8-Top60-Must-Check.html", "Top 60 must-check - the 20 mistakes per subject that keep coming back in Sets 1-8"),
+      ("CAT8-Final-A.html", "Final Set A - your top-priority wrong/blank questions from Sets 1-8"),
       ("CAT8-Final-B.html", "Final Set B - the next tier of misses plus Final-A's, no repeats of A")]),
     ("CAT-7", "CAT7", "30-11-2026", "past",    "CAT7-Mock-Sets.html",
      [("CAT7-Final-A.html", "Final Set A - your top-priority wrong/blank questions from Sets 1-8"),

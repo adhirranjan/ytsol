@@ -17,7 +17,7 @@ CHAPTERS = {
     "P1": "Maths Tools-I", "P2": "Maths Tools-II", "P3": "Vectors", "P4": "Motion in 1D & 2D",
     "P5": "Force Systems", "P6": "Newton's Laws", "P7": "Friction", "P8": "Work, Energy & Power",
     "P9": "Collision", "P10": "Circular Motion", "P11": "Centre of Mass", "P12": "Rotational Motion",
-    "P13": "Gravitation", "P14": "Elasticity", "P15": "Surface Tension", "P16": "Fluid Mechanics",
+    "P13": "Gravitation", "P14": "Elasticity", "P15": "Surface Tension", "P16": "Fluid Mechanics", "P17": "Heat-I",
     "M1": "Measurement of Angles", "M2": "Sets", "M3": "Trig Ratios & Identities", "M4": "Functions-I",
     "M5A": "Compound Angles", "M5B": "Transformation Formulae", "M5C": "Multiple & Submultiple Angles",
     "M6": "Inequalities", "M7": "Exp & Log Equations", "M8A": "Arithmetic Progressions",
@@ -26,7 +26,7 @@ CHAPTERS = {
     "M14A": "The Straight Line", "M14B": "Pair of Straight Lines", "M15": "Circle", "M16": "Parabola",
 }
 SUBJ = {"C": "Chemistry", "P": "Physics", "M": "Maths"}
-EXAMS = {"RT1": "13 Jul", "CAT3": "27 Jul", "RT2": "10 Aug", "CAT4": "31 Aug", "RT3": "21 Sep", "CAT5": "28 Sep", "RT4": "12 Oct", "CAT6": "26 Oct", "RT5": "16 Nov", "CAT7": "30 Nov", "RT6": "14 Dec"}
+EXAMS = {"RT1": "13 Jul", "CAT3": "27 Jul", "RT2": "10 Aug", "CAT4": "31 Aug", "RT3": "21 Sep", "CAT5": "28 Sep", "RT4": "12 Oct", "CAT6": "26 Oct", "RT5": "16 Nov", "CAT7": "30 Nov", "RT6": "14 Dec", "CAT8": "28 Dec"}
 
 
 def text(s):

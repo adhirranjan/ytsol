@@ -11,7 +11,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, "ExamPapers_YouTube_Solutions")
 TAGS = json.load(open(os.path.join(ROOT, "tools", "mock_tags.json"), encoding="utf-8"))
-HAS_MOCK = {"CAT4", "RT3", "CAT5", "RT4", "CAT6", "RT5", "CAT7", "RT6"}
+HAS_MOCK = {"CAT4", "RT3", "CAT5", "RT4", "CAT6", "RT5", "CAT7", "RT6", "CAT8"}
 
 PAGES = {}
 for f in glob.glob(os.path.join(DIR, "*_YouTube_Solutions.html")):

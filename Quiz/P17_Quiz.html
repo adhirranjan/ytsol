@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P-17 Heat-I — JEE Mastery Quiz</title>
+<style>
+  :root{
+    --bg:#0f1420; --card:#171e2e; --card2:#1e2739; --ink:#e8edf7; --muted:#9aa7bd;
+    --line:#2a3550; --brand:#5b8cff; --brand2:#7aa2ff; --accent:#25b06b;
+    --formula-bg:#12233a; --formula-line:#3a6ea5;
+    --bad:#e5484d; --bad-bg:#2a1416; --good:#25b06b; --good-bg:#10281b;
+    --warn:#e8a33d; --warn-bg:#2c2210; --chip:#243049; --sel:#1d2f55;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#eef1f7; --card:#ffffff; --card2:#f5f7fb; --ink:#141a27; --muted:#5c6880;
+      --line:#dde3ee; --brand:#2f6bff; --brand2:#2f6bff; --accent:#128a4f;
+      --formula-bg:#eaf1fb; --formula-line:#2f6bff;
+      --bad:#c8383c; --bad-bg:#fdeaeb; --good:#128a4f; --good-bg:#e6f6ec;
+      --warn:#b9791a; --warn-bg:#fdf4e3; --chip:#eef2fa; --sel:#e2ecff; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:900px;margin:0 auto;padding:22px 18px 90px}
+  header.hero{background:linear-gradient(135deg,#1a2a52,#12706a);border-radius:16px;padding:24px 26px;color:#eafff9}
+  header.hero h1{margin:.1rem 0;font-size:1.65rem}
+  header.hero p{margin:4px 0;opacity:.92;font-size:.9rem}
+
+  .bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:10px;padding:11px 2px;margin:14px 0 8px;flex-wrap:wrap}
+  .pill{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 13px;font-size:.8rem;font-weight:700;color:var(--muted)}
+  .pill b{color:var(--ink)}
+  .prog{flex:1 1 160px;height:8px;background:var(--chip);border-radius:999px;overflow:hidden;min-width:120px}
+  .prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+
+  .btn{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:999px;
+    padding:9px 20px;font-size:.9rem;font-weight:700;cursor:pointer}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.go{background:var(--accent);border-color:var(--accent)}
+  .btn.sm{padding:5px 14px;font-size:.8rem}
+  .btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+
+  /* lecture picker */
+  .lecpick{display:block;border:1px solid var(--line);background:var(--card2);border-radius:11px;
+    padding:11px 14px;margin:8px 0;cursor:pointer;display:flex;gap:11px;align-items:flex-start}
+  .lecpick:hover{border-color:var(--brand)}
+  .lecpick.on{background:var(--sel);border-color:var(--brand)}
+  .lecpick input{margin-top:6px;accent-color:var(--brand);flex:none;width:16px;height:16px}
+  .lecpick .nm{font-weight:700;font-size:.95rem}
+  .lecpick .ds{font-size:.82rem;color:var(--muted)}
+  .lecpick .ct{margin-left:auto;flex:none;font-size:.78rem;font-weight:800;color:var(--brand2);
+    background:var(--chip);border-radius:999px;padding:2px 10px;white-space:nowrap}
+
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0;scroll-margin-top:70px}
+  .q.unans{border-color:var(--warn)}
+  /* exam lock */
+  .lock{position:fixed;inset:0;z-index:9999;background:rgba(8,4,6,.975);display:flex;align-items:center;justify-content:center;padding:24px}
+  .lock.hide{display:none}
+  .lockbox{max-width:580px;text-align:center;background:var(--bad-bg);border:2px solid var(--bad);border-radius:14px;padding:30px 26px}
+  .lockicon{font-size:2.8rem;line-height:1}
+  .lockbox h2{margin:10px 0 10px;color:var(--bad);font-size:1.35rem}
+  .lockbox p{margin:0 0 12px;color:var(--ink);font-size:1rem;line-height:1.55}
+  .lockbox .locksub{color:var(--muted);font-size:.85rem;margin-bottom:16px}
+  .qhead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+  .qnum{font-weight:800;color:#fff;background:var(--brand);border-radius:7px;padding:2px 9px;font-size:.76rem}
+  .qlec{font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+  .qtopic{font-size:.76rem;color:var(--muted)}
+  .qtext{font-weight:600;margin:2px 0 12px;font-size:1rem}
+  .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--card2);
+    border-radius:10px;padding:9px 13px;margin:7px 0;cursor:pointer;font-size:.93rem}
+  .opt:hover{border-color:var(--brand)}
+  .opt.picked{background:var(--sel);border-color:var(--brand)}
+  .opt input{margin-top:5px;accent-color:var(--brand);flex:none}
+  .opt .lt{font-weight:800;color:var(--muted);flex:none;width:1.1em}
+  .opt.picked .lt{color:var(--brand2)}
+  .sechead{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;
+    color:var(--brand2);border-bottom:1px solid var(--line);padding:14px 0 6px;margin-top:20px}
+
+  .banner{border-radius:14px;padding:18px 20px;margin:16px 0;border:1px solid var(--line);background:var(--card)}
+  .banner h2{margin:0 0 6px;font-size:1.2rem}
+  .banner.ok{background:var(--good-bg);border-color:var(--good)}
+  .banner.mix{background:var(--warn-bg);border-color:var(--warn)}
+  .banner .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .score{font-size:2rem;font-weight:800;letter-spacing:-.02em}
+
+  .rv{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:14px;padding:16px 18px;margin:14px 0}
+  .rv.left{border-left-color:var(--warn)}
+  .tagbad{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    color:#fff;background:var(--bad);border-radius:6px;padding:2px 8px}
+  .tagleft{background:var(--warn)}
+  .orow{border:1px solid var(--line);border-radius:10px;padding:9px 13px;margin:7px 0;font-size:.92rem;background:var(--card2)}
+  .orow.correct{background:var(--good-bg);border-color:var(--good)}
+  .orow.yours{background:var(--bad-bg);border-color:var(--bad)}
+  .orow .mark{font-weight:800;margin-right:6px}
+  .orow.correct .mark{color:var(--good)} .orow.yours .mark{color:var(--bad)}
+  .orow .txt{font-weight:600}
+  .orow .why{display:block;margin-top:4px;font-size:.87rem;color:var(--muted);font-weight:400}
+  .orow.correct .why,.orow.yours .why{color:var(--ink);opacity:.88}
+  .sol{background:var(--formula-bg);border-left:4px solid var(--formula-line);border-radius:9px;padding:11px 15px;margin:11px 0 0;font-size:.9rem}
+  .sol .h{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--brand2);display:block;margin-bottom:4px}
+  .yourans{font-size:.85rem;color:var(--muted);margin:6px 0 10px}
+
+  .done{text-align:center;padding:40px 20px}
+  .done .big{font-size:3rem}
+  .hist{margin-top:16px;font-size:.85rem;color:var(--muted)}
+  .hist table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.85rem}
+  .hist th,.hist td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+  .hist th{background:var(--card2);color:var(--brand2)}
+  .foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:34px}
+  .hide{display:none}
+  sub,sup{line-height:0}
+  /* v2: palette · single-question view · soft timer */
+  .pal{display:flex;flex-wrap:wrap;gap:10px 18px;margin:10px 0 4px}
+  .pgrp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .plab{font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-right:3px}
+  .pb{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-weight:700;font-size:.8rem;cursor:pointer}
+  .pb:hover{border-color:var(--brand)}
+  .pb.ans{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+  .pb.cur{outline:2px solid var(--brand);outline-offset:1px;color:var(--ink)}
+  .pb.over{box-shadow:inset 0 -3px 0 var(--bad)}
+  .clock{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800;font-size:.82rem;border-radius:999px;padding:2px 11px;background:var(--chip);border:1px solid var(--line);color:var(--muted)}
+  .clock.warn,.q.warn{border-color:var(--warn)} .clock.warn{color:var(--warn);background:var(--warn-bg)}
+  .clock.over,.q.over{border-color:var(--bad)} .clock.over{color:var(--bad);background:var(--bad-bg)}
+  .nav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 14px;flex-wrap:wrap}
+  .nav .mid{font-size:.78rem;color:var(--muted)}
+  .slowrow{font-size:.88rem;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .tover{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p>ICAD · JEE Physics · Chapter Mastery Quiz</p>
+    <h1>P-17 · Heat-I</h1>
+    <p id="heroSub">Lectures L-1 to L-10 + Strong Box · 119 questions · pick the lectures you want, then loop until every answer is right.</p>
+  </header>
+
+  <!-- ================= INTRO ================= -->
+  <div id="scr-intro">
+    <div class="banner">
+      <h2>1 · Choose the lectures to be quizzed on</h2>
+      <div style="font-size:.88rem;color:var(--muted)">All lectures are selected by default — that quizzes the whole chapter.</div>
+      <div id="lecPicker" style="margin-top:10px"></div>
+      <div class="row">
+        <button class="btn ghost sm" onclick="setAllLectures(true)">Select all</button>
+        <button class="btn ghost sm" onclick="setAllLectures(false)">Clear all</button>
+        <span class="pill" id="selCount">119 questions selected</span>
+      </div>
+    </div>
+    <div class="banner mix">
+      <h2>2 · How the loop works</h2>
+      <ol style="margin:6px 0 0;padding-left:20px;font-size:.92rem">
+        <li>Answer every question in the round and hit <b>Submit</b>.</li>
+        <li>You then go to the <b>review</b> — this step is <b>compulsory</b>, there is no skip.</li>
+        <li>The review shows every question you got <b>wrong</b> or <b>left blank</b>, with why the right option is right <i>and</i> why each wrong option is wrong.</li>
+        <li>You are then <b>re-quizzed on exactly those questions</b>, options reshuffled.</li>
+        <li>This repeats until <b>every selected question is correct</b>.</li>
+        <li>Every question carries a <b>soft time budget</b> (1:00 recall &middot; 1:30 standard &middot; 3:00 calculation). The clock turns amber at 75% and red when over, but <b>never cuts you off</b> &mdash; slow-but-correct answers are flagged in the review.</li>
+        <li>When the chapter is mastered a <b>result page is downloaded</b> automatically (rounds, timings, every missed question with its working) &mdash; keep it in <code>Quiz/Results/</code>.</li>
+      </ol>
+      <div class="row"><button class="btn go" id="startBtn" onclick="startQuiz()">Start Quiz →</button></div>
+    </div>
+  </div>
+
+  <!-- ================= QUIZ ================= -->
+  <div id="scr-quiz" class="hide">
+    <div class="bar">
+      <span class="pill">Round <b id="pRound">1</b></span>
+      <span class="pill">Q <b id="pCur">1</b>/<b id="pCount">0</b></span>
+      <span class="pill">Answered <b id="pAns">0</b>/<b id="pTot">0</b></span>
+      <div class="prog"><i id="pBar"></i></div>
+      <span class="pill">Mastered <b id="pMast">0</b>/<b id="pSel">0</b></span>
+      <span class="pill">&#9201; Round <b id="pTime">0:00</b></span>
+    </div>
+    <div class="pal" id="palette"></div>
+    <div id="qcard"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prevBtn" onclick="showQ(cur-1)">&larr; Previous</button>
+      <span class="mid">&larr; &rarr; keys move between questions &middot; 1&ndash;4 picks an option &middot; the clock is a soft budget, it never cuts you off</span>
+      <button class="btn" id="nextBtn" onclick="showQ(cur+1)">Next &rarr;</button>
+    </div>
+    <div class="banner mix" id="submitBox">
+      <h2>Finished?</h2>
+      <div style="font-size:.92rem" id="submitHint"></div>
+      <div class="row"><button class="btn go" onclick="submitRound()">Submit answers</button></div>
+    </div>
+  </div>
+
+  <!-- ================= SUBMITTED (review is compulsory) ================= -->
+  <div id="scr-sub" class="hide">
+    <div class="banner mix">
+      <h2 id="subTitle">Round 1 submitted</h2>
+      <div class="score" id="subScore">—</div>
+      <div id="subDetail" style="font-size:.93rem;margin-top:4px"></div>
+      <div style="margin-top:14px;font-weight:700">Next step: the review. Work through it before the questions come back.</div>
+      <div class="row"><button class="btn go" id="subBtn" onclick="showReview()">Review the missed questions →</button></div>
+    </div>
+  </div>
+
+  <!-- ================= REVIEW ================= -->
+  <div id="scr-review" class="hide">
+    <div class="banner mix">
+      <h2>Review · Round <span id="rvRound">1</span></h2>
+      <div style="font-size:.93rem" id="rvHead"></div>
+    </div>
+    <div id="rvlist"></div>
+    <div class="banner mix">
+      <h2>Ready to try again?</h2>
+      <div style="font-size:.92rem">Only the questions above come back, with the options reshuffled.</div>
+      <div class="row"><button class="btn go" id="rvBtn" onclick="nextRound()">Re-quiz these questions →</button> <button class="btn ghost" onclick="downloadResult()">&#128229; Download result so far</button></div>
+    </div>
+  </div>
+
+  <!-- ================= DONE ================= -->
+  <div id="scr-done" class="hide">
+    <div class="banner ok done">
+      <div class="big">🏆</div>
+      <h2 id="dnTitle">Mastered</h2>
+      <div style="font-size:.95rem" id="dnLine"></div>
+      <div class="hist" id="dnHist"></div>
+      <div class="row" style="justify-content:center">
+        <button class="btn go" onclick="downloadResult()">&#128229; Download result page</button>
+        <button class="btn" onclick="backToIntro()">Choose different lectures</button>
+        <button class="btn ghost" onclick="backToIntro()">Restart</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">ICAD · P-17 Heat-I · mastery quiz built from the book exercises of lectures L-1 to L-10 and the chapter Strong Box · every answer re-derived, not transcribed; ⚠ marks a book key that disagreed.</div>
+</div>
+
+<div id="lockOverlay" class="lock hide">
+  <div class="lockbox">
+    <div class="lockicon" id="lockIcon">&#9888;</div>
+    <h2 id="lockTitle">You left the quiz</h2>
+    <p id="lockMsg"></p>
+    <p class="locksub" id="lockSub"></p>
+    <button class="btn go" onclick="resumeQuiz()">Return to the quiz</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   P-16 FLUID MECHANICS — lecture units
+   ============================================================ */
+const LECTURES = [
+{key:"L-1",name:"L-1 · Temperature Scales & Thermal Expansion of Solids",desc:"Celsius/Fahrenheit/Kelvin/Rankine conversions, linear/areal/volume expansion coefficients (α:β:γ = 1:2:3), expansion of holes and cavities, thermal stress in a clamped rod."},
+{key:"L-2",name:"L-2 · Expansion of Solids — Problems",desc:"Applied expansion: change in length/area/volume on heating, bimetallic strips, pendulum-clock gain/loss, scale-reading errors, density change with temperature."},
+{key:"L-3",name:"L-3 · Expansion of Liquids & Anomalous Water",desc:"Real vs apparent expansion (γ_app = γ_real − γ_vessel), overflow from a heated container, variation of density with temperature, anomalous expansion of water near 4°C."},
+{key:"L-4",name:"L-4 · Calorimetry: Heat, Specific & Latent Heat",desc:"Heat, specific heat and latent heat, heat capacity and molar heat capacity, heat for a temperature change vs a phase change, energy-to-heat conversions."},
+{key:"L-5",name:"L-5 · Water Equivalent & Law of Mixtures",desc:"Water equivalent of a body, principle of calorimetry (heat lost = heat gained), mixing substances at different temperatures, equilibrium temperature with phase changes."},
+{key:"L-6",name:"L-6 · Heat Transfer & Conduction",desc:"Three modes of heat transfer, Fourier's law Q/t = KAΔT/L, thermal conductivity, steady vs variable state, thermal resistance R = L/KA (electrical analogy)."},
+{key:"L-7",name:"L-7 · Series/Parallel Resistance, Convection & Ice on a Lake",desc:"Slabs in series (R adds) and parallel (1/R adds), equivalent conductivity, convection, and the time to grow an ice layer of given thickness on a lake."},
+{key:"L-8",name:"L-8 · Thermal Radiation",desc:"Reflection/absorption/transmission coefficients, perfect black body, Stefan–Boltzmann power P = σAeT⁴, emissive & absorptive power, Kirchhoff's law (good absorber = good emitter)."},
+{key:"L-9",name:"L-9 · Stefan–Boltzmann Law & Newton's Law of Cooling",desc:"Net radiation exchange σAe(T⁴−T₀⁴), Newton's law of cooling and its average-temperature form, rate of cooling and time for a temperature drop."},
+{key:"L-10",name:"L-10 · Temperature of Sun · Planck & Wien's Laws",desc:"Estimating the Sun's surface temperature, Planck's radiation curve, Wien's displacement law λ_m·T = b (b = 2.9×10⁻³ m·K), shift of the peak wavelength with temperature."},
+{key:"SB",name:"Strong Box · Mixed Hard Problems",desc:"The chapter's hardest mixed problems across expansion, calorimetry, conduction and radiation — JEE-level multi-step questions, every answer independently re-derived."}
+];
+
+const QUIZ = [
+{"id": 1, "lec": "L-1", "blk": "Temperature scales", "topic": "Fahrenheit–Celsius relation", "src": "P17L1VSuggQ1", "t": 90, "q": "What is the relation between Fahrenheit and Celsius scales?", "opts": ["F = C + 32", "F = 5C/9 + 32", "F = 9C/5 + 32", "F = C − 32"], "ans": 2, "why": ["Drops the (9/5) degree-size factor and only adds 32; fails at the steam point (gives 132°F, not 212°F).", "Uses (5/9), the inverse F→C slope; at 100°C it yields ≈88°F instead of 212°F.", "Correct: slope (9/5) = 180 F-divisions per 100 C-divisions and +32 sets the ice point; 0°C→32°F and 100°C→212°F both check.", "Subtracts 32 and drops the (9/5) factor; gives −32°F at 0°C, wrong sign and size."], "sol": "Concept: both scales are linear and pinned to the ice and steam points of water, so any true relation has the form F = mC + c, with the slope and offset fixed by those two anchors. Formula: F = (9/5)C + 32. 1. Celsius puts 100 divisions between ice (0) and steam (100). 2. Fahrenheit puts 212 − 32 = 180 divisions over the same physical interval. 3. The same range split into 100 versus 180 parts gives slope m = 180/100 = 9/5. 4. At C = 0 the Fahrenheit reading is the ice point 32, so the offset c = 32. 5. Hence F = (9/5)C + 32. 6. Check ice point: (9/5)(0) + 32 = 32°F ✓. 7. Check steam point: (9/5)(100) + 32 = 180 + 32 = 212°F ✓ — both anchors land. 8. Option (b) with 5C/9 is the inverse F→C map; (a) and (d) mishandle the 32 offset. Answer: (c) F = 9C/5 + 32."},
+{"id": 2, "lec": "L-1", "blk": "Temperature scales", "topic": "Celsius to Kelvin conversion", "src": "P17L1VSuggQ2", "t": 90, "q": "Convert 30°C to Kelvin.", "opts": ["300.15 K", "303.15 K", "273.15 K", "310.15 K"], "ans": 1, "why": ["Uses a wrong 270.15 offset (30+270.15); the true shift to absolute zero is 273.15, not 270.15.", "Correct: K = C + 273.15 = 30 + 273.15 = 303.15 K, a pure offset since the degree sizes match.", "This is the ice point (0°C); it forgets to add the 30 and just states the offset.", "Adds a wrong ≈280.15 offset, overshooting the true 273.15 shift by about 7."], "sol": "Concept: the Kelvin scale is the Celsius scale slid down so its zero sits at absolute zero; the degree size is unchanged, so converting is a pure additive shift, never a scaling. Formula: K = C + 273.15. 1. Equal degree size means no 9/5 or 5/9 factor appears — this is a shift, not a stretch. 2. Absolute zero is 0 K = −273.15°C, which fixes the offset as +273.15. 3. Apply the relation: K = C + 273.15. 4. Substitute the data: K = 30 + 273.15 = 303.15 K. 5. Sanity check: 30°C lies above the ice point 273.15 K, so the answer must exceed 273.15 K — 303.15 K does. 6. Trap check: (c) 273.15 K is the ice point (forgetting the 30); (a) uses a wrong 270.15 offset; (d) overshoots. Answer: (b) 303.15 K."},
+{"id": 3, "lec": "L-1", "blk": "Nature of thermal expansion", "topic": "Definition of thermal expansion", "src": "P17L1V1Q1", "t": 90, "q": "Thermal expansion refers to", "opts": ["Decrease in size of a substance with increase in temperature", "Increase in size of a substance with increase in temperature", "Change in mass of a substance with temperature", "Change in density only with pressure"], "ans": 1, "why": ["Reverses the direction; ordinary solids grow, not shrink, on heating since ΔL = LαΔT > 0.", "Correct: heating raises vibration amplitude and mean atomic spacing, so every dimension grows, ΔL = LαΔT > 0.", "Attacks mass, which is conserved on heating; no atoms are added or removed.", "Blames pressure; density does change here but with temperature (V rises, ρ falls), not with pressure."], "sol": "Concept: thermal expansion is the growth in a body's dimensions when its temperature rises; heating makes atoms vibrate harder and, because the inter-atomic potential is asymmetric, their mean spacing increases. Formula: ΔL = LαΔT (and ΔV = VγΔT), positive for ΔT > 0. 1. Heating raises vibration energy; the anharmonic potential pushes the mean spacing outward ⇒ every dimension grows. 2. Quantitatively ΔL = LαΔT > 0, so the size increases — this matches (b). 3. Option (a) reverses the direction; ordinary solids grow, not shrink. 4. Option (c) attacks mass, but mass is conserved on heating — no atoms are added or removed. 5. Option (d) says density changes 'only with pressure', but here ρ = m/V falls because V rises with temperature, not pressure. 6. So expansion = increase in size with rising temperature. Answer: (b) Increase in size of a substance with increase in temperature."},
+{"id": 4, "lec": "L-1", "blk": "Types of expansion", "topic": "Types of thermal expansion in solids", "src": "P17L1V1Q2", "t": 90, "q": "Which of the following correctly represents the types of thermal expansion in solids?", "opts": ["Linear, Circular, Cubic", "Linear, Areal, Volume", "Surface, Circular, Density", "Length, Mass, Volume"], "ans": 1, "why": ["'Circular' is not an expansion category; the 2D type is areal, not circular.", "Correct: the three geometric types are linear (1D, α), areal (2D, β=2α) and volume (3D, γ=3α).", "'Density' is not a geometric expansion type and 'circular' is invented; density change is a consequence, not a type.", "'Mass' is not an expansion type — mass is conserved on heating."], "sol": "Concept: a solid can expand in one, two or three dimensions, and these are the only three geometric categories of thermal expansion, each with its own coefficient. Formula: ΔL = LαΔT, ΔA = AβΔT, ΔV = VγΔT with β = 2α and γ = 3α. 1. Along a length it is linear (1D) expansion, coefficient α — a heated rod gets longer. 2. Across a face it is areal or superficial (2D), coefficient β = 2α. 3. Through the bulk it is volume or cubical (3D), coefficient γ = 3α. 4. So the correct trio is Linear, Areal, Volume. 5. Option (a) 'Circular' is not an expansion type. 6. Options (c) and (d) name density and mass, which are not geometric expansions — mass is conserved and density change is only a consequence. Answer: (b) Linear, Areal, Volume."},
+{"id": 5, "lec": "L-1", "blk": "Expansion coefficients", "topic": "Definition of linear expansion coefficient α", "src": "P17L1V1Q3", "t": 90, "q": "The coefficient of linear expansion is defined as", "opts": ["Change in volume per unit temperature", "Change in area per unit temperature", "Fractional change in length per unit temperature", "Total change in length with temperature"], "ans": 2, "why": ["Describes the volume coefficient γ, not α; it changes volume, not length.", "Describes the area coefficient β, not α; it changes area, not length.", "Correct: α = (ΔL/L)/ΔT, the fractional (per unit length) change per degree, an intensive constant with unit K⁻¹.", "This is ΔL itself; it omits dividing by L, so it depends on sample size and is not a material constant."], "sol": "Concept: the linear expansion coefficient α measures how much a material stretches per degree, defined so as to be independent of the sample's actual length — it is a fractional, not absolute, change. Formula: α = (ΔL/L)/ΔT. 1. A rod of length L heated by ΔT lengthens by ΔL = LαΔT. 2. Rearrange: α = ΔL/(L·ΔT). 3. The ratio ΔL/L is the fractional change in length, a pure number. 4. Dividing that by ΔT gives the fractional change per unit temperature — exactly option (c). 5. Units confirm it: α has unit K⁻¹, since ΔL/L is dimensionless. 6. Option (d) is ΔL itself, which depends on L and so is not a material constant. 7. Options (a) and (b) describe α's siblings γ and β. Answer: (c) Fractional change in length per unit temperature."},
+{"id": 6, "lec": "L-1", "blk": "Temperature scales", "topic": "Celsius vs Kelvin degree size", "src": "P17L1V1Q4", "t": 90, "q": "Which of the following statements is correct regarding Celsius and Kelvin scales?", "opts": ["Both have different unit sizes", "1°C change is equal to 1 K change", "Zero point of both scales is same", "Kelvin scale uses Fahrenheit reference"], "ans": 1, "why": ["False: the degree sizes are identical; only the zeros differ (K = C + 273.15).", "Correct: the constant +273.15 offset cancels in a difference, so ΔK = ΔC and 1°C change = 1 K change.", "False: 0 K = −273.15°C, so the zero points are different.", "False: Kelvin is tied to Celsius (absolute zero, water triple point), not to Fahrenheit."], "sol": "Concept: the Kelvin and Celsius scales differ only by a constant additive offset, K = C + 273.15, so they share the same degree size and only their zero points differ. Formula: ΔT(K) = ΔT(°C), because a constant offset cancels in a difference. 1. Take two readings: K₁ = C₁ + 273.15 and K₂ = C₂ + 273.15. 2. Subtract: K₂ − K₁ = C₂ − C₁, i.e. ΔK = ΔC. 3. So a change of 1°C is a change of 1 K — option (b). 4. Option (a) is false: the unit sizes are identical, only the zeros move. 5. Option (c) is false: 0 K = −273.15°C, so the zeros differ. 6. Option (d) is false: Kelvin is anchored to Celsius (absolute zero and the water triple point), not to Fahrenheit. Answer: (b) 1°C change is equal to 1 K change."},
+{"id": 7, "lec": "L-1", "blk": "Thermal stress", "topic": "Condition for thermal stress", "src": "P17L1V1Q5", "t": 90, "q": "Thermal stress is developed in a material when", "opts": ["Temperature is constant", "Material is free to expand", "Expansion or contraction is restricted", "No external force is applied"], "ans": 2, "why": ["No ΔT means no tendency to expand, hence zero thermal stress.", "Free expansion is exactly the stress-free case; the rod changes length with no internal force.", "Correct: the blocked strain αΔT is replaced by elastic strain, giving σ = YαΔT only when expansion is prevented.", "Irrelevant alone; a free rod with no applied force still has zero thermal stress."], "sol": "Concept: a heated body naturally tries to change length; if it is free to do so no force arises, but if the change is prevented the material is forced back to its original length and develops internal stress. Formula: σ = Y × (prevented strain) = YαΔT. 1. A free rod heated by ΔT lengthens by ΔL = LαΔT with no force — stress-free. 2. Clamp both ends: the supports hold the rod at its original length L. 3. The blocked (prevented) strain is αΔT. 4. Elastic response turns it into stress: σ = YαΔT. 5. So thermal stress exists precisely because expansion or contraction is restricted — option (c). 6. Option (a) gives no ΔT, hence no stress; option (b) is the free (stress-free) case; option (d) is irrelevant since a free rod has zero thermal stress regardless. Answer: (c) Expansion or contraction is restricted."},
+{"id": 8, "lec": "L-1", "blk": "Expansion coefficients", "topic": "Relation between α and areal coefficient β", "src": "P17L1V2Q1", "t": 180, "q": "If a solid is isotropic, the relation between linear (α) and areal (β) expansion coefficients is", "opts": ["β = α", "β = 2α", "β = 3α", "β = α^2"], "ans": 1, "why": ["Ignores the 2D doubling; area depends on two lengths, so its fractional change is twice, not equal to, the linear one.", "Correct: A = L², so ΔA/A = 2(ΔL/L) ⇒ β = 2α after dropping the tiny (αΔT)² term.", "β = 3α is the volume relation γ = 3α, not area.", "Dimensionally wrong; squaring α gives ≈10⁻¹⁰ K⁻², not a K⁻¹ coefficient."], "sol": "Concept: for an isotropic solid the areal coefficient β is fixed by the linear coefficient α, because an area is the product of two lengths that each expand by the linear law. Formula: A = L² ⇒ ΔA/A = 2(ΔL/L) ⇒ β = 2α. 1. Take a square face of side L, area A = L², heated by ΔT. 2. New side L′ = L(1 + αΔT), so A′ = L²(1 + αΔT)². 3. Expand: (1 + αΔT)² = 1 + 2αΔT + (αΔT)²; the last term ≈ 10⁻⁸ is dropped. 4. So A′ ≈ A(1 + 2αΔT) ⇒ ΔA/A = 2αΔT. 5. Compare with ΔA/A = βΔT ⇒ β = 2α. 6. The factor equals the power of L: 1, 2, 3 for length, area, volume, so (c) 3α is γ and (a),(d) miss the doubling. Answer: (b) β = 2α."},
+{"id": 9, "lec": "L-1", "blk": "Temperature scales", "topic": "Temperature difference in kelvin", "src": "P17L1V2Q2", "t": 90, "q": "A temperature rise of 50°C corresponds to", "opts": ["273 K", "50 K", "323 K", "Depends on initial temperature"], "ans": 1, "why": ["Adds 273 to a difference; 273 K is the offset itself, wrongly treated as the rise.", "Correct: a rise is a difference, the +273.15 offset cancels, so ΔK = ΔC = 50 K.", "Treats the rise as a single point (50 + 273); that is point conversion, not a difference.", "False: a difference is independent of the starting temperature since the degree sizes are equal."], "sol": "Concept: a temperature rise is a difference between two readings, not a single point; since Celsius and Kelvin have equal degree size, the same number measures the change on both scales. Formula: ΔT(K) = ΔT(°C), because the 273.15 offset cancels on subtraction. 1. Let the body go from C₁ to C₂ with C₂ − C₁ = 50°C. 2. In kelvin: K₁ = C₁ + 273.15 and K₂ = C₂ + 273.15. 3. ΔK = K₂ − K₁ = C₂ − C₁ = 50 K (the offset cancels). 4. Cross-check with a point: 20°C → 70°C is 293.15 K → 343.15 K, a 50 K gap ✓. 5. Options (a) 273 K and (c) 323 K come from wrongly adding 273 to a difference. 6. Option (d) is false — a difference is independent of the start. Answer: (b) 50 K."},
+{"id": 10, "lec": "L-1", "blk": "Nature of thermal expansion", "topic": "Microscopic cause of expansion", "src": "P17L1V2Q3", "t": 60, "q": "Thermal expansion in solids occurs primarily due to", "opts": ["Increase in mass of atoms", "Increase in number of atoms", "Increase in average separation between atoms", "Change in chemical composition"], "ans": 2, "why": ["Atomic mass is fixed; heating adds energy, not mass.", "Heating a pure solid creates no new atoms; the atom count is unchanged.", "Correct: the anharmonic potential shifts the time-averaged spacing outward as vibration energy rises, so mean separation grows.", "Heating a pure solid changes no chemistry; composition is unchanged."], "sol": "Concept: atoms in a solid vibrate about fixed lattice sites in an asymmetric (anharmonic) potential that is steep on compression and gentle on stretch; as temperature rises the mean spacing shifts outward, which we see as expansion. Formula: size ∝ mean atomic spacing, and that spacing grows as T rises. 1. Model two neighbours by U(r) with a minimum at the equilibrium spacing r₀. 2. At low energy they oscillate almost symmetrically about r₀, so there is no net size change. 3. As energy (temperature) rises, the steep compression side makes the atoms spend more time at larger r. 4. So the time-averaged spacing exceeds r₀ ⇒ the whole solid grows. 5. This is the cause — increase in average separation, option (c). 6. Mass of atoms is fixed (a), atom count is unchanged (b), and a pure solid's chemistry is unchanged (d). Answer: (c) Increase in average separation between atoms."},
+{"id": 11, "lec": "L-1", "blk": "Expansion coefficients", "topic": "Relation between α and volume coefficient γ", "src": "P17L1V2Q4", "t": 180, "q": "For an isotropic solid, if the linear coefficient is α, the volume expansion coefficient γ is approximately", "opts": ["γ = α", "γ = 2α", "γ = 3α", "γ = α/3"], "ans": 2, "why": ["Ignores the 3D tripling; volume is the product of three lengths.", "γ = 2α is the area relation β = 2α, not volume.", "Correct: V = L³, so ΔV/V = 3(ΔL/L) ⇒ γ = 3α keeping only the linear binomial term.", "Divides instead of multiplying; α/3 inverts the α:β:γ = 1:2:3 ordering."], "sol": "Concept: for an isotropic solid the volume coefficient γ is fixed by the linear coefficient α, because a volume is the product of three lengths that each expand by the linear law. Formula: V = L³ ⇒ ΔV/V = 3(ΔL/L) ⇒ γ = 3α. 1. Take a cube of side L, volume V = L³, heated by ΔT. 2. New side L′ = L(1 + αΔT), so V′ = L³(1 + αΔT)³. 3. Expand: (1 + αΔT)³ = 1 + 3αΔT + 3(αΔT)² + (αΔT)³; the last two terms ≈ 10⁻¹⁰ are negligible. 4. So V′ ≈ V(1 + 3αΔT), giving ΔV/V = 3αΔT. 5. Compare with ΔV/V = γΔT to get γ = 3α. 6. The factor equals the power of L, so α:β:γ = 1:2:3; (b) 2α is β and (a),(d) miss the tripling. Answer: (c) γ = 3α."},
+{"id": 12, "lec": "L-2", "blk": "Expansion coefficients", "topic": "Definition of coefficient of linear expansion", "src": "P17L2VSuggQ1", "t": 90, "q": "The coefficient of linear expansion (α) represents", "opts": ["Total change in length of a material", "Change in length per unit original length per unit temperature change", "Change in area per unit temperature", "Change in volume per unit temperature"], "ans": 1, "why": ["This is ΔL alone; it ignores L₀ and ΔT, so it is not an intensive material constant.", "Correct: α = (ΔL/L₀)/ΔT, the change in length per unit original length per unit temperature, unit K⁻¹.", "Change in area per degree is the areal coefficient β = 2α, not α.", "Change in volume per degree is the cubical coefficient γ = 3α, not α."], "sol": "Concept: when a solid is heated its length grows in proportion to both the original length and the temperature rise; α is the material constant for that growth per degree, and must not depend on the rod's length. Formula: ΔL = αL₀ΔT ⇒ α = (ΔL/L₀)/ΔT. 1. Start from ΔL = αL₀ΔT. 2. Make α the subject: α = ΔL/(L₀ΔT) = (ΔL/L₀) ÷ ΔT. 3. In words: ΔL/L₀ is change in length per unit original length; dividing by ΔT makes it per unit temperature — exactly (b). 4. Reject (a): 'total change in length' is just ΔL; it ignores L₀ and ΔT, so it is not a material constant. 5. Reject (c): change in area per degree is β = 2α. 6. Reject (d): change in volume per degree is γ = 3α; the three run as α:β:γ = 1:2:3. Answer: (b) Change in length per unit original length per unit temperature change."},
+{"id": 13, "lec": "L-2", "blk": "Applying ΔL = LαΔT", "topic": "Length change independent of diameter", "src": "P17L2V1Q1", "t": 90, "q": "Two copper bars of the same length but unequal diameter are heated to the same temperature. The change in length will be", "opts": ["more in the thinner bar", "more in the thicker bar", "same for both the bars", "determined by the ratio of length and diameter of the bars"], "ans": 2, "why": ["Diameter does not enter ΔL = LαΔT; thinness gives no extra length change.", "A thicker bar gains more volume, but the length change carries no diameter term.", "Correct: same L, same α, same ΔT ⇒ ΔL = LαΔT is identical for both bars.", "ΔL depends only on L, α and ΔT; no diameter ratio appears in the formula."], "sol": "Concept: linear (length) expansion depends only on the original length, the material and the temperature rise; the bar's diameter, area or volume never enters the length formula. Formula: ΔL = LαΔT. 1. Both bars are copper ⇒ they share the same coefficient α. 2. They have the same original length L and the same rise ΔT. 3. Write each change: ΔL_thin = LαΔT and ΔL_thick = LαΔT. 4. The diameter differs, but no diameter term appears in ΔL = LαΔT. 5. With L, α and ΔT all equal, the two length changes are identical: ΔL_thin = ΔL_thick. 6. So the change in length is the same for both bars — the thicker one gains more volume, but that is a different quantity. Answer: (c) Same for both the bars."},
+{"id": 14, "lec": "L-2", "blk": "Heating and density", "topic": "Effect of heating on density", "src": "P17L2V1Q2", "t": 90, "q": "Expansion during heating", "opts": ["occurs only in solids", "increases the weight of a material", "decreases the density of a material", "occurs at the same rate for all solids and liquids"], "ans": 2, "why": ["False: liquids and gases expand too (gases most of all), not solids alone.", "False: heat adds energy, not mass, so the weight mg is essentially unchanged.", "Correct: ρ = m/V with m fixed and V rising by (1+γΔT), so ρ = ρ/(1+γΔT) falls.", "False: expansion rates differ by material and by state, so no single common rate exists."], "sol": "Concept: heating a body raises its volume while its mass stays fixed, and density is mass per unit volume, so a larger volume at constant mass means a lower density. Formula: ρ = m/V, with m conserved and V rising by (1 + γΔT). 1. On heating, volume grows: V′ = V(1 + γΔT) with γ > 0. 2. Mass is unchanged: m′ = m (no atoms added or removed). 3. New density: ρ′ = m/V′ = ρ/(1 + γΔT) &lt; ρ. 4. So density decreases — option (c). 5. Option (a) is wrong: liquids and gases expand too, gases most of all. 6. Option (b) is wrong: heat adds energy, not mass, so weight mg is essentially unchanged. 7. Option (d) is wrong: expansion rates differ by material and state, so there is no single common rate. Answer: (c) Decreases the density of a material."},
+{"id": 15, "lec": "L-2", "blk": "Bimetallic strips", "topic": "Applications of bimetallic strips", "src": "P17L2V1Q3", "t": 60, "q": "Which of the following statements is wrong?", "opts": ["Bimetal is used in metal thermometers", "Bimetal is used in thermostats for regulating the cooling or heating of rooms", "Bimetal relays are used to open or close electric circuits", "Bimetals are used to generate electricity"], "ans": 3, "why": ["True statement: the bimetal's deflection drives the needle of a dial (metal) thermometer.", "True statement: the bending makes or breaks a contact to regulate heating or cooling.", "True statement: bimetal relays flex with temperature to open or close circuits (overload cut-outs).", "Correct choice (the wrong statement): bimetals convert heat to motion, not to EMF; generating voltage is a thermocouple's job."], "sol": "Concept: a bimetallic strip is two metals of different α bonded together; on heating it bends because one side expands more, and that motion is used to sense temperature and switch circuits — it never generates electricity. Formula: curvature ∝ (α₂ − α₁)ΔT; differential expansion produces mechanical deflection. 1. (a) is true: the deflection drives the needle of a dial (metal) thermometer. 2. (b) is true: in a thermostat the bending makes or breaks a contact to regulate heating or cooling. 3. (c) is true: bimetal relays flex with temperature to open or close circuits, as in overload cut-outs. 4. (d) claims bimetals generate electricity — they only convert heat into mechanical motion. 5. Generating a voltage from heat is a thermocouple (Seebeck effect), a different device entirely. 6. The question asks for the wrong statement ⇒ (d). Answer: (d) Bimetals are used to generate electricity."},
+{"id": 16, "lec": "L-2", "blk": "Bimetallic strips", "topic": "Bending direction of a bimetallic strip", "src": "P17L2V1Q4", "t": 90, "q": "When a strip made of iron (α₁) and copper (α₂ > α₁) is heated", "opts": ["its length does not change", "it gets twisted", "it bends with iron on the concave side", "it bends with iron on the convex side"], "ans": 2, "why": ["Each layer does lengthen; the bonded pair curls into an arc, it does not stay straight.", "Bonded layers curve in a plane into an arc; they do not twist.", "Correct: copper (larger α) takes the longer outer convex arc, so iron (smaller α) lies on the inner concave side.", "Reversed: iron has the smaller α, so it is the inner concave side, not the outer convex one."], "sol": "Concept: two metals bonded face to face cannot slide; when heated, each wants to lengthen by its own α, and the only way both can stay bonded is to curl into an arc with the higher-α metal on the longer outer path. Formula: ΔL = LαΔT, so for equal L and ΔT the elongation scales with α. 1. Free elongations: ΔL_Cu = Lα₂ΔT and ΔL_Fe = Lα₁ΔT, with α₂ > α₁ ⇒ copper wants to be longer. 2. Bonded, they cannot separate, so the strip bends into an arc. 3. The longer layer, copper, runs along the outer convex arc. 4. The shorter layer, iron, lies on the inner concave arc. 5. So iron (smaller α) is on the concave side — option (c). 6. The strip does not merely lengthen (a) or twist (b); rule: it bends toward the smaller-α metal. Answer: (c) It bends with iron on the concave side."},
+{"id": 17, "lec": "L-2", "blk": "Expansion of holes", "topic": "Expansion of a hole on heating", "src": "P17L2V1Q5", "t": 90, "q": "A circular hole is made in a steel square plate. The plate is now heated and allowed to expand. Which statement is correct?", "opts": ["Radius of the hole starts to decrease", "Radius of the hole starts to increase", "Radius of the hole will remain constant", "Nothing can be said because the ratio of hole radius to plate size is not known"], "ans": 1, "why": ["Metal does not creep inward; the sheet scales up, so the hole cannot shrink.", "Correct: the plate scales uniformly like an enlarged photo, r = r₀(1+αΔT), so Δr = r₀αΔT > 0.", "A positive α and positive ΔT force Δr > 0; the radius cannot stay constant.", "False: uniform scaling is independent of the hole-to-plate ratio, so no ratio is needed."], "sol": "Concept: a hole in a solid expands on heating exactly as if it were filled with the same material; the sheet scales up uniformly like an enlarged photograph and every feature, including the empty hole, grows in the same proportion. Formula: r = r₀(1 + αΔT). 1. Imagine the drilled-out disc put back; on heating its radius is r = r₀(1 + αΔT). 2. The rim atoms move the same with or without the disc, so the real hole expands identically. 3. The boundary moves outward by Δr = r₀αΔT — the hole grows, it does not shrink. 4. Being a pure scaling, the effect is independent of the hole-to-plate ratio, so (d) is false. 5. With α > 0 and ΔT > 0 the change Δr > 0 rules out (a) decrease and (c) constant. 6. Hence the radius starts to increase. Answer: (b) Radius of the hole starts to increase."},
+{"id": 18, "lec": "L-2", "blk": "Temperature scale conversion", "topic": "Celsius to Fahrenheit conversion", "src": "P17L2V2Q2", "t": 90, "q": "Oxygen boils at −183°C. This temperature is approximately", "opts": ["215°F", "−297°F", "329°F", "361°F"], "ans": 1, "why": ["Positive value; the large negative (9/5)(−183) term makes F strongly negative, not +215°F.", "Correct: F = 32 + (9/5)(−183) = 32 − 329.4 = −297.4 ≈ −297°F.", "Drops the minus sign on the scaling term (took +329 instead of −329).", "Wrong magnitude and sign; not produced by 32 + (9/5)(−183)."], "sol": "Concept: Celsius and Fahrenheit are both linear but have different zeros and different degree sizes, so converting needs a rescale by 9/5 and a shift of +32. Formula: F = 32 + (9/5)C. 1. The boiling point is C = −183°C. 2. Insert it: F = 32 + (9/5)(−183). 3. Evaluate the scaling term: (9/5)(−183) = −1647/5 = −329.4. 4. Add the offset: F = 32 − 329.4 = −297.4°F. 5. Round to the nearest degree: ≈ −297°F — option (b). 6. Shortcut: a strongly negative C makes the ×(9/5) term swamp the +32, so F stays firmly negative, ruling out all the positive options (215, 329, 361°F) at a glance. Answer: (b) −297°F."},
+{"id": 19, "lec": "L-2", "blk": "Coefficients across scales", "topic": "Expansion coefficient on the Fahrenheit scale", "src": "P17L2V2Q3", "t": 90, "q": "The linear coefficient of expansion is 0.000012 per °C. Its value on the Fahrenheit scale is", "opts": ["0.0000067 /°F", "0.0000216 /°F", "0.0000012 /°F", "0.000015 /°F"], "ans": 0, "why": ["Correct: α_F = α_C × (5/9) = 12×10⁻⁶ × 5/9 = 6.67×10⁻⁶ /°F.", "Multiplied by (9/5) instead of (5/9); that enlarges α, but a °F degree is smaller so α must shrink.", "Just drops a factor of 10 (12→1.2); a place-value slip with no scale factor applied.", "Used a guessed factor such as (5/4) rather than (5/9) of 12×10⁻⁶."], "sol": "Concept: α is a fractional length change per degree, so its numerical value depends on how big a degree is and changes when we move from the Celsius to the Fahrenheit scale, though the physical expansion is the same. Formula: α_F = α_C × (5/9). 1. Given α_C = 0.000012 /°C = 12×10⁻⁶ /°C. 2. A rise of 1°F equals (5/9)°C, since 180 F-degrees cover the same interval as 100 C-degrees (100/180 = 5/9). 3. So the fractional change per °F is (5/9) of that per °C: α_F = α_C × (5/9). 4. Substitute: α_F = 12×10⁻⁶ × 5/9. 5. Number part: 12 × 5 / 9 = 60/9 = 6.67. 6. So α_F = 6.67×10⁻⁶ ≈ 0.0000067 /°F. Multiply by 5/9, never 9/5 — a smaller degree means less expansion per degree. Answer: (a) 0.0000067 /°F."},
+{"id": 20, "lec": "L-2", "blk": "Linear, areal and volume links", "topic": "Percentage length to volume expansion", "src": "P17L2V2Q4", "t": 90, "q": "A rectangular block is heated from 0°C to 100°C. The percentage increase in its length is 0.10%. What is the percentage increase in its volume?", "opts": ["0.03%", "0.10%", "0.30%", "None of these"], "ans": 2, "why": ["Divided by 3 instead of multiplying; volume grows 3×, not one-third of, the linear percentage.", "Forgets the tripling; this is the linear percentage, not the volume one.", "Correct: ΔV/V = 3(ΔL/L) = 3 × 0.10% = 0.30%.", "A definite value exists (0.30%), so 'none of these' is wrong."], "sol": "Concept: for an isotropic solid the cubical coefficient is three times the linear one (γ = 3α), so a given fractional increase in each length produces three times that fractional increase in volume. Formula: ΔV/V = 3(ΔL/L), since V ∝ L³ for a block whose edges all expand equally. 1. The length increase over 0°C→100°C is ΔL/L = 0.10% = αΔT. 2. Each of the three edges grows by the same fraction αΔT. 3. For small expansions the fractional volume change is the sum of the three edge fractions: ΔV/V = 3(ΔL/L). 4. Substitute: ΔV/V = 3 × 0.10% = 0.30%. 5. You never need α, ΔT or the dimensions — the factor 3 carries it all. 6. Beware the trap 0.10% (option b), which forgets the tripling. Answer: (c) 0.30%."},
+{"id": 21, "lec": "L-2", "blk": "Applying ΔL = LαΔT", "topic": "Expansion gap between rails", "src": "P17L2V2Q5", "t": 90, "q": "Each steel rail is 10 m in winter. With α = 12×10⁻⁶ /°C and a 25°C rise in summer, the gap to be left between the rails is", "opts": ["0.0018 m", "0.003 m", "0.0012 m", "0.0003 m"], "ans": 1, "why": ["Arises from a mis-multiplied LαΔT; 10×12×10⁻⁶×25 gives 0.003 m, not 0.0018 m.", "Correct: gap = LαΔT = 10 × 12×10⁻⁶ × 25 = 3×10⁻³ = 0.003 m.", "Used ΔT = 10 instead of 25; 10×12×10⁻⁶×10 = 0.0012 m.", "Off by a factor of 10 (kept 300×10⁻⁶); a place-value slip in LαΔT."], "sol": "Concept: rails are laid end to end and must be free to lengthen in summer heat, so a gap equal to one rail's thermal expansion is left at each joint to stop buckling. Formula: ΔL = LαΔT. 1. Given each rail's winter length L = 10 m, α = 12×10⁻⁶ /°C, and rise ΔT = 25°C. 2. The gap must absorb the full expansion of one rail: gap = ΔL = LαΔT. 3. Substitute: ΔL = 10 × 12×10⁻⁶ × 25. 4. Combine the plain numbers: 10 × 25 = 250, then 250 × 12 = 3000. 5. Reattach the power of ten: ΔL = 3000×10⁻⁶ = 3×10⁻³ m. 6. So the gap is 0.003 m (3 mm); it depends on one rail's length, not the number of rails. Answer: (b) 0.003 m."},
+{"id": 22, "lec": "L-2", "blk": "Anisotropic expansion", "topic": "Cubical expansion of an anisotropic solid", "src": "P17L2V3Q1", "t": 180, "q": "An anisotropic material has coefficients of linear expansion α₁, α₂ and α₃ along the x, y and z axes. Its coefficient of cubical expansion equals", "opts": ["α₁+α₂+α₃", "α₁+2α₂+3α₃", "3α₁+2α₂+α₃", "(α₁+α₂+α₃)/3"], "ans": 0, "why": ["Correct: V = xyz, and to first order ΔV/V = (α₁+α₂+α₃)ΔT ⇒ γ = α₁+α₂+α₃.", "Inserts spurious 1,2,3 weights; each axis contributes once, not with its index number.", "Same weighting slip in reverse order (3,2,1); axes are not weighted by position.", "Averages instead of summing; this wrongly gives γ = α for the isotropic case instead of 3α."], "sol": "Concept: a solid's volume is the product of three perpendicular edge lengths; when each edge grows independently on heating, the fractional change in volume is the sum of the three axial fractional changes. Formula: V = xyz, so to first order γ = α₁ + α₂ + α₃. 1. Edges after heating: x′ = x(1+α₁ΔT), y′ = y(1+α₂ΔT), z′ = z(1+α₃ΔT). 2. New volume V′ = xyz(1+α₁ΔT)(1+α₂ΔT)(1+α₃ΔT). 3. Multiply out, keeping only first-order terms: V′ ≈ xyz[1 + (α₁+α₂+α₃)ΔT]. 4. Hence ΔV/V = (α₁+α₂+α₃)ΔT. 5. Compare with ΔV/V = γΔT to get γ = α₁ + α₂ + α₃. 6. Isotropic check α₁=α₂=α₃=α gives γ = 3α ✓; option (d) wrongly averages, giving γ = α. Answer: (a) α₁+α₂+α₃."},
+{"id": 23, "lec": "L-3", "blk": "Anomalous expansion of water", "topic": "Temperature of maximum density of water", "src": "P17L3VSuggQ1", "t": 60, "q": "At what temperature does water have maximum density?", "opts": ["0°C", "2°C", "4°C", "100°C"], "ans": 2, "why": ["Wrong: 0°C is the freezing point; between 4°C and 0°C water expands again, so density is below its peak here.", "Wrong: 2°C lies in the anomalous range below 4°C where volume is already rising, so density is not yet maximal.", "Correct: the volume of a fixed mass of water is least at 4°C, so ρ = m/V peaks at 4°C (≈1000 kg/m³).", "Wrong: at 100°C water is near boiling and greatly expanded, one of its lowest densities, not the maximum."], "sol": "1. Cooling from a high temperature, water contracts normally down to 4°C. 2. Between 4°C and 0°C it expands (anomalous), so V rises again. 3. Minimum volume is at 4°C ⇒ ρ = m/V is maximum there. Answer: (c) 4°C."},
+{"id": 24, "lec": "L-3", "blk": "Expansion coefficient from V(T)", "topic": "Volume expansion coefficient from a V–T fit", "src": "P17L3VSuggQ5", "t": 90, "q": "For 0.5 kg of water, V = 0.500 − (4×10⁻⁵)T + (5×10⁻⁶)T² (V in m³, T in °C). The volume expansion coefficient β at 20°C is", "opts": ["1.2×10⁻⁴ /°C", "3.2×10⁻⁴ /°C", "0.9×10⁻⁴ /°C", "7.2×10⁻⁴ /°C"], "ans": 1, "why": ["Wrong: 1.2×10⁻⁴ underuses the derivative; dV/dT at 20°C is 1.6×10⁻⁴, not a smaller slope.", "Correct: dV/dT = 1.6×10⁻⁴ and V(20) = 0.5012, so β = 1.6×10⁻⁴/0.5012 = 3.2×10⁻⁴ /°C.", "Wrong: 0.9×10⁻⁴ drops the +2(5×10⁻⁶)T term of the derivative, underestimating the slope.", "Wrong: 7.2×10⁻⁴ roughly doubles the correct value or mishandles the division by V ≈ 0.5."], "sol": "1. dV/dT = −4×10⁻⁵ + 2(5×10⁻⁶)T = −4×10⁻⁵ + (1×10⁻⁵)T. 2. At T = 20: dV/dT = −4×10⁻⁵ + 2×10⁻⁴ = 1.6×10⁻⁴. 3. V(20) = 0.500 − 8×10⁻⁴ + 2×10⁻³ = 0.5012 m³. 4. β = (1/V)(dV/dT) = 1.6×10⁻⁴/0.5012 = 3.2×10⁻⁴ /°C. (The book option printed '32×10⁻⁴' is a decimal-point misprint for 3.2×10⁻⁴.) Answer: (b) 3.2×10⁻⁴ /°C."},
+{"id": 25, "lec": "L-3", "blk": "Water filled at 4°C", "topic": "Overflow of a 4°C-filled beaker on heating or cooling", "src": "P17L3V1Q1", "t": 60, "q": "A beaker is completely filled with water at 4°C (assume the beaker does not expand). It will overflow", "opts": ["when heated but not when cooled", "when cooled but not when heated", "both when heated or cooled", "neither when heated nor when cooled"], "ans": 2, "why": ["Wrong: heating does overflow, but cooling below 4°C also expands water, so it is not heated-only.", "Wrong: cooling overflows, but heating above 4°C also expands water, so it is not cooling-only.", "Correct: 4°C is the volume minimum, so any temperature change (up or down) increases V and spills water.", "Wrong: since 4°C is the minimum volume, both directions raise the volume; it cannot stay without overflowing."], "sol": "1. Water has its least volume at 4°C. 2. Heating (4°C → higher) expands it → overflow. 3. Cooling (4°C → lower) also expands it (anomalous) → overflow. So it overflows both ways. Answer: (c) both when heated or cooled."},
+{"id": 26, "lec": "L-3", "blk": "Why ponds stay liquid", "topic": "Reason sea animals survive cold-country winters", "src": "P17L3V1Q2", "t": 60, "q": "Sea animals are safe in winter in cold countries because of", "opts": ["their body conditions", "high specific heat of water", "low conductivity of water", "anomalous expansion of water"], "ans": 3, "why": ["Wrong: animal physiology does not keep the water body liquid; the cause is a property of water itself.", "Wrong: high specific heat slows cooling but would not stop a lake from freezing solid and trapping life.", "Wrong: low conductivity (mainly of the ice layer) helps, but it is not why the bottom stays at 4°C and liquid.", "Correct: the densest 4°C water sinks and ice forms on top, leaving a liquid 4°C layer for aquatic life."], "sol": "1. Surface water cools to 4°C, becomes densest, and sinks. 2. Below 4°C water is lighter, stays on top, and freezes there. 3. The 4°C bottom layer stays liquid ⇒ animals survive. Answer: (d) anomalous expansion of water."},
+{"id": 27, "lec": "L-3", "blk": "Empty space on heating", "topic": "Unoccupied volume when vessel and liquid expand equally", "src": "P17L3V1Q3", "t": 90, "q": "A container is partly filled with a liquid. The cubical expansion coefficients of the container and the liquid are both 3γ. On heating, the volume unoccupied by the liquid will necessarily", "opts": ["remain unchanged if 3γ = 3γ", "increase if 3γ = 3γ", "decrease if 3γ = 3γ", "none of the above"], "ans": 1, "why": ["Wrong: equal coefficients do not freeze the gap; the empty volume scales by (1 + 3γΔT) and grows.", "Correct: V_empty = (V_c − V_L) and both scale by (1 + 3γΔT), so V_empty also grows by that factor.", "Wrong: the empty space expands, it does not shrink, because both volumes increase on heating.", "Wrong: option (b) is definitely true, so 'none of the above' cannot be the answer."], "sol": "1. V_empty = V_c − V_L. 2. On heating both scale: V_c′ = V_c(1 + 3γΔT), V_L′ = V_L(1 + 3γΔT). 3. V_empty′ = (V_c − V_L)(1 + 3γΔT) = V_empty(1 + 3γΔT). 4. V_c > V_L ⇒ V_empty > 0 and increases. Answer: (b) increase if 3γ = 3γ."},
+{"id": 28, "lec": "L-3", "blk": "Empty space, general γ", "topic": "Unoccupied volume condition with γ_V greater than γ_L", "src": "P17L3V1Q4", "t": 90, "q": "A vessel is partly filled with a liquid. The cubical expansion coefficients of the vessel and liquid are γ_V and γ_L. On heating the system, the volume unoccupied by the liquid will necessarily", "opts": ["decrease if γ_V > γ_L", "increase if γ_V > γ_L", "decrease if γ_V &lt; γ_L", "increase if γ_V &lt; γ_L"], "ans": 1, "why": ["Wrong: with γ_V > γ_L and V_V > V_L, the product γ_V·V_V > γ_L·V_L, so the gap grows, not shrinks.", "Correct: ΔV_empty = (γ_V·V_V − γ_L·V_L)ΔT; γ_V > γ_L with V_V > V_L makes this definitely positive.", "Wrong: if γ_V &lt; γ_L the sign depends on the fill fraction, so a decrease is not guaranteed.", "Wrong: γ_V &lt; γ_L does not guarantee an increase either; the outcome is not fixed ('necessarily')."], "sol": "1. V_empty = V_V − V_L with V_V > V_L (partly filled). 2. ΔV_empty = (γ_V·V_V − γ_L·V_L)ΔT. 3. γ_V > γ_L and V_V > V_L ⇒ γ_V·V_V > γ_L·V_L ⇒ gap increases (necessarily). 4. If γ_V &lt; γ_L, the sign depends on how full the vessel is. Answer: (b) increase if γ_V > γ_L."},
+{"id": 29, "lec": "L-3", "blk": "Spring balance in heated water", "topic": "Spring-balance reading when γ_water = 2γ_body", "src": "P17L3V1Q5", "t": 90, "q": "A body suspended from a spring balance is immersed in water. If the cubical expansion coefficient of water is twice that of the body, then on heating the liquid,", "opts": ["The reading on the spring balance decreases.", "The reading on the spring balance increases.", "The reading remains the same.", "The water flows out of the container."], "ans": 1, "why": ["Wrong: buoyancy falls because water thins faster than the body swells, so apparent weight rises, not falls.", "Correct: displaced mass ρ_w·V_b ∝ (1 + γ_b·ΔT)/(1 + γ_w·ΔT); with γ_w = 2γ_b it drops, so the reading rises.", "Wrong: since γ_w ≠ γ_b, the buoyancy changes, so the reading cannot stay the same.", "Wrong: whether water spills is a separate effect and is not what the balance reading measures."], "sol": "1. Reading = W − buoyancy, buoyancy = ρ_w·V_b·g. 2. ρ_w·V_b = ρ_w0·V_b0·(1 + γ_b·ΔT)/(1 + γ_w·ΔT). 3. γ_w = 2γ_b ⇒ denominator grows faster ⇒ ρ_w·V_b falls ⇒ buoyancy falls. 4. Apparent weight = W − (smaller buoyancy) increases. Answer: (b) the reading increases."},
+{"id": 30, "lec": "L-3", "blk": "Floating boat just sinks", "topic": "Temperature at which a floating boat just sinks", "src": "P17L3V2Q3", "t": 90, "q": "A boat floats in water at 0°C with 97% of its volume submerged. The temperature at which the boat will just completely sink is (γ_R = 3×10⁻⁴ /°C)", "opts": ["10°C", "100°C", "60°C", "50°C"], "ans": 1, "why": ["Wrong: 10°C gives γΔT = 3×10⁻³, far too small to raise the submerged fraction from 0.97 to 1.", "Correct: 1/0.97 = 1 + γΔT ⇒ ΔT ≈ 103°C from 0°C, nearest option 100°C.", "Wrong: 60°C gives γΔT ≈ 0.018, lifting the fraction only to ≈0.985, still floating.", "Wrong: 50°C gives γΔT ≈ 0.015, fraction ≈0.985, not yet fully submerged."], "sol": "1. Just sinks when submerged fraction = 1; weight fixed ⇒ f₀·ρ₀ = ρ_t. 2. ρ_t = ρ₀/(1 + γΔT) ⇒ 0.97(1 + γΔT) = 1. 3. 1 + γΔT = 1/0.97 = 1.0309 ⇒ γΔT = 0.0309. 4. ΔT = 0.0309/(3×10⁻⁴) ≈ 103°C ≈ 100°C. Answer: (b) 100°C."},
+{"id": 31, "lec": "L-3", "blk": "Real expansion from fill fractions", "topic": "Liquid real expansion from two immersion fractions", "src": "P17L3V2Q4", "t": 90, "q": "A solid floats in a liquid at 20°C with 75% immersed. When the liquid is heated to 100°C the same body floats with 80% immersed. The coefficient of real expansion of the liquid is", "opts": ["8×10⁻⁴ /°C", "8.33×10⁻⁴ /°C", "8.33×10⁻⁵ /°C", "8×10⁻⁵ /°C"], "ans": 1, "why": ["Wrong: 8×10⁻⁴ rounds 8.33 down; the exact value from 0.75/0.80 = 1/(1 + 80γ) is 8.33×10⁻⁴.", "Correct: 0.75/0.80 = 1/(1 + 80γ) ⇒ 80γ = 0.0667 ⇒ γ = 8.33×10⁻⁴ /°C.", "Wrong: 8.33×10⁻⁵ is ten times too small, a power-of-ten slip in the division.", "Wrong: 8×10⁻⁵ is both rounded and ten times too small."], "sol": "1. Floating body: f·ρ is constant ⇒ f₁·ρ₁ = f₂·ρ₂. 2. f₁/f₂ = ρ₂/ρ₁ = 1/(1 + γΔT), ΔT = 80°C. 3. 0.75/0.80 = 1/(1 + 80γ) ⇒ 1 + 80γ = 1.0667. 4. 80γ = 0.0667 ⇒ γ = 8.33×10⁻⁴ /°C. Answer: (b) 8.33×10⁻⁴ /°C."},
+{"id": 32, "lec": "L-3", "blk": "Temperature for full immersion", "topic": "Temperature at which a floating body becomes fully immersed", "src": "P17L3V2Q5", "t": 90, "q": "A body floats in water at 4°C with 0.98 of its volume immersed. If the coefficient of real expansion of water is 3.3×10⁻⁴ /°C, the temperature at which the body gets completely immersed is", "opts": ["32.8°C", "28.4°C", "65.8°C", "72.4°C"], "ans": 2, "why": ["Wrong: 32.8°C both omits adding the 4°C baseline and miscomputes ΔT.", "Wrong: 28.4°C likewise drops the 4°C start and uses a wrong ΔT.", "Correct: 0.98 = 1/(1 + γΔT) ⇒ ΔT ≈ 61.8°C, plus the 4°C start = 65.8°C.", "Wrong: 72.4°C overestimates the rise; the correct ΔT above 4°C is ≈61.8°C."], "sol": "1. Fully immersed when f = 1; f₁·ρ₁ = ρ₂ ⇒ 0.98 = 1/(1 + γΔT). 2. 1 + γΔT = 1/0.98 = 1.0204 ⇒ γΔT = 0.0204. 3. ΔT = 0.0204/(3.3×10⁻⁴) = 61.8°C. 4. T = 4 + 61.8 = 65.8°C. Answer: (c) 65.8°C."},
+{"id": 33, "lec": "L-3", "blk": "Real expansion from densities", "topic": "Real expansion coefficient from two densities", "src": "P17L3V3Q1", "t": 90, "q": "The densities of a liquid at 0°C and 100°C are 0.91 g/cc and 0.90 g/cc. The absolute (real) coefficient of expansion of the liquid is", "opts": ["0.00011/°C", "0.0012/°C", "0.0011/°C", "None of these"], "ans": 0, "why": ["Correct: γ = (ρ₀ − ρ_t)/(ρ_t·t) = 0.01/(0.90×100) = 1.11×10⁻⁴ ≈ 0.00011/°C.", "Wrong: 0.0012 is about ten times too large; it misplaces the decimal in Δρ/(ρ·t).", "Wrong: 0.0011 is ten times too large, dropping a power of ten from 0.00011.", "Wrong: option (a) 0.00011 matches the calculation, so 'None of these' is incorrect."], "sol": "1. ρ₀ = ρ_t(1 + γt) ⇒ γ = (ρ₀ − ρ_t)/(ρ_t·t). 2. γ = (0.91 − 0.90)/(0.90×100) = 0.01/90. 3. γ = 1.11×10⁻⁴ ≈ 0.00011/°C. Answer: (a) 0.00011/°C."},
+{"id": 34, "lec": "L-4", "blk": "Calorimetry definitions", "topic": "Definition of molar heat capacity", "src": "P17L4VSuggQ1", "t": 60, "q": "Molar heat capacity is defined as", "opts": ["Heat required to raise the temperature of 1 kg of a substance by 1°C", "Heat required to raise the temperature of 1 mole of a substance by 1°C", "Heat required to change the phase of a substance", "Heat required to increase pressure of a gas"], "ans": 1, "why": ["Wrong: heat to raise 1 kg by 1°C is specific heat, defined per unit mass, not per mole.", "Correct: molar heat capacity C_m = ΔQ/(n·ΔT) is the heat to raise one mole by 1°C.", "Wrong: heat to change phase at fixed temperature is latent heat, not a heat capacity.", "Wrong: raising the pressure of a gas is not the defining basis of any heat capacity."], "sol": "1. Specific heat is per kg (a). 2. Latent heat is the phase-change heat (c). 3. Pressure rise (d) is unrelated to a temperature rise. 4. Molar heat capacity C_m = ΔQ/(n·ΔT) is heat per mole per degree. Answer: (b)."},
+{"id": 35, "lec": "L-4", "blk": "Cooling + freezing heat rate", "topic": "Heat removed per minute freezing water to ice", "src": "P17L4VSuggQ4", "t": 90, "q": "A refrigerator converts 100 g of water at 25°C into ice at −10°C in 1 hour 50 minutes. The quantity of heat removed per minute is (specific heat of ice = 0.5 cal/g°C, latent heat of fusion = 80 cal/g)", "opts": ["50 cal", "100 cal", "200 cal", "75 cal"], "ans": 1, "why": ["Wrong: 50 cal/min implies total ≈5500 cal; it drops a stage or treats the time as longer than 110 min.", "Correct: Q = 2500 + 8000 + 500 = 11000 cal over 110 min ⇒ 100 cal/min.", "Wrong: 200 cal/min assumes ≈55 min, but 1 h 50 min is 110 min, not 55.", "Wrong: 75 cal/min omits one of the three heat stages in the total."], "sol": "1. Cool water 25°C → 0°C: 100×1×25 = 2500 cal. 2. Freeze at 0°C: 100×80 = 8000 cal. 3. Cool ice 0°C → −10°C: 100×0.5×10 = 500 cal. 4. Total Q = 2500 + 8000 + 500 = 11000 cal; time = 1 h 50 min = 110 min. 5. Rate = 11000/110 = 100 cal/min. Answer: (b) 100 cal."},
+{"id": 36, "lec": "L-4", "blk": "Mechanical energy melts ice", "topic": "Ice melted by impact energy of a falling object", "src": "P17L4VSuggQ5", "t": 90, "q": "A 3.5 kg object at 0°C falls from a height of 2000 m onto 0°C snow and comes to rest immediately (g = 10 m/s², latent heat of ice = 3.5×10⁵ J/kg). The object will melt", "opts": ["2 g of ice", "20 g of ice", "200 g of ice", "2 kg of ice"], "ans": 2, "why": ["Wrong: 2 g needs only 700 J, but the impact releases mgh = 70000 J, a hundred times more.", "Wrong: 20 g needs 7000 J, ten times too little for the 70000 J released.", "Correct: mgh = 70000 J, all used to melt ice ⇒ m_ice = 70000/3.5×10⁵ = 0.2 kg = 200 g.", "Wrong: 2 kg would need 7×10⁵ J, ten times the available 70000 J."], "sol": "1. Impact energy = mgh = 3.5×10×2000 = 70000 J. 2. The object is already at 0°C ⇒ all energy goes to melting ice. 3. m_ice = mgh/L_f = 70000/3.5×10⁵ = 0.2 kg = 200 g. Answer: (c) 200 g of ice."},
+{"id": 37, "lec": "L-4", "blk": "Calorimetry definitions", "topic": "Definition of thermal (heat) capacity", "src": "P17L4VL1Q2", "t": 60, "q": "The amount of heat required to raise the temperature of a body through 1 K is called its", "opts": ["water equivalent", "thermal capacity", "entropy", "specific heat"], "ans": 1, "why": ["Wrong: water equivalent is the mass of water of equal heat capacity (in grams), not the heat itself.", "Correct: the heat to raise a whole body by 1 K is its thermal (heat) capacity, C = ms.", "Wrong: entropy is a separate thermodynamic quantity, not heat per degree for a body.", "Wrong: specific heat is heat per unit mass per degree, not for the whole body."], "sol": "1. Specific heat is per unit mass (d). 2. Water equivalent is an equivalent mass (a). 3. Entropy is unrelated (c). 4. Heat to raise the whole body by 1 K is thermal capacity C = ms. Answer: (b) thermal capacity."},
+{"id": 38, "lec": "L-4", "blk": "Boiling point and pressure", "topic": "Effect of increased pressure on boiling point", "src": "P17L4VL1Q3", "t": 60, "q": "When the pressure on water is increased, the boiling temperature of water as compared to 100°C will be", "opts": ["lower", "the same", "higher", "on the critical temperature"], "ans": 2, "why": ["Wrong: pressure lowers the transition temperature only for the melting anomaly of ice; boiling point rises with pressure.", "Wrong: the boiling point does change with pressure, so it does not stay at 100°C.", "Correct: higher external pressure needs a higher vapour pressure, reached only at a higher temperature.", "Wrong: the critical temperature is a fixed endpoint of the curve, not the boiling point at raised pressure."], "sol": "1. A liquid boils when its saturated vapour pressure equals the external pressure. 2. Higher external pressure needs a larger vapour pressure ⇒ a higher temperature. 3. So the boiling point rises above 100°C (the pressure-cooker principle). Answer: (c) higher."},
+{"id": 39, "lec": "L-4", "blk": "Phase transitions", "topic": "Variable controlling phase-transition temperature", "src": "P17L4VL1Q4", "t": 60, "q": "The temperature at which a phase transition occurs depends on", "opts": ["pressure", "volume", "density", "mass"], "ans": 0, "why": ["Correct: phase boundaries on a P–T diagram are curves, so the transition temperature shifts with pressure.", "Wrong: volume is a consequence of the state, not the variable that sets the transition temperature.", "Wrong: density follows from the state; it does not fix the melting or boiling temperature.", "Wrong: mass changes how much heat is needed, not the temperature at which the phase changes."], "sol": "1. On a phase diagram, the solid–liquid and liquid–gas boundaries are P–T curves. 2. Fixing the pressure fixes the transition temperature; changing the pressure moves it. 3. Mass, volume and density do not set it. Answer: (a) pressure."},
+{"id": 40, "lec": "L-4", "blk": "Anomalous expansion of water", "topic": "Why lake bottoms do not freeze in winter", "src": "P17L4VL1Q5", "t": 60, "q": "Water does not freeze at the bottom of lakes in winter because", "opts": ["ice is a good conductor of heat", "ice reflects heat and light", "of anomalous expansion of water between 4°C and 0°C", "nothing can be said"], "ans": 2, "why": ["Wrong: ice is actually a poor conductor of heat, so this reasoning is false.", "Wrong: reflection of heat and light by ice is irrelevant to why the bottom stays liquid.", "Correct: the densest 4°C water sinks while lighter sub-4°C water and ice stay on top, so the bottom stays at 4°C.", "Wrong: the cause is well established — the density anomaly of water — so a definite answer exists."], "sol": "1. Cooling to 4°C makes water densest, so it sinks. 2. Below 4°C water is lighter and stays on top, freezing there. 3. The 4°C bottom layer stays liquid, letting fish survive. Answer: (c) anomalous expansion of water between 4°C and 0°C."},
+{"id": 41, "lec": "L-4", "blk": "Volume change on melting", "topic": "Heat to reduce ice–water mixture volume by 1 cm³", "src": "P17L4VL2Q5", "t": 90, "q": "Find the amount of heat supplied to decrease the volume of an ice–water mixture by 1 cm³ without any change in temperature (ρ_ice = 0.9 ρ_water, L_ice = 80 cal/g)", "opts": ["360 cal", "500 cal", "720 cal", "None of these"], "ans": 2, "why": ["Wrong: 360 cal corresponds to melting 4.5 g, but 9 g must melt to lose 1 cm³.", "Wrong: 500 cal uses the wrong melted mass; the 1 cm³ volume loss fixes m at 9 g, not ≈6 g.", "Correct: losing 1 cm³ melts m = 9 g (since 1/0.9 − 1 = 1/9 cm³ per g), so Q = 9×80 = 720 cal.", "Wrong: 720 cal (option c) is attainable, so 'None of these' is incorrect."], "sol": "1. A mass m of ice (volume m/0.9) melts to water (volume m). 2. Volume lost = m/0.9 − m = m(1/0.9 − 1) = 0.111m cm³. 3. Set 0.111m = 1 cm³ ⇒ m = 9 g. 4. Q = mL = 9×80 = 720 cal. Answer: (c) 720 cal."},
+{"id": 42, "lec": "L-4", "blk": "Thermal capacity scaling", "topic": "Thermal capacity ratio of two same-material spheres", "src": "P17L4VL3Q2", "t": 90, "q": "Two spheres of the same material have their diameters in the ratio 1 : 2. Their thermal capacities are in the ratio of", "opts": ["1 : 2", "1 : 1", "1 : 8", "1 : 4"], "ans": 2, "why": ["Wrong: 1 : 2 uses the diameter directly, but thermal capacity scales with volume, i.e. d³.", "Wrong: 1 : 1 would need equal mass, but the larger sphere has eight times the mass.", "Correct: same material ⇒ C ∝ volume ∝ d³, so 1³ : 2³ = 1 : 8.", "Wrong: 1 : 4 uses d² (surface-area scaling), but thermal capacity follows d³."], "sol": "1. C = ms; same material ⇒ equal ρ and s, so C ∝ mass ∝ volume. 2. Sphere volume ∝ d³. 3. C₁ : C₂ = 1³ : 2³ = 1 : 8. Answer: (c) 1 : 8."},
+{"id": 43, "lec": "L-4", "blk": "Thermal capacity scaling", "topic": "Density ratio for equal thermal capacity", "src": "P17L4VL3Q3", "t": 90, "q": "Two liquids x and y of equal volume have their specific heats in the ratio 3 : 2. If they have the same thermal capacity, then their densities are in the ratio", "opts": ["3 : 2", "2 : 3", "4 : 12", "12 : 4"], "ans": 1, "why": ["Wrong: 3 : 2 copies the specific-heat ratio, but density varies inversely to specific heat here.", "Correct: C = ρVs with equal V and C ⇒ ρ_x/ρ_y = s_y/s_x = 2/3.", "Wrong: 4 : 12 reduces to 1 : 3, which does not match the required 2 : 3.", "Wrong: 12 : 4 reduces to 3 : 1, the inverse of a wrong ratio and not 2 : 3."], "sol": "1. C = ρVs; with V and C equal ⇒ ρ_x·s_x = ρ_y·s_y. 2. ρ_x/ρ_y = s_y/s_x = 2/3. 3. Density ratio = 2 : 3 (the denser liquid has the smaller specific heat). Answer: (b) 2 : 3."},
+{"id": 44, "lec": "L-4", "blk": "Thermal capacity scaling", "topic": "Thermal capacity ratio from d, ρ and s", "src": "P17L4VL3Q4", "t": 90, "q": "The ratio of thermal capacities of two spheres A and B, whose diameters are in the ratio 1 : 2, densities in the ratio 2 : 1, and specific heats in the ratio 1 : 3, will be", "opts": ["1 : 6", "1 : 12", "1 : 3", "1 : 4"], "ans": 1, "why": ["Wrong: 1 : 6 omits cubing the diameter; it multiplies d (not d³) by ρ and s.", "Correct: C ∝ d³·ρ·s = (1 : 8)(2 : 1)(1 : 3) = 2 : 24 = 1 : 12.", "Wrong: 1 : 3 uses only the specific-heat ratio and ignores d³ and ρ.", "Wrong: 1 : 4 drops the density and specific-heat factors after cubing d."], "sol": "1. C = ρVs with V ∝ d³, so C ∝ d³·ρ·s. 2. d³ ratio = 1³ : 2³ = 1 : 8. 3. × density 2 : 1 ⇒ 2 : 8. 4. × specific heat 1 : 3 ⇒ 2 : 24 = 1 : 12. Answer: (b) 1 : 12."},
+{"id": 45, "lec": "L-5", "blk": "Law of mixtures basics", "topic": "Law of mixtures", "src": "P17L5VSuggQ1", "t": 90, "q": "According to the law of mixtures, when two substances at different temperatures are mixed, the heat lost by the hotter substance is:", "opts": ["Greater than heat gained by the colder substance", "Less than heat gained by the colder substance", "Equal to heat gained by the colder substance", "Independent of heat gained by the colder substance"], "ans": 2, "why": ["Wrong — if loss exceeded gain, energy would vanish from the insulated pair, breaking conservation.", "Wrong — if the cold body gained more than the hot body lost, heat would be created from nothing.", "Correct — in an insulated system Q_lost = Q_gained; the law of mixtures is energy conservation.", "Wrong — the two heats are directly linked; the cold body gains exactly what the hot body loses."], "sol": "1. Insulated system ⇒ no heat enters or leaves the pair. 2. Energy conservation: ΔQ_hot + ΔQ_cold = 0. 3. So m₁s₁(T₁−T) = m₂s₂(T−T₂), i.e. heat lost = heat gained. 4. Equal heats need not give equal ΔT. Answer: (c)."},
+{"id": 46, "lec": "L-5", "blk": "Law of mixtures basics", "topic": "Statement of the law of mixtures", "src": "P17L5V1Q1", "t": 60, "q": "According to the Law of Mixtures, which of the following holds true?", "opts": ["Heat is created and lost together", "Heat is absorbed without loss", "Heat lost = Heat gained", "Heat depends only on temperature"], "ans": 2, "why": ["Wrong — heat is energy in transit, never created; the claim violates conservation of energy.", "Wrong — the cold body can absorb only the heat the hot body releases; there is no free absorption.", "Correct — in an isolated system Σms ΔT = 0, so heat lost by the hot body = heat gained by the cold.", "Wrong — Q = msΔT depends on mass and specific heat too, not on temperature alone."], "sol": "1. Hot body (m₁,s₁,T₁) and cold body (m₂,s₂,T₂) in an insulated vessel reach common T. 2. Energy conservation: m₁s₁(T₁−T) = m₂s₂(T−T₂). 3. That is 'heat lost = heat gained'. 4. Options (a),(b),(d) each break a physical law. Answer: (c)."},
+{"id": 47, "lec": "L-5", "blk": "Direction of heat flow", "topic": "Direction of heat flow", "src": "P17L5V1Q2", "t": 60, "q": "In the Law of Mixtures, the direction of heat flow is:", "opts": ["From cold to hot", "From any body to any other", "From hot to cold", "Constant in both bodies"], "ans": 2, "why": ["Wrong — cold-to-hot needs external work (a refrigerator); heat never climbs a gradient unaided.", "Wrong — direction is fixed by the temperature difference, not arbitrary between bodies.", "Correct — heat spontaneously flows from higher to lower temperature until equilibrium.", "Wrong — 'constant in both' describes no net flow; in fact the hot body cools and the cold warms."], "sol": "1. Initially T₁ > T₂. 2. Faster molecules of the hot body pass energy to the cold body in collisions. 3. So the hot body cools, the cold body warms: flow is hot → cold. 4. Flow stops when T₁ = T₂. Answer: (c)."},
+{"id": 48, "lec": "L-5", "blk": "Thermal equilibrium", "topic": "Thermal equilibrium", "src": "P17L5V1Q3", "t": 60, "q": "When substances are mixed and reach the same final temperature, what is that state called?", "opts": ["Electrical equilibrium", "Kinetic equilibrium", "Thermal equilibrium", "Dynamic balance"], "ans": 2, "why": ["Wrong — electrical equilibrium means equal electric potentials, not equal temperatures.", "Wrong — 'kinetic equilibrium' is not the term for the equal-temperature state.", "Correct — equal temperature means zero net heat flow, the definition of thermal equilibrium.", "Wrong — 'dynamic balance' is not the accepted name for equal temperature."], "sol": "1. On mixing, heat flows hot → cold and ΔT shrinks. 2. Net flow = 0 exactly when the temperatures become equal. 3. This no-net-flow equal-T state is thermal equilibrium. Answer: (c)."},
+{"id": 49, "lec": "L-5", "blk": "Applying the mixture law", "topic": "Application of the law of mixtures", "src": "P17L5V1Q4", "t": 60, "q": "Which of the following is an application of the Law of Mixtures?", "opts": ["Freezing of water", "Heating a sealed container", "Mixing hot and cold fluids", "Compressing gas"], "ans": 2, "why": ["Wrong — freezing is a phase change by losing heat to surroundings, not two bodies sharing heat in isolation.", "Wrong — heating a sealed container uses an external source, so the system is not isolated.", "Correct — two bodies at different T exchange heat to one common T, exactly the law of mixtures.", "Wrong — compressing a gas changes internal energy by work, not by heat exchange between two bodies."], "sol": "1. Need ≥2 bodies at different T, insulated. 2. Mixing hot and cold fluids: hot loses, cold gains, common T between them, e.g. 2 kg at 20°C + 3 kg at 80°C ⇒ T = 56°C. 3. Others use external heat or work. Answer: (c)."},
+{"id": 50, "lec": "L-5", "blk": "Heat capacity (ms)", "topic": "Heat capacity = ms", "src": "P17L5V1Q5", "t": 90, "q": "The heat energy required by a substance to increase its temperature by 1°C depends on:", "opts": ["Volume only", "Time of heating", "Its mass and specific heat", "Its density"], "ans": 2, "why": ["Wrong — volume alone fixes neither the mass nor the material's specific heat.", "Wrong — time sets how fast heat is supplied, not how much heat is required.", "Correct — with ΔT = 1°C, Q = ms, so the heat needed depends on both mass and specific heat.", "Wrong — density alone gives neither the mass nor the specific heat of the body."], "sol": "1. Q = msΔT; put ΔT = 1°C ⇒ Q = ms. 2. Only m and s remain. 3. e.g. 200 g water needs 200 cal but 200 g copper (s≈0.09) needs ≈18 cal — same mass, different s. Answer: (c)."},
+{"id": 51, "lec": "L-5", "blk": "Steam–water calorimetry", "topic": "Steam condensing in water", "src": "P17L5V2Q1", "t": 90, "q": "Steam is passed into 22 g of water at 20°C. The mass of water present when it reaches 90°C (latent heat of steam = 540 cal/g) is:", "opts": ["24.8 g", "24 g", "36.6 g", "30 g"], "ans": 0, "why": ["Correct — condensed steam m = 1540/550 = 2.8 g, so total water = 22 + 2.8 = 24.8 g.", "Wrong — drops the 10 cal/g cooling of the condensate and rounds 24.85 down carelessly.", "Wrong — overcounts steam mass, e.g. dividing the heat by the wrong latent value.", "Wrong — 30 g does not satisfy the heat balance 550m = 1540."], "sol": "Given 22 g water at 20°C, final 90°C, L = 540. 1. Heat gained by water = 22×1×(90−20) = 1540 cal. 2. Heat from m g steam = m×540 + m×1×(100−90) = 550m. 3. 550m = 1540 ⇒ m = 2.8 g. 4. Total water = 22 + 2.8 = 24.8 g. Answer: (a)."},
+{"id": 52, "lec": "L-5", "blk": "Ice–water mixtures", "topic": "Is there enough heat to melt the ice?", "src": "P17L5V2Q2", "t": 90, "q": "1 g of ice is passed into a container having 2 g of water at 35°C. The equilibrium temperature of the mixture is:", "opts": ["0°C", "12°C", "10°C", "35°C"], "ans": 0, "why": ["Correct — water supplies only 70 cal but melting 1 g ice needs 80 cal, so ice remains and T = 0°C.", "Wrong — assumes all ice melts and the mix warms; there isn't enough heat to finish melting.", "Wrong — ignores that only 70 of the 80 cal needed to melt the ice are available.", "Wrong — the ice absorbs heat, so the final temperature must drop well below 35°C."], "sol": "Given 1 g ice at 0°C, 2 g water at 35°C, L = 80. 1. Heat available = 2×1×35 = 70 cal. 2. Heat to melt all ice = 1×80 = 80 cal. 3. 70 cal &lt; 80 cal ⇒ ice only partly melts; ice and water coexist at 0°C. 4. Ice melted = 70/80 = 0.875 g. Answer: (a) 0°C."},
+{"id": 53, "lec": "L-5", "blk": "Ice–water mixtures", "topic": "Equal masses of ice and boiling water", "src": "P17L5V2Q3", "t": 90, "q": "100 g of ice is mixed with 100 g of water at 100°C. What will be the final temperature of the mixture?", "opts": ["10°C", "20°C", "30°C", "40°C"], "ans": 0, "why": ["Correct — 10000 cal available, 8000 melts the ice, the leftover 2000 warms 200 g ⇒ 10°C.", "Wrong — 20°C would need 4000 cal left after melting; only 2000 cal remain.", "Wrong — overestimates the leftover heat, underusing the 8000 cal latent demand.", "Wrong — ignores latent heat almost entirely, inflating the final temperature."], "sol": "Given 100 g ice at 0°C, 100 g water at 100°C, L = 80. 1. Heat from water to 0°C = 100×1×100 = 10000 cal. 2. Melt ice = 100×80 = 8000 cal &lt; 10000 ⇒ all melts. 3. Balance: 8000 + 100T = 100(100−T). 4. 200T = 2000 ⇒ T = 10°C. Answer: (a)."},
+{"id": 54, "lec": "L-5", "blk": "Ice–water mixtures", "topic": "Sub-zero ice in warm water", "src": "P17L5V2Q4", "t": 90, "q": "10 g of ice at −20°C is added to 10 g of water at 50°C (specific heat of ice = 0.5 cal/g·°C, latent heat = 80 cal/g). The resulting temperature is:", "opts": ["−20°C", "15°C", "0°C", "50°C"], "ans": 2, "why": ["Wrong — the ice absorbs heat and must warm above −20°C; it cannot stay at its start temperature.", "Wrong — assumes all ice melts and warms; only 400 of the 800 cal needed to melt are available.", "Correct — after 100 cal warms the ice to 0°C, only 400 cal remain (melting needs 800), so T = 0°C.", "Wrong — ignores heat spent warming and melting the ice; the water must cool below 50°C."], "sol": "Given 10 g ice at −20°C, 10 g water at 50°C, s_i = 0.5, L = 80. 1. Water gives = 10×1×50 = 500 cal. 2. Warm ice to 0°C = 10×0.5×20 = 100 cal; 400 cal left. 3. Melt all ice = 10×80 = 800 cal > 400 ⇒ only 5 g melts. 4. Ice and water coexist at 0°C. Answer: (c)."},
+{"id": 55, "lec": "L-5", "blk": "Water equivalent formula", "topic": "Mixture formula with water equivalents", "src": "P17L5V3Q1", "t": 90, "q": "Two bodies of water equivalents W₁ and W₂ at temperatures t₁°C and t₂°C respectively are mixed. The resultant temperature is:", "opts": ["(W₁t₁ + W₂t₂)/(W₁ + W₂)", "(W₁t₂ + W₂t₁)/(t₁ + t₂)", "(W₁t₁ − W₂t₂)/(W₁ − W₂)", "(W₁t₂ − W₂t₁)/(t₁ − t₂)"], "ans": 0, "why": ["Correct — W₁(t₁−t) = W₂(t−t₂) solves to this heat-capacity-weighted average of the temperatures.", "Wrong — its denominator has units of temperature, so the whole expression is not a temperature.", "Wrong — it diverges at W₁ = W₂ and can exceed both temperatures; fails the equal-mass check.", "Wrong — dimensionally this is a mass, not a temperature; it misarranges the heat balance."], "sol": "1. Common temp t, with t₁ > t > t₂. 2. Heat lost W₁(t₁−t) = heat gained W₂(t−t₂). 3. W₁t₁ − W₁t = W₂t − W₂t₂. 4. t(W₁+W₂) = W₁t₁ + W₂t₂ ⇒ t = (W₁t₁+W₂t₂)/(W₁+W₂). 5. Check W₁ = W₂ ⇒ (t₁+t₂)/2. Answer: (a)."},
+{"id": 56, "lec": "L-6", "blk": "Fourier's law", "topic": "Direction of heat conduction (Fourier's law)", "src": "P17L6VSuggQ1", "t": 60, "q": "According to Fourier's law of heat conduction, heat flows from:", "opts": ["Lower temperature to higher temperature", "Higher temperature to lower temperature", "Regions of equal temperature", "Random directions irrespective of temperature"], "ans": 1, "why": ["Wrong — lower-to-higher would violate the second law; heat never climbs a gradient unaided.", "Correct — the minus sign in dQ/dt = −KA(dT/dx) makes heat flow down the gradient, hot → cold.", "Wrong — equal temperature means zero gradient, hence zero net heat flow.", "Wrong — the temperature gradient sets one definite direction, not a random one."], "sol": "1. Fourier: dQ/dt = −KA(dT/dx). 2. The gradient points to the hotter side; the minus sign flips the current to the cooler side. 3. So heat flows high → low temperature. 4. Flow stops when ΔT = 0. Answer: (b)."},
+{"id": 57, "lec": "L-6", "blk": "Conduction rate scaling", "topic": "Conduction rate scaling with K, area and length", "src": "P17L6VSuggQ2", "t": 90, "q": "Two rods of different materials have thermal conductivities, radii and lengths all in the ratio 1:2, with the same temperature difference across the ends. If the heat-flow rate in the larger rod is 4 cal/s, that in the smaller rod is:", "opts": ["1 cal/s", "2 cal/s", "8 cal/s", "16 cal/s"], "ans": 0, "why": ["Correct — H ∝ Kr²/L; small:large = (1·1/1):(2·4/2) = 1:4, so H_small = 4/4 = 1 cal/s.", "Wrong — uses r instead of r², dropping one power of the radius ratio.", "Wrong — drops the length ratio, doubling that factor instead of halving it.", "Wrong — omits length and mishandles area, over-scaling the rate by 4."], "sol": "Given K, r, L all 1:2 (small:large), same ΔT, H_large = 4 cal/s. 1. H = Kπr²ΔT/L ⇒ H ∝ Kr²/L. 2. H_small/H_large = (1/2)(1/2)²(2/1) = (1/2)(1/4)(2) = 1/4. 3. H_small = (1/4)×4 = 1 cal/s. Answer: (a)."},
+{"id": 58, "lec": "L-6", "blk": "Cooling through a rod", "topic": "Newton-type cooling of a ball through a conducting rod", "src": "P17L6VSuggQ5", "t": 180, "q": "A metal ball (insulated surface, heat capacity 10 J/K) is welded to a rod of length 20 cm, conductivity 50 W/m·K, area 1 cm². The rod's far end touches ice at 0°C. Starting at 100°C, the ball reaches 50°C after a time:", "opts": ["10.51 min", "4.62 min", "6.78 min", "more than 15 min"], "ans": 1, "why": ["Wrong — uses too small a rate constant, e.g. a wrong area or length conversion.", "Correct — rate constant KA/CL = 2.5×10⁻³ s⁻¹; t = ln2/k = 277 s = 4.62 min.", "Wrong — an arithmetic slip dividing ln2 by the rate constant.", "Wrong — the small rod resistance gives a short time constant; one half-life is under 5 min."], "sol": "Given C = 10 J/K, L = 0.20 m, K = 50, A = 1×10⁻⁴ m², ice at 0°C, 100°C → 50°C. 1. Ball loses the rod's current: −C dT/dt = KAT/L. 2. k = KA/CL = (50×10⁻⁴)/(10×0.20) = 2.5×10⁻³ s⁻¹. 3. ln(50/100) = −kt ⇒ 0.693 = kt. 4. t = 0.693/(2.5×10⁻³) = 277 s = 4.62 min. Answer: (b)."},
+{"id": 59, "lec": "L-6", "blk": "Material properties for heat", "topic": "Material choice for a cooking pot", "src": "P17L6V1Q1", "t": 90, "q": "Which combination of properties is most desirable for a cooking pot?", "opts": ["High specific heat and low thermal conductivity", "Low specific heat and high thermal conductivity", "High specific heat and high thermal conductivity", "Low specific heat and low thermal conductivity"], "ans": 1, "why": ["Wrong — low conductivity leaves the base hot while the food stays cold; poor heat delivery.", "Correct — low c wastes little heat warming the pot, high K passes heat quickly to the food.", "Wrong — high specific heat wastes burner energy warming the heavy pot.", "Wrong — low conductivity (an insulator) can't deliver heat to the food despite the low c."], "sol": "1. Q = mcΔT: small c ⇒ the pot itself absorbs little heat, leaving more for the food. 2. H = KAΔT/L: large K ⇒ heat crosses the base fast. 3. Both wanted ⇒ low c, high K. Answer: (b)."},
+{"id": 60, "lec": "L-6", "blk": "Absolute zero", "topic": "Meaning of absolute zero", "src": "P17L6V1Q2", "t": 90, "q": "Absolute zero is the temperature at which:", "opts": ["matter ceases to exist", "ice melts and water freezes", "volume and pressure of a gas become zero", "none of the above"], "ans": 2, "why": ["Wrong — matter still exists at 0 K; only thermal motion reaches its minimum.", "Wrong — that describes 0°C (273 K), the ice point, not 0 K.", "Correct — extrapolating V ∝ T and P ∝ T, both reach zero at 0 K, which defines absolute zero.", "Wrong — option (c) is the correct defining property, so 'none' is not right."], "sol": "1. Charles: V ∝ T; extending the line back ⇒ V = 0 at 0 K. 2. Gay-Lussac: P ∝ T ⇒ P = 0 at 0 K. 3. So absolute zero is where an ideal gas's V and P vanish. Answer: (c)."},
+{"id": 61, "lec": "L-6", "blk": "Thermal expansion match (RCC)", "topic": "Why iron (not other metals) reinforces concrete", "src": "P17L6V1Q3", "t": 90, "q": "In RCC slabs only iron rods are used, not other metals, because:", "opts": ["it has more ultimate strength", "they are cheap", "elasticity is more", "coefficient of expansion of iron and concrete are equal"], "ans": 3, "why": ["Wrong — many metals are stronger; strength is not why iron specifically is chosen.", "Wrong — cheapness is not unique to iron and would not stop the slab cracking.", "Wrong — elasticity does not explain the thermal compatibility with concrete.", "Correct — iron's α ≈ concrete's α, so both expand equally with temperature and the bond doesn't crack."], "sol": "1. ΔL = LαΔT. 2. Iron and concrete both have α ≈ 1.2×10⁻⁵ /°C. 3. Equal α ⇒ equal ΔL for the same ΔT ⇒ no differential stress. 4. A mismatched α would shear the bond over heating cycles. Answer: (d)."},
+{"id": 62, "lec": "L-6", "blk": "Modes of heat transfer", "topic": "Mode of heat transfer needing no medium", "src": "P17L6V1Q4", "t": 60, "q": "Which mode of heat transfer does not require a medium?", "opts": ["Conduction", "Convection", "Radiation", "Diffusion"], "ans": 2, "why": ["Wrong — conduction passes energy by particle collisions and needs matter.", "Wrong — convection carries heat by bulk fluid motion and needs a medium.", "Correct — radiation travels as electromagnetic waves through vacuum, e.g. sunlight reaching Earth.", "Wrong — diffusion is mass transport, not even a mode of heat transfer."], "sol": "1. Conduction: collisions within matter — needs a medium. 2. Convection: moving heated fluid — needs a medium. 3. Radiation: EM waves cross even a vacuum. Answer: (c)."},
+{"id": 63, "lec": "L-6", "blk": "Conduction in solids", "topic": "Conduction mechanism in solids", "src": "P17L6V1Q5", "t": 60, "q": "In solids, heat is primarily transferred by:", "opts": ["Movement of fluid particles", "Vibration and collision of atoms", "Emission of electromagnetic waves", "Movement of free electrons only"], "ans": 1, "why": ["Wrong — that is convection; atoms in a solid are fixed in a lattice and cannot drift.", "Correct — lattice atoms vibrate harder when hot and pass energy by collisions, the general solid mechanism.", "Wrong — emitting EM waves is radiation, not internal conduction within the solid.", "Wrong — free electrons help only in metals; the word 'only' over-restricts the general case."], "sol": "1. Solid atoms are lattice-bound, ruling out moving fluid particles. 2. Hot atoms vibrate more and pass energy to neighbours by collisions. 3. This lattice vibration is general to all solids. 4. Free-electron transport adds only in metals. Answer: (b)."},
+{"id": 64, "lec": "L-6", "blk": "Conduction rate condition", "topic": "Condition for equal conduction rate (equal L, equal ΔT)", "src": "P17L6V2Q1", "t": 90, "q": "Two metallic rods of equal length have the same temperature difference across their ends, with conductivities K₁, K₂ and cross-sections A₁, A₂. The condition for equal rate of heat transfer is:", "opts": ["K₁A₂ = K₂A₁", "K₁²A₂ = K₂²A₁", "K₁A₁ = K₂A₂", "K₁A₁² = K₂A₂²"], "ans": 2, "why": ["Wrong — this pairs each K with the other rod's area, which H ∝ KA does not give.", "Wrong — H is linear in K, not quadratic, so a square on K is invalid.", "Correct — equal L and ΔT cancel, leaving the product KA to balance: K₁A₁ = K₂A₂.", "Wrong — H is linear in A, not quadratic, so a square on A is invalid."], "sol": "1. H₁ = K₁A₁ΔT/L, H₂ = K₂A₂ΔT/L. 2. Equal L and equal ΔT cancel when H₁ = H₂. 3. ⇒ K₁A₁ = K₂A₂. Answer: (c)."},
+{"id": 65, "lec": "L-6", "blk": "Steady-state temperature profile", "topic": "Linear temperature profile in a uniform rod", "src": "P17L6V2Q2", "t": 90, "q": "In steady-state conduction the ends A and B of a 100 cm rod are at 0°C and 100°C. The temperature at a point 60 cm from end A is:", "opts": ["0°C", "40°C", "60°C", "100°C"], "ans": 2, "why": ["Wrong — 0°C is end A itself; the point is 60 cm along, not at A.", "Wrong — 40°C measures the distance from the 100°C end B instead of from A.", "Correct — linear profile at 1°C per cm from A (0°C) gives 60 cm → 60°C.", "Wrong — 100°C is end B at 100 cm, not the point 60 cm from A."], "sol": "1. Steady state + uniform rod ⇒ linear temperature profile. 2. Gradient = (100−0)/100 = 1°C per cm. 3. T(60) = 0 + 1×60 = 60°C. Answer: (c)."},
+{"id": 66, "lec": "L-6", "blk": "Heat current through a slab", "topic": "Heat current through a slab", "src": "P17L6V2Q3", "t": 90, "q": "A slab of area 2 m², thickness 0.5 m and thermal conductivity 200 W/m·K has a temperature difference of 100 K across it. The heat current is:", "opts": ["20000 W", "40000 W", "80000 W", "10000 W"], "ans": 2, "why": ["Wrong — multiplies by the thickness 0.5 instead of dividing by it.", "Wrong — forgets to divide by thickness, leaving only KAΔT.", "Correct — H = KAΔT/x = 200×2×100/0.5 = 80000 W.", "Wrong — an arithmetic error inconsistent with the given data."], "sol": "Given A = 2 m², x = 0.5 m, K = 200 W/m·K, ΔT = 100 K. 1. H = KAΔT/x. 2. KAΔT = 200×2×100 = 40000. 3. H = 40000/0.5 = 80000 W. Answer: (c)."},
+{"id": 67, "lec": "L-7", "blk": "Series layers, same Q", "topic": "Series layers: same heat current", "src": "P17L7VSuggQ3", "t": 180, "q": "A wall has two layers A and B of equal thickness and area; the conductivity of A is thrice that of B. In steady state the temperature drop across layer B is 36°C. The drop across layer A is:", "opts": ["6°C", "12°C", "108°C", "72°C"], "ans": 1, "why": ["6°C would need K_A = 6K_B; here K_A = 3K_B, so Δθ_A = 36/3 = 12°C, not 6°C.", "Correct: series ⇒ equal Q ⇒ K_AΔθ_A = K_BΔθ_B, so Δθ_A = Δθ_B/3 = 36/3 = 12°C.", "108°C multiplies by 3 instead of dividing; the better conductor must take the smaller drop.", "72°C is 2×36, treating Δθ ∝ K with a factor 2 — both the rule and the number are wrong."], "sol": "1. Series ⇒ same heat current: Q_A = Q_B. 2. Q = KAΔθ/d with equal A, d ⇒ K_AΔθ_A = K_BΔθ_B. 3. Sub K_A = 3K_B ⇒ 3Δθ_A = Δθ_B ⇒ Δθ_A = Δθ_B/3. 4. Δθ_A = 36/3 = 12°C. Better conductor = smaller drop. Answer: (b) 12°C."},
+{"id": 68, "lec": "L-7", "blk": "Double-pane window", "topic": "Three layers in series (glass-air-glass)", "src": "P17L7VSuggQ4", "t": 90, "q": "A double-pane window has two glass sheets (area 1 m², thickness 0.01 m) separated by a 0.05 m stagnant air gap. The inner and outer faces are at 27°C and 0°C. With K_glass = 0.8 and K_air = 0.08 W m⁻¹K⁻¹, the steady rate of heat flow is:", "opts": ["25 W", "35.5 W", "41.6 W", "78.7 W"], "ans": 2, "why": ["25 W implies too large a total resistance; the real R_total = 0.65 K/W gives 41.6 W.", "35.5 W drops one glass pane or mis-adds the series resistances; R_total is 0.65 K/W.", "Correct: R_total = 0.0125 + 0.625 + 0.0125 = 0.65 K/W ⇒ Q = 27/0.65 = 41.6 W.", "78.7 W ignores the air gap's large resistance (0.625), roughly doubling the true heat flow."], "sol": "1. R = d/(KA). Glass (each): R_g = 0.01/(0.8×1) = 0.0125 K/W, two panes. 2. Air: R_a = 0.05/(0.08×1) = 0.625 K/W. 3. Series add: R_total = 0.0125 + 0.625 + 0.0125 = 0.65 K/W. 4. Q = Δθ/R = 27/0.65 = 41.5 ≈ 41.6 W. Air carries ~96% of R. Answer: (c) 41.6 W."},
+{"id": 69, "lec": "L-7", "blk": "Resistance limits", "topic": "Thermal resistance of an ideal conductor", "src": "P17L7V1Q1", "t": 90, "q": "For an ideal (perfect) conductor the thermal resistance is:", "opts": ["unity", "infinity", "zero", "1000"], "ans": 2, "why": ["Unity ignores R = l/(KA); a bare number 1 has no basis and R → 0 as K → ∞.", "Infinity describes a perfect insulator (K → 0), the exact opposite of an ideal conductor.", "Correct: ideal conductor ⇒ K → ∞ ⇒ R = l/(KA) → 0; its ends stay at one temperature.", "1000 is an arbitrary finite value; R must vanish, not settle at a number, as K blows up."], "sol": "1. R = l/(KA), the thermal analogue of electrical resistance. 2. Ideal conductor ⇒ K → ∞. 3. R = l/(∞·A) → 0. 4. Zero R ⇒ no temperature drop however large Q. Answer: (c) zero."},
+{"id": 70, "lec": "L-7", "blk": "Resistance limits", "topic": "Conductivity of a perfect insulator", "src": "P17L7V1Q2", "t": 90, "q": "For a perfect insulator the coefficient of thermal conductivity is:", "opts": ["zero", "infinite", "one", "two"], "ans": 0, "why": ["Correct: an insulator passes no heat, so in K = (Q/t)d/(AΔT) with Q/t = 0, K = 0.", "Infinite is the perfect-conductor case (K → ∞, R = 0), opposite of an insulator.", "One is impossible: K is dimensional (W m⁻¹K⁻¹), not a pure number fixed at 1.", "Two is likewise a bare number; K cannot be a dimensionless 2 for an insulator."], "sol": "1. Insulator: Q/t = 0 even with a finite ΔT applied. 2. K = (Q/t)d/(AΔT) = 0/(AΔT) = 0. 3. Equivalently R = d/(KA) → ∞, blocking all heat. Answer: (a) zero."},
+{"id": 71, "lec": "L-7", "blk": "Effective K in series", "topic": "Effective K of identical rods in series", "src": "P17L7V1Q3", "t": 90, "q": "Two rods of the same length, material and cross-section are joined in series (each rod has conductivity k). The effective coefficient of thermal conductivity is:", "opts": ["k", "2k", "k/2", "none"], "ans": 0, "why": ["Correct: K_eff = 2L/(L/k + L/k) = 2L/(2L/k) = k; joining identical rods keeps the material K.", "2k wrongly adds the conductivities; in series the resistances add, not the K values.", "k/2 halves K as if resistances averaged; K is intrinsic and unchanged by length.", "'None' is wrong — the result is exactly k, which is a listed option."], "sol": "1. Each R = L/(kA); series R_total = 2L/(kA). 2. K_eff = (2L)/(A·R_total) = 2L·kA/(A·2L) = k. 3. Check: K_eff = 2L/(L/k + L/k) = k. Same material ⇒ K unchanged. Answer: (a) k."},
+{"id": 72, "lec": "L-7", "blk": "What K depends on", "topic": "What K depends on", "src": "P17L7V1Q4", "t": 60, "q": "The coefficient of thermal conductivity K depends on:", "opts": ["temperature gradient", "area and length", "temperature difference", "nature of the material"], "ans": 3, "why": ["The gradient drives heat flow, but K is the constant multiplying it and is unchanged by the gradient.", "Area and length set the resistance R = d/(KA), not the material constant K itself.", "A temperature difference raises Q but leaves K fixed; it is a driving factor, not K.", "Correct: K is a material property — copper ≈385, glass ≈1, wood ≈0.1 W m⁻¹K⁻¹."], "sol": "1. Q/t = KAΔT/d; K is a fixed material constant. 2. Gradient, ΔT, area and length change Q or R, never K. 3. Tables list one K per material ⇒ K depends only on the nature of the material. Answer: (d)."},
+{"id": 73, "lec": "L-7", "blk": "Units of conductivity", "topic": "Units of thermal conductivity", "src": "P17L7V1Q5", "t": 60, "q": "Which of the following is the (calorie-based) unit of the coefficient of thermal conductivity?", "opts": ["Cal m⁻¹°C⁻¹s⁻¹", "Cal m⁻¹°C⁻¹", "Jm⁻¹°C⁻¹s⁻¹", "Cal m⁻¹s°C⁻¹"], "ans": 0, "why": ["Correct: K = (Q/t)d/(AΔT) needs cal, length⁻¹, s⁻¹ and °C⁻¹ — only this has all four.", "Missing s⁻¹: K is a per-second rate constant, so time must appear inverse.", "Uses Joule — that is the SI form, not the calorie-based unit asked for.", "Puts time as s in the numerator instead of s⁻¹; the rate factor is inverted."], "sol": "1. K = (Q/t)d/(AΔT). 2. Units: (cal·s⁻¹)(length)/(length²·°C) = cal·length⁻¹·s⁻¹·°C⁻¹. 3. Only (a) carries cal, length⁻¹, s⁻¹, °C⁻¹ with the right powers. Answer: (a)."},
+{"id": 74, "lec": "L-7", "blk": "Series resistances add", "topic": "Series thermal resistances add", "src": "P17L7V2Q1", "t": 90, "q": "Two rods with thermal resistances R₁ = 2 K/W and R₂ = 3 K/W are connected in series. The equivalent thermal resistance is:", "opts": ["1 K/W", "5 K/W", "6 K/W", "0.5 K/W"], "ans": 1, "why": ["1 K/W is R₂ − R₁; resistances are never subtracted in a series combination.", "Correct: series ⇒ R_eq = R₁ + R₂ = 2 + 3 = 5 K/W.", "6 K/W is the product R₁×R₂, not the sum; series adds, it does not multiply.", "0.5 K/W is a botched parallel-style figure; series must exceed the largest branch."], "sol": "1. Series ⇒ same heat current, drops add: ΔT = Q(R₁+R₂). 2. R_eq = R₁ + R₂ = 2 + 3 = 5 K/W. 3. A series result must exceed the largest branch (3). Answer: (b) 5 K/W."},
+{"id": 75, "lec": "L-7", "blk": "Thermal Ohm's law", "topic": "Heat current = ΔT / R", "src": "P17L7V2Q2", "t": 90, "q": "A rod has ends at T₁ = 100°C and T₂ = 50°C and thermal resistance R = 5 K/W. The heat current Q is:", "opts": ["10 W", "5 W", "15 W", "25 W"], "ans": 0, "why": ["Correct: Q = ΔT/R = (100−50)/5 = 50/5 = 10 W.", "5 W divides by an extra factor (or quotes R itself); ΔT/R = 50/5 = 10, not 5.", "15 W uses a wrong ΔT such as 75; the true drop is 50 K giving 10 W.", "25 W takes ΔT = 125 or multiplies wrongly; the drop is 50 K, so Q = 10 W."], "sol": "1. ΔT = T₁ − T₂ = 100 − 50 = 50 K (a difference is equal in °C and K). 2. Q = ΔT/R = 50/5 = 10 W. 3. Units: K/(K/W) = W. Answer: (a) 10 W."},
+{"id": 76, "lec": "L-7", "blk": "Parallel resistances", "topic": "Two equal resistances in parallel", "src": "P17L7V2Q3", "t": 90, "q": "Two rods, each of thermal resistance 4 K/W, are connected in parallel. The equivalent thermal resistance is:", "opts": ["8 K/W", "2 K/W", "1 K/W", "4 K/W"], "ans": 1, "why": ["8 K/W is 4 + 4, the series rule; a parallel result must be below either branch.", "Correct: 1/R_eq = 1/4 + 1/4 = 1/2 ⇒ R_eq = 2 K/W (= R/n = 4/2).", "1 K/W over-divides (R/n² = 4/4); only one factor of n applies, giving 2.", "4 K/W ignores the combination entirely, leaving a single branch value."], "sol": "1. Parallel ⇒ add conductances: 1/R_eq = 1/4 + 1/4 = 1/2 per K/W. 2. R_eq = 2 K/W. 3. Shortcut R/n = 4/2 = 2 K/W. Result is below each branch. Answer: (b) 2 K/W."},
+{"id": 77, "lec": "L-7", "blk": "Parallel resistances", "topic": "Parallel of unequal resistances", "src": "P17L7V2Q5", "t": 90, "q": "Two rods with thermal resistances 6 K/W and 3 K/W are connected in parallel. The equivalent thermal resistance is:", "opts": ["9 K/W", "2 K/W", "3 K/W", "1 K/W"], "ans": 1, "why": ["9 K/W is 6 + 3, the series sum; a parallel value must be below the smallest branch (3).", "Correct: 1/R = 1/6 + 1/3 = 1/2 ⇒ R = 2 K/W (= 6×3/(6+3) = 18/9).", "3 K/W just keeps one branch; the parallel equivalent must be less than 3.", "1 K/W over-reduces; product-over-sum gives 18/9 = 2, not 1."], "sol": "1. Same ends ⇒ parallel; add conductances: 1/R = 1/6 + 1/3 = 1/6 + 2/6 = 3/6 = 1/2. 2. R = 2 K/W. 3. Check: R = R₁R₂/(R₁+R₂) = 18/9 = 2. Answer: (b) 2 K/W."},
+{"id": 78, "lec": "L-8", "blk": "Kirchhoff's law", "topic": "Kirchhoff's law statement", "src": "P17L8VSuggQ1", "t": 90, "q": "Kirchhoff's law states that at a given temperature the ratio of emissive power to absorptive power is:", "opts": ["different for different surfaces", "equal to zero", "same for all surfaces", "dependent on surface area"], "ans": 2, "why": ["Opposite of the law: E/a is the same for every surface, not different per surface.", "Zero would mean no body emits; in fact E/a = E_black, a finite nonzero value.", "Correct: E/a = E_black for every surface at temperature T (good absorber = good emitter).", "The ratio is intensive (per unit area), so surface area cancels and never enters it."], "sol": "1. Kirchhoff: E/a = constant at temperature T. 2. For a black body a = 1, E = E_black ⇒ constant = E_black. 3. So E/a = E_black for all surfaces. Good absorber = good emitter. Answer: (c)."},
+{"id": 79, "lec": "L-8", "blk": "Stefan's law power", "topic": "Total power radiated", "src": "P17L8VSuggQ5", "t": 90, "q": "A black body (e = 1) of surface area 2 m² is held at 300 K. With σ = 5.67×10⁻⁸ W/m²K⁴, the total power radiated is:", "opts": ["916.74 W", "306.5 W", "459.2 W", "1800 W"], "ans": 0, "why": ["Correct: P = σAT⁴ = 5.67×10⁻⁸×2×(300)⁴ ≈ 918 W, nearest 916.74 W (rounding).", "306.5 W drops the area factor or mis-scales T⁴; the true value is ≈918 W.", "459.2 W uses A = 1 m² (half the area), giving about half the real power.", "1800 W has no basis in the T⁴ arithmetic; it roughly doubles the result."], "sol": "1. T⁴ = (300)⁴ = 8.1×10⁹ K⁴. 2. P = eσAT⁴ = 1×5.67×10⁻⁸×2×8.1×10⁹. 3. Group: 5.67×2×8.1 = 91.85; 10⁻⁸×10⁹ = 10. 4. P = 91.85×10 ≈ 918 W ≈ 916.74 W. Answer: (a)."},
+{"id": 80, "lec": "L-8", "blk": "Radiation & surfaces", "topic": "Why a thermos is polished", "src": "P17L8V1Q1", "t": 90, "q": "A thermos (vacuum) flask is polished/silvered mainly:", "opts": ["to make it attractive", "for shining", "to absorb all radiations from outside", "to reflect all radiations from outside"], "ans": 3, "why": ["Cosmetic, not physics; polishing serves a radiative purpose, not decoration.", "'Shining' just restates appearance; the real aim is cutting radiative heat transfer.", "Opposite of the truth: a polished surface is a poor absorber (high reflectance r).", "Correct: shiny ⇒ low a, low e, high r, so it reflects radiation and minimises heat loss."], "sol": "1. The vacuum stops conduction and convection; only radiation can cross. 2. a + r + t = 1; polished ⇒ high r ⇒ low a and low e (Kirchhoff). 3. The shiny wall reflects radiant heat back, minimising loss. Answer: (d)."},
+{"id": 81, "lec": "L-8", "blk": "Modes of heat transfer", "topic": "Heat transfer in weightlessness", "src": "P17L8V1Q2", "t": 90, "q": "If a liquid is heated in weightlessness, heat is transmitted through the liquid mainly by:", "opts": ["conduction", "convection", "radiation", "neither — a liquid cannot be heated in weightlessness"], "ans": 0, "why": ["Correct: buoyancy (ρVg) vanishes at g = 0 so no convection; molecular conduction carries the heat.", "Convection needs buoyancy-driven bulk motion, which requires gravity — absent here.", "Radiation does occur but is not the mode transmitting heat through the body of the liquid.", "False: a liquid is readily heated in weightlessness, relying on conduction."], "sol": "1. Convection needs a buoyant force = ρVg; at g = 0 it vanishes ⇒ no convection currents. 2. Conduction needs no bulk motion — molecular collisions pass energy at any g. 3. So heat moves through the liquid by conduction. Answer: (a)."},
+{"id": 82, "lec": "L-8", "blk": "Wien's law", "topic": "Human-body radiation", "src": "P17L8V1Q3", "t": 90, "q": "Which statement about the radiation emitted by the human body is true?", "opts": ["it is emitted only during the day", "it is emitted in the infrared region", "it is emitted in the ultraviolet region and so is not visible", "it is emitted in summer and absorbed in winter"], "ans": 1, "why": ["Radiation depends on temperature, not the time of day; the body emits continuously.", "Correct: λ_max = b/T = 2.9×10⁻³/310 ≈ 9.4 μm, which lies in the infrared.", "UV needs far shorter λ and much higher T; a 310 K body cannot emit UV.", "A warm body emits all year; it does not switch to absorbing in winter."], "sol": "1. Body temperature T ≈ 310 K. 2. Wien: λ_max = b/T = 2.9×10⁻³/310 ≈ 9.4 μm. 3. That is far beyond visible (0.4–0.7 μm) ⇒ infrared. Answer: (b)."},
+{"id": 83, "lec": "L-8", "blk": "All bodies radiate", "topic": "All bodies above 0 K radiate", "src": "P17L8V1Q4", "t": 90, "q": "Three bodies A, B, C are at −27°C, 0°C and 100°C. The body that does NOT radiate heat is:", "opts": ["A", "B", "C", "all the bodies radiate heat"], "ans": 3, "why": ["A is at 246 K, well above absolute zero, so it radiates (weakly) — not the exception.", "B at 0°C = 273 K, not absolute zero; it still radiates. The classic 0°C trap.", "C at 373 K radiates strongly; it is clearly not a non-radiator.", "Correct: E = eσAT⁴ = 0 only at T = 0 K; all three are above 0 K, so all radiate."], "sol": "1. Convert: A = 246 K, B = 273 K, C = 373 K. 2. E = eσAT⁴; E = 0 only if T = 0 K. 3. None is at 0 K ⇒ all radiate. 0°C = 273 K ≠ absolute zero. Answer: (d)."},
+{"id": 84, "lec": "L-8", "blk": "Stefan scaling", "topic": "Stefan law scaling", "src": "P17L8V1Q5", "t": 90, "q": "A black body at T K radiates energy at the rate P W/m². When the temperature falls to (T/3) K the radiated energy becomes:", "opts": ["P/84", "P/85", "P/83", "P/81"], "ans": 3, "why": ["P/84 is not a fourth power of 3; (1/3)⁴ = 1/81, not 1/84.", "P/85 is likewise not 3⁴; the Stefan factor is exactly 81.", "P/83 is not 3⁴ either; only 3⁴ = 81 applies.", "Correct: E ∝ T⁴ ⇒ E₂/E₁ = (1/3)⁴ = 1/81 ⇒ P/81."], "sol": "1. E = σT⁴ = P. 2. At T/3: E₂ = σ(T/3)⁴ = σT⁴(1/3)⁴. 3. E₂/E₁ = (1/3)⁴ = 1/81. 4. E₂ = P/81. Answer: (d)."},
+{"id": 85, "lec": "L-8", "blk": "Stefan percentage rise", "topic": "Percentage rise in radiation", "src": "P17L8V2Q1", "t": 90, "q": "If the absolute temperature of a hot body is raised by 5%, the radiated energy increases by about:", "opts": ["5%", "10%", "11.65%", "21.55%"], "ans": 3, "why": ["5% ignores the T⁴ law; radiated power rises far faster than temperature.", "10% doubles the temperature rise, but T⁴ gives roughly 4×, about 21.55%.", "11.65% is about (1.05)² − 1, using a square instead of a fourth power.", "Correct: E ∝ T⁴ ⇒ (1.05)⁴ = 1.2155 ⇒ a 21.55% increase."], "sol": "1. T₂/T₁ = 1.05. 2. E₂/E₁ = (1.05)⁴ = 1.2155. 3. Increase = 1.2155 − 1 = 0.2155 = 21.55%. First-order 4×5% = 20% confirms near (d). Answer: (d)."},
+{"id": 86, "lec": "L-8", "blk": "Equal-power spheres", "topic": "Equal power, different radii", "src": "P17L8V2Q2", "t": 90, "q": "Two spherical black bodies of radii r₁ and r₂ at surface temperatures T₁ and T₂ radiate the same power. Then r₁/r₂ equals:", "opts": ["(T₁/T₂)²", "(T₂/T₁)²", "(T₁/T₂)⁴", "(T₂/T₁)⁴"], "ans": 1, "why": ["(T₁/T₂)² puts the hotter body's T on top — wrong sense; the hotter sphere is smaller.", "Correct: r₁²T₁⁴ = r₂²T₂⁴ ⇒ r₁/r₂ = (T₂/T₁)².", "(T₁/T₂)⁴ forgets the square root that the r² area dependence requires.", "(T₂/T₁)⁴ also skips the square root of the (r₁/r₂)² relation."], "sol": "1. P = σ(4πr²)T⁴; equal ⇒ r₁²T₁⁴ = r₂²T₂⁴. 2. (r₁/r₂)² = (T₂/T₁)⁴. 3. Root: r₁/r₂ = (T₂/T₁)². Hotter ⇒ smaller r. Answer: (b)."},
+{"id": 87, "lec": "L-8", "blk": "Emissive power (radiance)", "topic": "Emissive power definition", "src": "P17L8V2Q5", "t": 90, "q": "A surface emits 100 J of energy in 4 s from an area of 2 m² into a solid angle of 5 sr. Its emissive power E (energy per unit area, per unit solid angle, per unit time) is:", "opts": ["1.5 W/m²·sr", "2.5 W/m²·sr", "5 W/m²·sr", "7.5 W/m²·sr"], "ans": 1, "why": ["1.5 drops a factor from the denominator; 100/40 = 2.5, not 1.5.", "Correct: E = 100/(2×5×4) = 100/40 = 2.5 W/m²·sr.", "5 omits the area factor: 100/(5×4) = 5 instead of also dividing by the 2 m².", "7.5 misuses the numbers; no combination of area, solid angle and time gives 7.5."], "sol": "1. E = ΔU/(ΔA·Δω·Δt). 2. Denominator = 2×5×4 = 40 m²·sr·s. 3. E = 100/40 = 2.5 W/m²·sr. Units J/(m²·sr·s) = W/m²·sr. Answer: (b)."},
+{"id": 88, "lec": "L-8", "blk": "Heat loss ∝ area", "topic": "Heat loss ∝ surface area", "src": "P17L8V3Q1", "t": 90, "q": "Two copper spheres of radii 60 mm and 120 mm sit in an enclosure, each 15°C above it. The ratio of their rates of heat loss is:", "opts": ["1 : 2", "1 : 4", "1 : 8", "1 : 16"], "ans": 1, "why": ["1:2 uses the radius itself; heat loss scales with area ∝ r², not with r.", "Correct: same e, T, T₀ ⇒ ratio = r₁²/r₂² = (60/120)² = 1:4.", "1:8 uses r³ (the volume/mass scaling), not the radiating area r².", "1:16 uses r⁴ as if from T⁴; the size dependence is area ∝ r², giving 1:4."], "sol": "1. dQ/dt = eσA(T⁴−T₀⁴), A = 4πr². 2. Same e, T, T₀ ⇒ ratio = r₁²/r₂². 3. = (60/120)² = (1/2)² = 1/4 ⇒ 1:4. Answer: (b)."},
+{"id": 89, "lec": "L-9", "blk": "Stefan–Boltzmann law", "topic": "Stefan–Boltzmann: P ∝ T⁴", "src": "P17L9VSuggQ1", "t": 90, "q": "According to the Stefan–Boltzmann law, the total power radiated by a body is proportional to:", "opts": ["Temperature T", "Square of temperature T²", "Cube of temperature T³", "Fourth power of temperature T⁴"], "ans": 3, "why": ["Wrong — linear T underestimates the dependence; Stefan's law carries the exponent 4, not 1.", "Wrong — T² is the slip of halving the exponent; emissive power goes as T⁴, not T².", "Wrong — T³ confuses the radiation law with a cube law; the correct Stefan exponent is 4.", "Correct — Stefan–Boltzmann gives P = σAeT⁴, so power ∝ T⁴ (absolute temperature)."], "sol": "1. Stefan–Boltzmann: emissive power per unit area of a black body = σT⁴. 2. Total power P = σAeT⁴ ⇒ P ∝ T⁴. 3. Doubling T multiplies the radiated power by 2⁴ = 16. Answer: (d) fourth power of temperature T⁴."},
+{"id": 90, "lec": "L-9", "blk": "Stefan + Wien combined", "topic": "Effect of doubling T (Stefan + Wien)", "src": "P17L9V1Q1", "t": 90, "q": "If the absolute temperature of the Sun is doubled, then:", "opts": ["emission of energy will be doubled", "emission of energy will become four times", "mostly ultraviolet radiation will be emitted", "mostly infrared radiation will be emitted"], "ans": 2, "why": ["Wrong — 'doubled' assumes E ∝ T; Stefan's law is E ∝ T⁴, so emission rises 2⁴ = 16 times.", "Wrong — 'four times' mistakes the exponent for 2 (E ∝ T²); the real factor is 2⁴ = 16.", "Correct — Wien: λ_m ∝ 1/T, so doubling T halves λ_m, shifting the peak into the ultraviolet.", "Wrong — infrared is the longer wavelength; heating shifts the peak to shorter λ (UV), not IR."], "sol": "1. Stefan: E ∝ T⁴ ⇒ doubling T gives 2⁴ = 16× emission, not 2× or 4×. 2. Wien: λ_m T = b ⇒ λ_m ∝ 1/T, so λ_m halves. 3. The peak moves to shorter wavelength → the ultraviolet. Answer: (c) mostly ultraviolet radiation."},
+{"id": 91, "lec": "L-9", "blk": "Cooling rate vs heat-loss rate", "topic": "Solid vs hollow sphere: rate of cooling", "src": "P17L9V1Q2", "t": 90, "q": "A solid sphere and a hollow sphere of the same material and same size are heated to the same temperature and allowed to cool in the same surroundings. If the temperature difference between each sphere and its surroundings is T, then:", "opts": ["the hollow sphere will cool at a faster rate for all values of T", "the solid sphere will cool at a faster rate for all values of T", "both spheres will cool at the same rate for all values of T", "both spheres will cool at the same rate only for small values of T"], "ans": 0, "why": ["Correct — same outer area ⇒ equal dQ/dt; rate of cooling dθ/dt = (dQ/dt)/(mc), and the hollow sphere's smaller mass makes dθ/dt larger for all T.", "Wrong — the solid sphere has the greater mass, so its dθ/dt is smaller; it cools slower, not faster.", "Wrong — this confuses equal rate of heat loss (dQ/dt) with rate of cooling; equal dQ/dt over unequal mass gives unequal dθ/dt.", "Wrong — the mass difference holds at every T, so the faster-cooling hollow sphere leads for all T, not only small T."], "sol": "⚠ Book key (c) is wrong: 'cool at a faster rate' means rate of temperature fall dθ/dt, not rate of heat loss dQ/dt. 1. Same material and size ⇒ equal surface area A and emissivity, so dQ/dt = σAe(T⁴−T₀⁴) is identical for both. 2. But dθ/dt = (dQ/dt)/(mc); the hollow sphere has the smaller mass m. 3. Smaller m ⇒ larger dθ/dt, and this holds for all values of T. Answer: (a) the hollow sphere cools at a faster rate for all T."},
+{"id": 92, "lec": "L-9", "blk": "Newton's law of cooling — use", "topic": "Lab use of Newton's law of cooling", "src": "P17L9V1Q3", "t": 60, "q": "Newton's law of cooling is used in the laboratory for the determination of the:", "opts": ["specific heat of gases", "latent heat of gases", "specific heat of liquids", "latent heat of liquids"], "ans": 2, "why": ["Wrong — the method of cooling is a liquid experiment; gases are not cooled in a calorimeter this way.", "Wrong — latent heat involves a phase change at constant temperature; cooling-curve timing measures specific heat, not latent heat.", "Correct — comparing the cooling curves of water and an unknown liquid in the same calorimeter yields the liquid's specific heat.", "Wrong — latent heat is found by mixing/phase-change methods; Newton's cooling gives specific heat, and of a liquid."], "sol": "1. Equal volumes of a known liquid (water) and the unknown cool in identical surroundings. 2. By Newton's law ms(dθ/dt) = k(θ − θ₀); at a common temperature the loss rate is the same. 3. Comparing times to cool through the same range gives the ratio of m·s ⇒ the unknown liquid's specific heat. Answer: (c) specific heat of liquids."},
+{"id": 93, "lec": "L-9", "blk": "Modes of heat transfer", "topic": "Why it is hotter above a fire", "src": "P17L9V1Q4", "t": 60, "q": "It is hotter for the same distance over the top of a fire than to the side of it, mainly because:", "opts": ["air conducts heat upwards", "heat is radiated upwards", "convection takes more heat upwards", "convection, conduction and radiation all contribute significantly to transferring heat upward"], "ans": 2, "why": ["Wrong — air is a poor conductor, and conduction has no preferred upward direction to explain the asymmetry.", "Wrong — radiation spreads equally in all directions, so it is the same above and to the side; it cannot cause the difference.", "Correct — heated air expands, becomes less dense and rises, carrying thermal energy upward by convection.", "Wrong — conduction and radiation do not single out the upward direction; the upward excess is mainly convective."], "sol": "1. Radiation is emitted equally sideways and upward, so it cannot explain why above is hotter. 2. Air conducts poorly and with no upward bias. 3. Heated air becomes less dense and rises ⇒ a convection current carries the heat upward. Answer: (c) convection takes more heat upwards."},
+{"id": 94, "lec": "L-9", "blk": "Radiation across vacuum", "topic": "Hot body in vacuum cools by radiation", "src": "P17L9V1Q5", "t": 60, "q": "Two bodies, one hot and one cold, are kept in a vacuum. What happens to the temperature of the hot body after some time?", "opts": ["remains the same", "increases due to radiation", "decreases due to radiation", "increases due to convection"], "ans": 2, "why": ["Wrong — the hot body emits more than it absorbs, so there is a net loss; its temperature cannot stay constant.", "Wrong — a hot body radiates a net outflow, so radiation cools it; it does not raise its temperature.", "Correct — radiation needs no medium; the hot body's net power σAe(T⁴−T₀⁴) is positive outward, so it cools.", "Wrong — a vacuum has no medium, so convection (and conduction) cannot occur at all."], "sol": "1. In vacuum conduction and convection are absent, so (d) is impossible. 2. Radiation still works; every body radiates. 3. For the hot body the net power = σAe(T⁴−T₀⁴) > 0 ⇒ it loses heat. Answer: (c) decreases due to radiation."},
+{"id": 95, "lec": "L-9", "blk": "Stefan's law — black body", "topic": "Stefan's law, straight substitution", "src": "P17L9V2Q1", "t": 90, "q": "Find the power radiated by a black body of surface area 2 m² at a temperature of 500 K. (σ = 5.67×10⁻⁸ W m⁻² K⁻⁴)", "opts": ["141.75 W", "7087.5 W", "710 W", "283.5 W"], "ans": 1, "why": ["Wrong — 141.75 W results from a mis-scaled T⁴ (a factor-of-50 error); the full σAT⁴ = 7087.5 W.", "Correct — P = σAT⁴ = 5.67×10⁻⁸ × 2 × 6.25×10¹⁰ = 7087.5 W.", "Wrong — ≈710 W is the answer divided by ten, a power-of-ten slip in T⁴ = 6.25×10¹⁰.", "Wrong — 283.5 W halves the area factor / mis-powers T; the full σAT⁴ gives 7087.5 W."], "sol": "1. Black body e = 1, so P = σAT⁴. 2. T⁴ = (500)⁴ = 6.25×10¹⁰ K⁴. 3. P = 5.67×10⁻⁸ × 2 × 6.25×10¹⁰ = 7087.5 W. Answer: (b) 7087.5 W."},
+{"id": 96, "lec": "L-9", "blk": "Grey-body emission", "topic": "Grey-body emission P = eσAT⁴", "src": "P17L9V2Q2", "t": 90, "q": "Calculate the rate of heat loss from an object of surface area 0.5 m², emissivity 0.6, at 300 K.", "opts": ["206 W", "206.25 W", "137.78 W", "220 W"], "ans": 2, "why": ["Wrong — 206 W omits or under-applies the emissivity factor; with e = 0.6 the loss is 137.78 W.", "Wrong — 206.25 W drops the emissivity 0.6 from eσAT⁴; including it gives 137.78 W.", "Correct — P = eσAT⁴ = 0.6 × 5.67×10⁻⁸ × 0.5 × 8.1×10⁹ = 137.78 W.", "Wrong — 220 W is a rounded black-body estimate that ignores e = 0.6; the grey-body value is 137.78 W."], "sol": "1. Grey body: P = eσAT⁴. 2. T⁴ = (300)⁴ = 8.1×10⁹ K⁴. 3. P = 0.6 × 5.67×10⁻⁸ × 0.5 × 8.1×10⁹ = 137.78 W. Answer: (c) 137.78 W."},
+{"id": 97, "lec": "L-9", "blk": "Convective cooling law", "topic": "Convective law P = hAΔT", "src": "P17L9V2Q3", "t": 90, "q": "Using Newton's convective law, find the rate of heat loss for area 1.5 m², heat-transfer coefficient 10 W m⁻² K⁻¹, and temperature difference (T − T₀) = 20 K.", "opts": ["200 W", "300 W", "100 W", "150 W"], "ans": 1, "why": ["Wrong — 200 W drops the area factor (10 × 20); the full hAΔT = 10 × 1.5 × 20 = 300 W.", "Correct — P = hAΔT = 10 × 1.5 × 20 = 300 W.", "Wrong — 100 W halves a factor in the product; 10 × 1.5 × 20 equals 300 W.", "Wrong — 150 W uses ΔT = 10 instead of 20 (or drops a factor of 2); the correct value is 300 W."], "sol": "1. Convective loss is linear: P = hA(T − T₀). 2. P = 10 × 1.5 × 20 = 300 W (no fourth powers here). Answer: (b) 300 W."},
+{"id": 98, "lec": "L-9", "blk": "Convective cooling law", "topic": "Convective heat loss P = hAΔT", "src": "P17L9V2Q5", "t": 90, "q": "Find the rate of heat loss by convection for heat-transfer coefficient 2 W m⁻² K⁻¹, area 1 m², and temperature difference (T − T₀) = 10 K.", "opts": ["20 W", "200 W", "100 W", "2 W"], "ans": 0, "why": ["Correct — P = hAΔT = 2 × 1 × 10 = 20 W.", "Wrong — 200 W multiplies by an extra factor of 10; hAΔT = 2 × 1 × 10 = 20 W.", "Wrong — 100 W uses h = 10 (or mis-reads the area); the correct product is 20 W.", "Wrong — 2 W omits the ΔT = 10 factor, leaving only hA; the full hAΔT = 20 W."], "sol": "1. Convective law: P = hA(T − T₀). 2. P = 2 × 1 × 10 = 20 W. Answer: (a) 20 W."},
+{"id": 99, "lec": "L-9", "blk": "Newton cooling — slowing", "topic": "Later 10° drop takes longer", "src": "P17L9V3Q1", "t": 60, "q": "A body cools from 70°C to 60°C in 8 minutes. The same body cools from 60°C to 50°C in:", "opts": ["8 minutes", "less than 8 minutes", "more than 8 minutes", "1, 2 or 3 depending on the specific heat of the body"], "ans": 2, "why": ["Wrong — equal 8 min assumes a constant rate, but Newton's rate falls as the excess temperature drops.", "Wrong — 'less than 8 min' needs a faster rate, but the lower interval cools more slowly, not faster.", "Correct — the 60→50 interval sits at a lower excess (θ − θ₀), so −dθ/dt is smaller and the 10° drop takes more than 8 minutes.", "Wrong — the qualitative result (slower at lower temperature) holds whatever the specific heat; it is not indeterminate."], "sol": "1. Newton: −dθ/dt ∝ (θ − θ₀). 2. The second interval (60→50) has a lower average temperature than the first (70→60), so a smaller excess over the room. 3. A smaller excess ⇒ a slower cooling rate ⇒ the same 10° drop takes more than 8 minutes. Answer: (c) more than 8 minutes."},
+{"id": 100, "lec": "L-10", "blk": "Solar constant", "topic": "Solar constant — definition", "src": "P17L10VSuggQ1", "t": 60, "q": "The solar constant represents:", "opts": ["total energy emitted by the Sun per second", "energy received per unit area per unit time at Earth's distance from the Sun", "temperature of the Sun's surface", "distance between the Earth and the Sun"], "ans": 1, "why": ["Wrong — total energy per second is the Sun's luminosity L ≈ 3.8×10²⁶ W, a power with no 'per unit area'.", "Correct — the solar constant is a flux, S = L/(4πd²) ≈ 1.4 kW/m², received per unit area at the Earth's orbit.", "Wrong — a temperature has units of kelvin, not W/m²; the solar constant is not the Sun's surface temperature.", "Wrong — a distance has units of metres; the solar constant is an energy flux, not the Earth–Sun separation."], "sol": "1. The solar constant has units W/m² — energy per unit area per unit time — so it is a flux, ruling out a temperature (c) and a distance (d). 2. The Sun's total output is its luminosity L (a power), not a flux, so (a) is wrong. 3. At the orbit, S = L/(4πd²) ≈ 1.4×10³ W/m². Answer: (b) energy received per unit area at Earth's distance."},
+{"id": 101, "lec": "L-10", "blk": "Planetary equilibrium temperature", "topic": "Planetary equilibrium temperature ∝ √R", "src": "P17L10VSuggQ4", "t": 90, "q": "If the Sun's surface temperature and mass stay constant but its radius doubles, the equilibrium temperature of a planet T_p would:", "opts": ["decrease by a factor of 2", "increase by a factor of √2", "increase by a factor of 2^(3/2)", "increase by a factor of 4"], "ans": 1, "why": ["Wrong — a larger Sun delivers more flux, so T_p rises, not falls; and T_p ∝ √R_s, not 1/R_s.", "Correct — the balance gives T_p⁴ = T_s⁴R_s²/(4d²), so T_p ∝ √R_s; doubling R_s multiplies T_p by √2.", "Wrong — 2^(3/2) needs T_p ∝ R_s^(3/2); only R_s² survives in T_p⁴, so the exponent is 1/2.", "Wrong — a factor of 4 assumes T_p ∝ R_s²; it is T_p⁴ that carries R_s², leaving T_p ∝ R_s^(1/2)."], "sol": "1. Flux at the orbit: F = σT_s⁴(R_s/d)². 2. Absorbed by the planet's disc: P_abs = πr_p²F. 3. Re-radiated over its whole surface: P_rad = 4πr_p²σT_p⁴. 4. Equate and cancel r_p: T_p⁴ = T_s⁴R_s²/(4d²) ⇒ T_p ∝ √R_s. 5. R_s → 2R_s gives T_p → √2·T_p; the Sun's mass never enters the radiation balance. Answer: (b) increase by a factor of √2."},
+{"id": 102, "lec": "L-10", "blk": "Conduction in metals", "topic": "Mechanism of thermal conduction in metals", "src": "P17L10V1Q1", "t": 60, "q": "Metals are good conductors of heat because:", "opts": ["they contain a large number of free electrons", "their atoms are relatively far apart", "their atoms collide frequently", "they have reflecting surfaces"], "ans": 0, "why": ["Correct — a dense sea of free electrons (~10²⁸ m⁻³) carries kinetic energy rapidly through the lattice, giving a large k.", "Wrong — wider atomic spacing would slow energy transfer, not speed it; spacing is not why k is high.", "Wrong — frequent collisions scatter the carriers and raise resistance; they reduce conduction, not enhance it.", "Wrong — reflecting surfaces affect radiation, not conduction; they do not move heat through the bulk."], "sol": "1. Conduction needs mobile carriers to pass kinetic energy along the solid. 2. Metals have a sea of free electrons not bound to any atom. 3. These fast electrons hand energy over large distances, so k (hence H = −kA dT/dx) is very large. Answer: (a) they contain a large number of free electrons."},
+{"id": 103, "lec": "L-10", "blk": "Steady state vs equilibrium", "topic": "Steady state — definition", "src": "P17L10V1Q2", "t": 60, "q": "Under steady state, the temperature of a body:", "opts": ["increases with time", "decreases with time", "does not change with time and is the same at all points of the body", "does not change with time but can be different at different points of the body"], "ans": 3, "why": ["Wrong — in the steady state ∂T/∂t = 0, so no point is heating up; the temperature is not increasing.", "Wrong — steady state means time-independent temperatures; nothing is falling with time either.", "Wrong — uniform temperature means no gradient and hence no heat flow; that is equilibrium, not a conducting steady state.", "Correct — ∂T/∂t = 0 everywhere, yet a fixed gradient dT/dx ≠ 0 persists, so heat keeps flowing from hot to cold."], "sol": "1. Steady state: ∂T/∂t = 0 at every point, so (a) and (b) are out. 2. Heat still flows hot→cold, which needs a temperature difference across the body. 3. So the temperature varies point to point (a gradient) while staying constant in time ⇒ option (d). 4. Equal temperature everywhere (c) means no flow — that is equilibrium. Answer: (d) constant in time but different at different points."},
+{"id": 104, "lec": "L-10", "blk": "Thermal conductivity is intrinsic", "topic": "Thermal conductivity is a material property", "src": "P17L10V1Q3", "t": 90, "q": "The coefficient of thermal conductivity of a metal depends on:", "opts": ["the temperature difference between the two sides", "the thickness of the metal plate", "the area of the plate", "none of the above factors"], "ans": 3, "why": ["Wrong — from k = Hℓ/(AΔT), changing ΔT changes H in the same proportion, leaving k unchanged.", "Wrong — doubling the thickness ℓ rescales H proportionally; k is defined so that ℓ divides out.", "Wrong — changing the area A rescales H proportionally, so k stays fixed; geometry does not set k.", "Correct — k is an intrinsic material property (set by free-electron density and bonding); geometry and ΔT cancel out of it."], "sol": "1. Define k from H = kAΔT/ℓ ⇒ k = Hℓ/(AΔT). 2. Changing ΔT, ℓ or A rescales H in the same proportion, so k is unchanged. 3. k is fixed by the substance's microstructure — copper always beats glass whatever the slab size. Answer: (d) none of the above factors."},
+{"id": 105, "lec": "L-10", "blk": "Kirchhoff: emitter = absorber", "topic": "Good emitter = rough black (Kirchhoff)", "src": "P17L10V1Q4", "t": 60, "q": "Four identical copper pieces are painted with different paints, heated to the same temperature and allowed to cool in a vacuum. Which one loses heat most rapidly?", "opts": ["painted rough white", "painted rough black", "painted shiny white", "painted shiny black"], "ans": 1, "why": ["Wrong — rough white is rougher than shiny, but white reflects more than black, so it is not the best emitter.", "Correct — a rough (matte) black surface has the highest emissivity e → 1, so by P = eσA(T⁴−T₀⁴) it radiates fastest.", "Wrong — shiny white reflects most and has the lowest e, so it emits least — the slowest, the opposite of the answer.", "Wrong — a shiny (polished) finish lowers e below that of a rough surface; the matte-black piece emits more."], "sol": "1. In vacuum only radiation removes heat, so the rate ∝ e (P = eσA(T⁴−T₀⁴), with T and A equal for all). 2. Kirchhoff: the best absorber is the best emitter; a rough black surface absorbs and emits most (e → 1). 3. A shiny white surface reflects, emitting least. Answer: (b) painted rough black."},
+{"id": 106, "lec": "L-10", "blk": "Order of thermal conductivity", "topic": "Order of thermal conductivity: Ag > Cu > Al", "src": "P17L10V1Q5", "t": 60, "q": "In which list does the thermal conductivity increase from left to right?", "opts": ["Al, Cu, Ag", "Ag, Cu, Al", "Cu, Ag, Al", "Al, Ag, Cu"], "ans": 0, "why": ["Correct — since k_Ag > k_Cu > k_Al, the increasing order (low→high) is Al, Cu, Ag.", "Wrong — Ag, Cu, Al is the decreasing order (high→low), the exact reverse of 'increasing'.", "Wrong — Cu, Ag, Al misplaces silver and aluminium; Ag has the highest k, it is not in the middle.", "Wrong — Al, Ag, Cu puts Cu above Ag, but silver has the highest k of the three."], "sol": "1. Standard ranking: k_Ag (≈429) is greater than k_Cu (≈385), which is greater than k_Al (≈205) W/m·K. 2. 'Increases from left to right' asks for lowest→highest. 3. That order is Al → Cu → Ag. Answer: (a) Al, Cu, Ag."},
+{"id": 107, "lec": "L-10", "blk": "Conduction H ∝ r²/ℓ", "topic": "Conduction: H ∝ r²/ℓ", "src": "P17L10V2Q1", "t": 90, "q": "Four rods of the same material have the lengths ℓ and radii r listed. For the same temperature difference across the ends in steady state, in which rod is the heat flow maximum?", "opts": ["ℓ = 50 cm, r = 0.5 cm", "ℓ = 100 cm, r = 1.0 cm", "ℓ = 75 cm, r = 1.5 cm", "ℓ = 100 cm, r = 2.0 cm"], "ans": 3, "why": ["Wrong — r²/ℓ = 0.5²/50 = 0.005, the smallest value; thin and not short enough, so H is least.", "Wrong — r²/ℓ = 1.0²/100 = 0.010; larger than (a) but far below (d)'s 0.040.", "Wrong — r²/ℓ = 1.5²/75 = 0.030; close, but rod (d) still wins with 0.040.", "Correct — r²/ℓ = 2.0²/100 = 0.040 is the largest, so H = kπr²ΔT/ℓ is maximum."], "sol": "1. Steady state: H = kπr²ΔT/ℓ; with k and ΔT common to all rods, H ∝ r²/ℓ. 2. (a) 0.5²/50 = 0.005; (b) 1.0²/100 = 0.010; (c) 1.5²/75 = 0.030; (d) 2.0²/100 = 0.040. 3. Largest r²/ℓ ⇒ largest H → rod (d); its radius, twice (b)'s, beats the equal length via r². Answer: (d) ℓ = 100 cm, r = 2 cm."},
+{"id": 108, "lec": "L-10", "blk": "Net radiation ∝ (T⁴ − t⁴)", "topic": "Net radiation to surroundings ∝ (T⁴ − t⁴)", "src": "P17L10V2Q2", "t": 60, "q": "A metal piece is heated to absolute temperature T; the surroundings are at absolute temperature t. The heat delivered to the surroundings by radiation is proportional to:", "opts": ["(T − t)⁴", "T⁴ − t⁴", "(T − t)^(1/4)", "T² − t²"], "ans": 1, "why": ["Wrong — (T − t)⁴ ≠ T⁴ − t⁴; you cannot take the 4th power outside a difference.", "Correct — the body emits σT⁴ and absorbs σt⁴, so the net delivered ∝ (T⁴ − t⁴).", "Wrong — the (1/4) power inverts Stefan's law; emission rises as the 4th power, not the fourth root.", "Wrong — T² − t² uses exponent 2; Stefan's law is a fourth-power law, not a square law."], "sol": "1. Power radiated by the hot body ∝ T⁴; power absorbed from the surroundings ∝ t⁴. 2. Net heat to the surroundings = σ(T⁴ − t⁴), so it is ∝ (T⁴ − t⁴). 3. Each temperature keeps its own exponent 4 — never fold them into (T − t)⁴. Answer: (b) T⁴ − t⁴."},
+{"id": 109, "lec": "L-10", "blk": "Newton cooling — equal steps", "topic": "Cooling slows as body nears surroundings", "src": "P17L10V2Q3", "t": 60, "q": "A bucket of hot water cools from 75°C to 70°C in T₁, from 70°C to 65°C in T₂, and from 65°C to 60°C in T₃. Then:", "opts": ["T₁ = T₂ = T₃", "T₁ &lt; T₂ &lt; T₃", "T₁ > T₂ > T₃", "T₁ &lt; T₂ > T₃"], "ans": 1, "why": ["Wrong — equal times need a constant rate, but Newton's rate falls as the water nears room temperature.", "Correct — each 5° drop is at a lower excess (θ − θ₀), so the rate falls and each step takes longer: T₁ &lt; T₂ &lt; T₃.", "Wrong — this reverses the trend; later intervals are slower, so the times grow, not shrink.", "Wrong — the rate decreases monotonically, so the times rise steadily; T₂ is not a maximum."], "sol": "1. Newton: −dθ/dt ∝ (θ − θ₀). 2. The equal 5° steps sit at falling average temperatures (72.5, 67.5, 62.5°C), so the excess shrinks. 3. A smaller excess ⇒ a slower rate ⇒ a longer time, so T₃ > T₂ > T₁. 4. Written as asked, T₁ &lt; T₂ &lt; T₃. Answer: (b) T₁ &lt; T₂ &lt; T₃."},
+{"id": 110, "lec": "L-10", "blk": "Stefan's fourth-power law", "topic": "Stefan–Boltzmann law E ∝ T⁴", "src": "P17L10V2Q4", "t": 60, "q": "A black body is at a temperature of 500 K. It emits energy at a rate which is proportional to:", "opts": ["500", "(500)²", "(500)⁴", "(500)³"], "ans": 2, "why": ["Wrong — the first power assumes E ∝ T; Stefan's law is E ∝ T⁴.", "Wrong — (500)² halves the exponent; emissive power goes as T⁴, not T².", "Correct — by Stefan's law E = σT⁴, so with T = 500 K the rate ∝ (500)⁴.", "Wrong — (500)³ is the common cube slip; the Stefan exponent is fixed at 4."], "sol": "1. Stefan's law: E = σT⁴ for a black body. 2. With T = 500 K, E ∝ (500)⁴. 3. The exponent is always 4, whatever the numerical temperature. Answer: (c) (500)⁴."},
+{"id": 111, "lec": "SB", "blk": "Latent heat & phase change", "topic": "Why vaporisation needs more heat than melting", "src": "P17SBV7Q9", "t": 90, "q": "Heating curve of 1 g ice: plateau B (melting, 62.7 → 396 J) and plateau D (boiling, 815 → 3070 J). The heat added in B is less than in D because:", "opts": ["water is a polar fluid", "water is a non-polar fluid", "average distance between two liquid molecules is much less than the distance between two gas molecules", "of hydrogen bonding present between water molecules"], "ans": 2, "why": ["True that water is polar, but polarity is present during BOTH melting and boiling, so it cannot explain why D needs more heat — not the distinguishing cause.", "False: water is strongly polar, not non-polar; and polarity is irrelevant to the B-versus-D difference in any case.", "Correct: melting barely changes spacing, but boiling pulls molecules from near-contact to about 10× apart, so far more work against attraction is done — L_v ≫ L_f.", "Hydrogen bonding is real in water but acts in both phase changes; like polarity it is common to B and D, so it is not the reason D needs more heat."], "sol": "1. Plateau B is melting: Q_B = 396 − 62.7 ≈ 333 J for 1 g. 2. Plateau D is boiling: Q_D = 3070 − 815 = 2255 ≈ 2260 J, about 7× larger. 3. At a plateau T is constant, so kinetic energy is fixed; all heat raises potential energy by separating molecules. 4. Melting only breaks the ordered lattice — spacing hardly changes. 5. Boiling increases spacing ~10× (volume grows ~1700×), so nearly all intermolecular attraction must be overcome, plus work against the atmosphere. 6. The much larger separation in gas versus liquid is the cause ⇒ option (c). Polarity (a) and H-bonding (d) act in both changes; (b) is false. Answer: (c)."},
+{"id": 112, "lec": "SB", "blk": "Reading a heating curve", "topic": "Ratio of latent heat of vaporisation to fusion", "src": "P17SBV7Q10", "t": 180, "q": "On the heating curve of 1 g ice, the melting plateau runs 62.7 J → 396 J and the boiling plateau runs 815 J → 3070 J. The ratio (latent heat of vaporisation)/(latent heat of fusion) of water is:", "opts": ["2260/360", "2260/396", "2260/3070", "2260/333"], "ans": 3, "why": ["Denominator 360 is neither plateau width; the fusion heat is L_f ≈ 333 J/g, so 360 is simply a wrong value for it.", "Uses 396 J, the reading at the END of the melting plateau, forgetting the 62.7 J already spent warming the ice — L_f is the width 396 − 62.7, not 396.", "3070 J is the end reading of the boiling plateau, not a latent heat; this puts a vaporisation end-value into the denominator.", "Correct: L_f = 396 − 62.7 ≈ 333 J/g and L_v = 3070 − 815 = 2255 ≈ 2260 J/g, so L_v/L_f = 2260/333 ≈ 6.8 (matches 540/80)."], "sol": "1. Latent heat = width of the plateau on the energy axis; mass cancels since both refer to the same 1 g. 2. Fusion: Q_f = 396 − 62.7 = 333.3 J ⇒ L_f ≈ 333 J/g. 3. Vaporisation: Q_v = 3070 − 815 = 2255 J ⇒ L_v ≈ 2260 J/g. 4. L_v/L_f = Q_v/Q_f = 2260/333 ≈ 6.8. 5. Cross-check in calories: 540/80 = 6.75 ✓. 6. So the ratio is 2260/333 ⇒ option (d). The trap is using 396 (the end reading) instead of the plateau width. Answer: (d) 2260/333."},
+{"id": 113, "lec": "SB", "blk": "Growth of ice on a lake", "topic": "Time intervals for equal ice thickness (t ∝ x²)", "src": "P17SBV8Q3", "t": 180, "q": "A lake starts freezing at t = 0 with outside temperature −θ°C. The time intervals for the ice thickness to grow 0→y, y→2y, 2y→3y, … are in the ratio:", "opts": ["1 : 2 : 3", "1 : 4 : 9", "1 : 3 : 5", "1 : 9 : 25"], "ans": 2, "why": ["1:2:3 would hold only if time were linear in thickness; but the latent heat must conduct through the growing slab, giving t ∝ x², not t ∝ x.", "1:4:9 is the ratio of TOTAL times from t = 0 to reach y, 2y, 3y (since t ∝ x²), not the successive intervals the question asks for.", "Correct: total times ∝ x² give 1:4:9, and the successive differences 1, 4−1, 9−4 = 1 : 3 : 5 (consecutive odd numbers).", "1:9:25 are the squares of odd numbers — an extra wrong step; it is neither the totals 1,4,9 nor their differences."], "sol": "1. Ice forms at the base (0°C); the latent heat released escapes upward through thickness x to air at −θ. 2. Freezing a layer dx: ρL·A dx = (KAθ/x) dt. 3. Separate: dt = (ρL/Kθ) x dx. 4. Integrate 0→x: t = ρL x²/(2Kθ) ⇒ t ∝ x². 5. Times to reach y, 2y, 3y are ∝ 1, 4, 9. 6. The intervals are the differences: 1, 4−1 = 3, 9−4 = 5 ⇒ 1 : 3 : 5. Trap: 1:4:9 is the cumulative time, not the interval; for t ∝ x² equal steps take odd-number ratios. Answer: (c) 1 : 3 : 5."},
+{"id": 114, "lec": "SB", "blk": "Combined cooling + conduction", "topic": "Exponential decay with added rate constants", "src": "P17SBV8Q6", "t": 180, "q": "Body P (heat capacity C, initially at T_1) loses heat to the atmosphere at T_A by Newton's law (constant K_1) and also along a rod (length L, area A, conductivity K) to a large body Q held at T_A. If P cools to T_2 in time t, then:", "opts": ["log[(T_2 − T_A)/(T_1 − T_A)] = −(K_1 + KA/LC)t", "log[(T_2 − T_A)/(T_1 − T_A)] = −(K_1 + (KA/LC)·t)", "log[(T_1 − T_A)/(T_2 − T_A)] = −(K_1 + (KA/LC)·t)", "log[(T_1 − T_A)/(T_2 − T_A)] = −(K_1 + KA/LC)t"], "ans": 0, "why": ["Correct: both losses ∝ (T − T_A), so rate constants add; integrating dT/(T−T_A) = −(K_1 + KA/LC) dt from T_1 to T_2 gives this, and the LHS is negative to match T_2 &lt; T_1.", "Here t multiplies only KA/LC, not K_1 — inconsistent, since both constants are per-second and both must be multiplied by the same t.", "Same error as (b): t multiplies one term only; and the ratio is inverted, so the LHS sign no longer matches the minus on the right.", "Ratio inverted: log[(T_1−T_A)/(T_2−T_A)] is POSITIVE while the right side is negative — a sign mismatch; it would need the minus dropped."], "sol": "1. Air loss: dT/dt = −K_1(T − T_A). 2. Rod loss: conduction current KA(T − T_A)/L, divided by C ⇒ −(KA/LC)(T − T_A). 3. Both ∝ (T − T_A), so add: dT/dt = −(K_1 + KA/LC)(T − T_A). 4. Separate and integrate T_1→T_2 over 0→t: log[(T_2 − T_A)/(T_1 − T_A)] = −(K_1 + KA/LC)t ⇒ option (a). 5. Sign check: T_2 &lt; T_1 ⇒ LHS negative = RHS negative ✓ (rejects d). 6. Units: K_1 and KA/LC are both s⁻¹, so t must multiply the whole bracket (rejects b and c). Answer: (a)."},
+{"id": 115, "lec": "SB", "blk": "Exact law of linear expansion", "topic": "Exponential expansion law when α varies", "src": "P17SBV8Q8", "t": 180, "q": "The coefficient of linear expansion is defined by dL = αL dT. A rod is heated from T_1 to T_2 with α possibly depending on temperature. The exact final length L_2 is:", "opts": ["L_2 = L_1[1 + α(T_2 − T_1)], valid under all conditions", "L_2 = L_1·e^(α(T_2 − T_1)), valid even when α varies with T", "L_2 = L_1·e^(∫α dT), the integral taken from T_1 to T_2", "L_2 = L_1 + α(T_2 − T_1)"], "ans": 2, "why": ["The linear form is only the first-order (small αΔT) approximation of the exponential, so the claim that it is valid 'under all conditions' is false.", "e^(α(T_2−T_1)) holds only when α is CONSTANT; the claim that it works even when α varies is wrong — then α must stay inside the integral.", "Correct: integrating dL/L = α dT gives ln(L_2/L_1) = ∫α dT, so L_2 = L_1·e^(∫α dT) — the general exact law for any α(T).", "Dimensionally impossible: α(T_2 − T_1) is a pure number being added to the length L_1; it should multiply L_1, not be added as a length."], "sol": "1. Definition: dL = αL dT ⇒ dL/L = α dT. 2. Integrate T_1→T_2 for a general α(T): ln(L_2/L_1) = ∫α dT ⇒ L_2 = L_1·e^(∫α dT) — option (c). 3. If α is constant the integral is α(T_2 − T_1): L_2 = L_1·e^(α(T_2−T_1)); so (b) is only the constant-α special case, not valid when α varies. 4. For small x = αΔT: e^x = 1 + x + x²/2 + … ≈ 1 + x ⇒ L_2 ≈ L_1[1 + αΔT], the familiar linear form — an approximation, so (a)'s 'all conditions' is false. 5. (d) adds a pure number to a length ⇒ dimensionally wrong. 6. The only exact, general relation is (c). Answer: (c)."},
+{"id": 116, "lec": "SB", "blk": "Temperature-dependent specific heat", "topic": "Heat to melt ice and warm it to final temperature", "src": "P17SBV8Q10", "t": 180, "q": "An ice cube of mass 0.1 kg at 0°C is dropped into an isolated container at 227°C whose specific heat is S = (100 + 0.02T) cal kg⁻¹ K⁻¹ (T in kelvin). The mixture settles at 27°C. Taking L_ice = 80 cal g⁻¹ and c_water = 1000 cal kg⁻¹ K⁻¹, the total heat gained by the ice (melting + warming) is:", "opts": ["8000 cal", "2700 cal", "10700 cal", "21600 cal"], "ans": 2, "why": ["8000 cal is only the latent heat to melt the 100 g of ice; it forgets the heat needed to warm the melt-water from 0°C up to 27°C.", "2700 cal is only the heat to warm the water from 0°C to 27°C; it omits the 8000 cal latent heat of melting the ice.", "Correct: melt 100 g × 80 = 8000 cal, then warm 0.1 kg × 1000 × 27 = 2700 cal, total = 10700 cal.", "21600 cal is the container's heat capacity PER kg (∫S dT from 300 to 500 K); it is the container side, not the ice's gain, and ignores the container mass."], "sol": "1. The ice gains heat in two stages: melt at 0°C, then warm the water to 27°C. 2. Melting: 0.1 kg = 100 g, × 80 cal/g = 8000 cal. 3. Warming: 0.1 × 1000 × (27 − 0) = 2700 cal. 4. Total heat gained = 8000 + 2700 = 10700 cal ⇒ option (c). 5. Cross-check via the container: it loses this same 10700 cal; per kg it gives ∫(100+0.02T)dT from 300 to 500 K = 100×200 + 0.01×(500²−300²) = 21600 cal/kg, so its mass ≈ 10700/21600 ≈ 0.5 kg (note T in kelvin, not °C). 6. The question asks only for the ice's gain = 10700 cal. Answer: (c)."},
+{"id": 117, "lec": "SB", "blk": "Steady-state node in a rod triangle", "topic": "Temperature of the free junction C", "src": "P17SBV9Q3", "t": 180, "q": "Three identical rods (same metal, same area) form a right isosceles triangle ABC, right-angled at B (so AB = BC). A is held at T and B at (√2)T; C is free. In steady state, T_C/T equals:", "opts": ["1/[2(√2 − 1)]", "3/(√2 + 1)", "1/[√3(√2 − 1)]", "1/(√2 + 1)"], "ans": 1, "why": ["≈1.207 — this is the exact midpoint of T and (√2)T, which would require BC = CA (equal rods); but CA = (√2)·BC, so C is not at the midpoint.", "Correct: heat in along BC = heat out along CA gives √2((√2)T − T_C) = T_C − T ⇒ 3T = T_C(1 + √2), so T_C/T = 3/(√2 + 1) ≈ 1.243.", "≈1.394 — arises from wrongly inserting √3 (or the AB rod) into the balance; rod AB does not touch node C and must not appear.", "0.414 — below T, impossible since C lies between T and (√2)T; it is 1/(√2+1) without the factor 3 from the node equation."], "sol": "1. Right angle at B, isosceles ⇒ AB = BC = a, hypotenuse CA = (√2)a. 2. C is free, so in steady state heat into C = heat out of C. 3. Current B→C: KA((√2)T − T_C)/a. 4. Current C→A: KA(T_C − T)/((√2)a). 5. Equate and cancel KA/a: √2((√2)T − T_C) = T_C − T ⇒ 2T − (√2)T_C = T_C − T. 6. 3T = T_C(1 + √2) ⇒ T_C/T = 3/(√2 + 1) = 3(√2 − 1) ≈ 1.243, which lies between 1 and 1.414 ✓. Rod AB carries its own current but is irrelevant to node C. Answer: (b)."},
+{"id": 118, "lec": "SB", "blk": "Black-body spectral curve", "topic": "Which wavelength band emits the most energy", "src": "P17SBV9Q7", "t": 180, "q": "A black body at 3000 K emits U_1 in the band 490–500 nm, U_2 in 990–1000 nm and U_3 in 1490–1500 nm (each band 10 nm wide). Wien's constant = 3 × 10⁶ nm·K. Which is correct?", "opts": ["U_1 > U_2", "U_3 > U_2", "U_2 > U_3", "U_1 = U_2 = U_3"], "ans": 2, "why": ["Wrong: 490–500 nm lies far on the short-wavelength side of the peak (1000 nm), where the curve is low, so U_1 &lt; U_2, not greater.", "Wrong: 1490–1500 nm is past the peak on the long-wavelength side, where the curve has fallen, so U_3 &lt; U_2.", "Correct: λ_m = b/T = 3×10⁶/3000 = 1000 nm, so the 990–1000 nm band sits at the peak and is tallest ⇒ U_2 is largest, hence U_2 > U_3.", "Wrong: the spectral curve is not flat, so equal-width bands at different wavelengths carry different energies; they cannot all be equal."], "sol": "1. Energy in a narrow band ≈ (spectral height) × (band width); all three bands are 10 nm wide, so only heights matter. 2. Wien's law: λ_m = b/T = 3×10⁶/3000 = 1000 nm. 3. Band 990–1000 nm sits right at the peak ⇒ U_2 is the maximum. 4. 490–500 nm is far left of the peak ⇒ U_1 &lt; U_2 (rejects a). 5. 1490–1500 nm is right of the peak ⇒ U_3 &lt; U_2 (rejects b). 6. Curve is not flat ⇒ the three cannot be equal (rejects d). Hence U_2 > U_3 ⇒ option (c). Answer: (c)."},
+{"id": 119, "lec": "SB", "blk": "Isothermal atmosphere", "topic": "Barometric pressure-height law", "src": "P17SBV9Q8", "t": 180, "q": "For an isothermal atmosphere (uniform temperature T; M = molar mass of air, R = universal gas constant, p_0 = pressure at mean sea level), the pressure p at height H above sea level is:", "opts": ["p = p_0", "p = p_0 − H(Mg/RT)", "p = p_0·e^(+(Mg/RT)H)", "p = p_0·e^(−(Mg/RT)H)"], "ans": 3, "why": ["Wrong: pressure cannot stay constant with height — each layer supports the weight of the air above it, so p must decrease as H rises.", "Dimensionally wrong: H(Mg/RT) is a pure number (the exponent) yet it is subtracted from a pressure; this is only the small-H linear approximation p ≈ p_0 − ρ_0gH.", "Wrong sign: a positive exponent makes p GROW with height, but pressure must fall, so the exponent has to be negative.", "Correct: dp = −ρg dh with ρ = pM/RT gives dp/p = −(Mg/RT) dh ⇒ p = p_0·e^(−(Mg/RT)H)."], "sol": "1. Hydrostatic balance of a thin layer: dp = −ρg dh. 2. Ideal-gas density: ρ = pM/(RT). 3. Substitute: dp = −(pMg/RT) dh ⇒ dp/p = −(Mg/RT) dh, with T constant. 4. Integrate h from 0 to H and p from p_0 to p: ln(p/p_0) = −MgH/(RT). 5. Exponentiate: p = p_0·e^(−(Mg/RT)H) ⇒ option (d). 6. Scale check: RT/(Mg) ≈ 8.3×300/(0.029×10) ≈ 8.6 km, a realistic scale height; for small H it reduces to p ≈ p_0 − ρ_0gH. Answer: (d)."}
+];
+
+/* ============================================================
+   ENGINE  v2 — one question at a time · soft per-question timer ·
+   downloadable result page.  Identical across chapters.
+   ============================================================ */
+const BY_ID = {}; QUIZ.forEach(q => BY_ID[q.id] = q);
+const LETTERS = ["A","B","C","D","E","F"];
+const DEFAULT_T = 90;                       // seconds, for a question with no t
+const CH_TITLE = document.querySelector("header.hero h1").textContent.trim();
+const CH_TAG   = CH_TITLE.split("·")[0].trim();
+const DONE_TITLE = "Chapter " + CH_TAG + " mastered";
+const FILE_TAG = (decodeURIComponent(location.pathname.split("/").pop() || "").replace(/\.html?$/i, "") || CH_TAG + "_Quiz").replace(/[^\w-]+/g, "");
+
+let selected = LECTURES.map(l => l.key);   // all lectures on by default
+let selIds   = [];                          // ids in the chosen lectures
+let round = 0, pool = [], order = {}, picked = {};
+let wrongIds = [], leftIds = [], attempts = {}, history = [];
+let cur = 0, spent = {}, roundSecs = 0, totalSecs = 0, log = [];
+let startedAt = null, autoSaved = false;
+
+function $(id){ return document.getElementById(id); }
+function show(scr){
+  ["intro","quiz","sub","review","done"].forEach(s => $("scr-"+s).classList.add("hide"));
+  $("scr-"+scr).classList.remove("hide");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function lecName(key){ const l = LECTURES.find(x => x.key === key); return l ? l.name : key; }
+function countIn(key){ return QUIZ.filter(q => q.lec === key).length; }
+function budget(q){ return q.t || DEFAULT_T; }
+function fmt(s){ s = Math.round(s || 0); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* ---------- lecture picker ---------- */
+function renderPicker(){
+  const box = $("lecPicker");
+  box.innerHTML = "";
+  LECTURES.forEach(l => {
+    const on = selected.indexOf(l.key) !== -1;
+    const lab = document.createElement("label");
+    lab.className = "lecpick" + (on ? " on" : "");
+    lab.id = "lp_" + l.key;
+    lab.onclick = function(e){ if (e.target.tagName !== "INPUT") { e.preventDefault(); } toggleLecture(l.key); };
+    lab.innerHTML = '<input type="checkbox" ' + (on ? "checked" : "") + '>' +
+      '<span><span class="nm">' + l.name + '</span><br><span class="ds">' + l.desc + '</span></span>' +
+      '<span class="ct">' + countIn(l.key) + ' Q</span>';
+    box.appendChild(lab);
+  });
+  const n = QUIZ.filter(q => selected.indexOf(q.lec) !== -1).length;
+  $("selCount").textContent = n + " question" + (n === 1 ? "" : "s") + " selected";
+  $("startBtn").disabled = (n === 0);
+}
+function toggleLecture(key){
+  const i = selected.indexOf(key);
+  if (i === -1) selected.push(key); else selected.splice(i, 1);
+  renderPicker();
+}
+function setAllLectures(on){
+  selected = on ? LECTURES.map(l => l.key) : [];
+  renderPicker();
+}
+
+/* ---------- rounds ---------- */
+function startQuiz(){
+  selIds = QUIZ.filter(q => selected.indexOf(q.lec) !== -1).map(q => q.id);
+  if (!selIds.length) return;
+  round = 0; pool = selIds.slice(); attempts = {}; history = []; log = [];
+  totalSecs = 0; startedAt = new Date(); autoSaved = false;
+  $("pSel").textContent = selIds.length;
+  examStart();
+  nextRound();
+}
+function backToIntro(){
+  examStop();
+  round = 0; pool = []; picked = {}; order = {}; spent = {};
+  wrongIds = []; leftIds = []; attempts = {}; history = []; log = [];
+  renderPicker();
+  show("intro");
+}
+
+function nextRound(){
+  round++;
+  pool.forEach(id => { attempts[id] = (attempts[id] || 0) + 1; });
+  renderPool();
+}
+
+function renderPool(){
+  picked = {}; order = {}; spent = {}; roundSecs = 0; cur = 0;
+  pool.forEach(id => { order[id] = shuffle(BY_ID[id].opts.map((_, k) => k)); });
+  $("pRound").textContent = round;
+  $("pCount").textContent = pool.length;
+  $("pTot").textContent = pool.length;
+  $("pMast").textContent = selIds.length - pool.length;
+  $("pSel").textContent = selIds.length;
+  $("pTime").textContent = "0:00";
+
+  // palette: one button per question, grouped by lecture
+  const pal = $("palette");
+  pal.innerHTML = "";
+  let grp = null, curLec = null;
+  pool.forEach((id, i) => {
+    const q = BY_ID[id];
+    if (q.lec !== curLec){
+      curLec = q.lec;
+      grp = document.createElement("div"); grp.className = "pgrp";
+      grp.innerHTML = '<span class="plab">' + q.lec + '</span>';
+      pal.appendChild(grp);
+    }
+    const b = document.createElement("button");
+    b.className = "pb"; b.id = "pb" + id; b.textContent = i + 1;
+    b.title = q.blk + " · " + q.topic;
+    b.onclick = function(){ showQ(i); };
+    grp.appendChild(b);
+  });
+  showQ(0);
+  updateProgress();
+  show("quiz");
+}
+
+function showQ(i){
+  if (i < 0 || i >= pool.length) return;
+  cur = i;
+  const id = pool[i], q = BY_ID[id];
+  let h = '<div class="sechead" style="margin-top:0">' + lecName(q.lec) + '</div>' +
+          '<div class="q" id="q' + id + '">' +
+          '<div class="qhead"><span class="qnum">Q' + (i + 1) + '</span>' +
+          '<span class="qlec">' + q.lec + '</span>' +
+          '<span class="qtopic">' + q.blk + ' · ' + q.topic + '</span>';
+  if (attempts[id] > 1) h += '<span class="qtopic">· attempt ' + attempts[id] + '</span>';
+  h += '<span class="clock" id="clock" title="time on this question / soft budget">0:00 / ' + fmt(budget(q)) + '</span>' +
+       '</div><div class="qtext">' + q.q + '</div>';
+  order[id].forEach((orig, k) => {
+    const on = picked[id] === orig;
+    h += '<label class="opt' + (on ? ' picked' : '') + '" id="o' + id + '_' + orig + '" onclick="pick(' + id + ',' + orig + ')">' +
+         '<input type="radio" name="q' + id + '"' + (on ? ' checked' : '') + '>' +
+         '<span class="lt">' + LETTERS[k] + '.</span>' +
+         '<span>' + q.opts[orig] + '</span></label>';
+  });
+  h += '</div>';
+  $("qcard").innerHTML = h;
+  $("pCur").textContent = i + 1;
+  $("prevBtn").disabled = (i === 0);
+  $("nextBtn").disabled = (i === pool.length - 1);
+  pool.forEach(x => { const b = $("pb" + x); if (b) b.classList.toggle("cur", x === id); });
+  paintClock();
+}
+
+function pick(id, orig){
+  dirty = true;
+  picked[id] = orig;
+  BY_ID[id].opts.forEach((_, k) => {
+    const el = $("o" + id + "_" + k);
+    if (el) el.classList.toggle("picked", k === orig);
+  });
+  const b = $("pb" + id); if (b) b.classList.add("ans");
+  updateProgress();
+}
+
+function updateProgress(){
+  const n = Object.keys(picked).length, left = pool.length - n;
+  $("pAns").textContent = n;
+  $("pBar").style.width = (pool.length ? (n / pool.length * 100) : 0) + "%";
+  $("submitHint").innerHTML = left
+    ? "<b>" + left + "</b> question" + (left === 1 ? "" : "s") + " still unanswered — unanswered counts as wrong and comes back in the next round."
+    : "Every question in this round has an answer. Submit to see your score and the review.";
+}
+
+/* ---------- soft timer: counts only while the question screen is up ---------- */
+function timerOn(){
+  return examActive && !examPaused && !$("scr-quiz").classList.contains("hide") && !isAway();
+}
+function tick(){
+  if (!timerOn()) return;
+  const id = pool[cur];
+  if (id === undefined) return;
+  spent[id] = (spent[id] || 0) + 1;
+  roundSecs++; totalSecs++;
+  $("pTime").textContent = fmt(roundSecs);
+  paintClock();
+}
+function paintClock(){
+  const id = pool[cur]; if (id === undefined) return;
+  const s = spent[id] || 0, b = budget(BY_ID[id]);
+  const c = $("clock"), card = $("q" + id), pb = $("pb" + id);
+  if (!c) return;
+  c.textContent = fmt(s) + " / " + fmt(b);
+  const over = s >= b, warn = !over && s >= 0.75 * b;
+  c.classList.toggle("warn", warn); c.classList.toggle("over", over);
+  if (card){ card.classList.toggle("warn", warn); card.classList.toggle("over", over); }
+  if (pb) pb.classList.toggle("over", over);
+}
+setInterval(tick, 1000);
+
+document.addEventListener("keydown", e => {
+  if ($("scr-quiz").classList.contains("hide") || examPaused) return;
+  if (e.key === "ArrowRight"){ showQ(cur + 1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft"){ showQ(cur - 1); e.preventDefault(); }
+  else if (/^[1-6]$/.test(e.key)){
+    const id = pool[cur]; if (id === undefined) return;
+    const orig = order[id][+e.key - 1];
+    if (orig !== undefined) pick(id, orig);
+  }
+});
+
+/* ---------- submit → review is compulsory ---------- */
+function submitRound(){
+  wrongIds = []; leftIds = [];
+  let right = 0, slow = 0;
+  pool.forEach(id => {
+    const q = BY_ID[id], secs = spent[id] || 0, b = budget(q);
+    const has = (id in picked), ok = has && picked[id] === q.ans;
+    if (!has) leftIds.push(id);
+    else if (ok) right++;
+    else wrongIds.push(id);
+    if (ok && secs > b) slow++;
+    log.push({ round: round, id: id, pick: has ? picked[id] : null, ok: ok,
+               secs: secs, budget: b, over: secs > b });
+  });
+
+  const missed = wrongIds.concat(leftIds);
+  history.push({ round: round, asked: pool.length, right: right,
+                 wrong: wrongIds.length, left: leftIds.length, secs: roundSecs, slow: slow });
+  pool = pool.filter(id => missed.indexOf(id) !== -1);
+
+  if (pool.length === 0){ finish(); return; }
+
+  $("subTitle").textContent = "Round " + round + " submitted";
+  $("subScore").textContent = right + " / " + history[history.length - 1].asked + " correct";
+  $("subDetail").innerHTML =
+    "<b>" + wrongIds.length + "</b> answered wrong · <b>" + leftIds.length + "</b> left blank · " +
+    "<b>" + (selIds.length - pool.length) + "/" + selIds.length + "</b> of the selection now mastered.<br>" +
+    "Round time <b>" + fmt(roundSecs) + "</b> · <b>" + slow + "</b> correct answer" + (slow === 1 ? "" : "s") +
+    " ran over the time budget.";
+  $("subBtn").textContent = "Review the " + pool.length + " missed question(s) →";
+  show("sub");
+}
+
+function showReview(){
+  $("rvRound").textContent = round;
+  $("rvHead").innerHTML = "Showing the <b>" + wrongIds.length + " wrong</b> and <b>" +
+    leftIds.length + " unanswered</b> question(s). For each one: why the correct option is correct, and why every other option is wrong.";
+  $("rvBtn").textContent = "Re-quiz these " + pool.length + " question(s) →";
+
+  const list = $("rvlist");
+  list.innerHTML = "";
+
+  // correct but over budget — no solutions, just the flag
+  const slowOnes = log.filter(e => e.round === round && e.ok && e.over);
+  if (slowOnes.length){
+    const d = document.createElement("div");
+    d.className = "banner";
+    let h = '<h2>⏱ Correct, but over time (' + slowOnes.length + ')</h2>' +
+            '<div style="font-size:.88rem;color:var(--muted)">Right answer, slow route. Worth a second look at the ⚡ shortcut before the exam.</div>';
+    slowOnes.forEach(e => {
+      const q = BY_ID[e.id];
+      h += '<div class="slowrow"><span class="qlec">' + q.lec + '</span> ' + q.blk + ' · ' + q.topic +
+           ' — <span class="tover">' + fmt(e.secs) + '</span> of ' + fmt(e.budget) + '</div>';
+    });
+    d.innerHTML = h;
+    list.appendChild(d);
+  }
+
+  wrongIds.concat(leftIds).forEach(id => {
+    const q = BY_ID[id];
+    const wasLeft = leftIds.indexOf(id) !== -1;
+    const secs = spent[id] || 0, b = budget(q);
+    const div = document.createElement("div");
+    div.className = "rv" + (wasLeft ? " left" : "");
+    let h = '<div class="qhead"><span class="tagbad' + (wasLeft ? ' tagleft' : '') + '">' +
+            (wasLeft ? 'Left blank' : 'Wrong') + '</span>' +
+            '<span class="qlec">' + q.lec + '</span>' +
+            '<span class="qtopic">' + q.blk + ' · ' + q.topic + '</span></div>' +
+            '<div class="qtext">' + q.q + '</div>' +
+            '<div class="yourans">Your answer: <b>' +
+            (wasLeft ? "— nothing selected —" : q.opts[picked[id]]) + '</b> · ⏱ ' +
+            (secs > b ? '<span class="tover">' + fmt(secs) + '</span>' : fmt(secs)) + ' of ' + fmt(b) + ' budget</div>';
+    order[id].forEach((orig, k) => {
+      const isAns = (orig === q.ans);
+      const isYours = (!wasLeft && picked[id] === orig);
+      h += '<div class="orow' + (isAns ? " correct" : (isYours ? " yours" : "")) + '">' +
+           '<span class="mark">' + (isAns ? "✓" : (isYours ? "✗" : "·")) + '</span>' +
+           '<span class="txt">' + LETTERS[k] + '. ' + q.opts[orig] + '</span>' +
+           (isAns ? ' <b style="color:var(--good);font-size:.8rem">CORRECT</b>' : '') +
+           (isYours ? ' <b style="color:var(--bad);font-size:.8rem">YOUR PICK</b>' : '') +
+           '<span class="why">' + q.why[orig] + '</span></div>';
+    });
+    h += '<div class="sol"><span class="h">Full working</span>' + q.sol + '</div>';
+    div.innerHTML = h;
+    list.appendChild(div);
+  });
+  show("review");
+}
+
+function finish(){
+  const names = selected.map(k => k).join(", ");
+  $("dnTitle").textContent = (selected.length === LECTURES.length)
+    ? DONE_TITLE : "Selection mastered";
+  $("dnLine").innerHTML = "All <b>" + selIds.length + "</b> question(s) across <b>" + names +
+    "</b> answered correctly, in <b>" + round + "</b> round(s) and <b>" + fmt(totalSecs) + "</b>.";
+  $("dnHist").innerHTML = historyTable() + '<p style="margin-top:10px">' + summaryLine() +
+    (leaveCount ? ' <b style="color:var(--bad)">Left the quiz ' + leaveCount + ' time(s).</b>' : '') +
+    '</p><p style="margin-top:6px">A result page has been downloaded for later review — keep it in <b>Quiz/Results/</b>.</p>';
+  examStop();
+  show("done");
+  if (!autoSaved){ autoSaved = true; downloadResult(); }
+}
+
+function historyTable(){
+  let t = '<table><tr><th>Round</th><th>Asked</th><th>Correct</th><th>Wrong</th><th>Blank</th><th>Time</th><th>Correct but slow</th></tr>';
+  history.forEach(h => {
+    t += '<tr><td>' + h.round + '</td><td>' + h.asked + '</td><td>' + h.right +
+         '</td><td>' + h.wrong + '</td><td>' + h.left + '</td><td>' + fmt(h.secs) + '</td><td>' + h.slow + '</td></tr>';
+  });
+  return t + '</table>';
+}
+function summaryLine(){
+  const repeats = Object.keys(attempts).filter(k => attempts[k] > 1).length;
+  const overAny = selIds.filter(id => log.some(e => e.id === id && e.over)).length;
+  return repeats + ' of the ' + selIds.length + ' questions needed more than one attempt; ' +
+         overAny + ' went over the time budget at least once.';
+}
+
+/* ============================================================
+   RESULT PAGE — self-contained HTML, downloaded for later review
+   ============================================================ */
+function buildResultHTML(){
+  const now = new Date();
+  const when = now.toLocaleString();
+  const done = pool.length === 0 && history.length > 0;
+  const lecs = selected.map(k => lecName(k)).join(" · ");
+  const idx = {}; selIds.forEach((id, i) => idx[id] = i + 1);
+  const byId = {}; log.forEach(e => { (byId[e.id] = byId[e.id] || []).push(e); });
+
+  let h = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+    '<title>' + esc(CH_TAG) + ' Quiz Result · ' + esc(when) + '</title>' +
+    '<style>' + document.querySelector("style").textContent +
+    '\n.rs table{width:100%;border-collapse:collapse;font-size:.85rem;margin:8px 0}' +
+    '.rs th,.rs td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}' +
+    '.rs th{background:var(--card2);color:var(--brand2)}' +
+    'tr.miss td{background:var(--bad-bg)} tr.slowq td:first-child{box-shadow:inset 4px 0 0 var(--warn)}' +
+    '.ok{color:var(--good);font-weight:700}.bad{color:var(--bad);font-weight:700}.ovr{color:var(--warn);font-weight:700}' +
+    '.tag{display:inline-block;font-size:.68rem;font-weight:800;border-radius:6px;padding:1px 7px;color:#fff;margin-left:6px}' +
+    '</style></head><body><div class="wrap rs">';
+
+  h += '<header class="hero"><p>ICAD · Chapter Mastery Quiz · result sheet</p><h1>' + CH_TITLE + '</h1>' +
+       '<p>' + esc(when) + ' · ' + (done ? '🏆 mastered' : '⏳ in progress — ' + pool.length + ' question(s) still open') +
+       ' · ' + selIds.length + ' questions · ' + round + ' round(s) · total time ' + fmt(totalSecs) + '</p>' +
+       '<p style="font-size:.82rem">Lectures: ' + lecs + '</p></header>';
+
+  h += '<div class="banner"><h2>Rounds</h2>' + historyTable() + '<p style="margin:8px 0 0;font-size:.9rem">' + summaryLine() +
+       (leaveCount ? ' Left the quiz ' + leaveCount + ' time(s).' : '') + '</p></div>';
+
+  // per-lecture summary
+  h += '<div class="banner"><h2>By lecture</h2><table><tr><th>Lecture</th><th>Q</th><th>Right first time</th><th>Over budget (any round)</th><th>Avg time, 1st attempt</th><th>Total time</th></tr>';
+  selected.forEach(k => {
+    const ids = selIds.filter(id => BY_ID[id].lec === k);
+    if (!ids.length) return;
+    let first = 0, over = 0, firstSecs = 0, tot = 0;
+    ids.forEach(id => {
+      const es = byId[id] || [];
+      if (es.length && es[0].ok) first++;
+      if (es.some(e => e.over)) over++;
+      if (es.length) firstSecs += es[0].secs;
+      es.forEach(e => tot += e.secs);
+    });
+    h += '<tr><td>' + lecName(k) + '</td><td>' + ids.length + '</td><td>' + first + ' / ' + ids.length +
+         ' (' + Math.round(100 * first / ids.length) + '%)</td><td>' + over + '</td><td>' +
+         fmt(ids.length ? firstSecs / ids.length : 0) + '</td><td>' + fmt(tot) + '</td></tr>';
+  });
+  h += '</table></div>';
+
+  // per-question table
+  h += '<div class="banner"><h2>Every question</h2><table><tr><th>#</th><th>Lecture · topic</th><th>Budget</th><th>Round by round</th><th>Status</th></tr>';
+  selIds.forEach(id => {
+    const q = BY_ID[id], es = byId[id] || [];
+    const missed = es.some(e => !e.ok), slow = es.some(e => e.ok && e.over);
+    const cells = es.map(e => 'R' + e.round + ' ' + (e.pick === null ? '<span class="bad">— blank</span>' : (e.ok ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>')) +
+                               ' ' + (e.over ? '<span class="ovr">' + fmt(e.secs) + '</span>' : fmt(e.secs))).join(' · ');
+    const last = es[es.length - 1];
+    const status = !es.length ? 'not reached' : (last.ok ? '<span class="ok">mastered</span>' : '<span class="bad">open</span>');
+    h += '<tr class="' + (missed ? 'miss ' : '') + (slow ? 'slowq' : '') + '"><td>' + idx[id] + '</td><td><span class="qlec">' + q.lec +
+         '</span> ' + q.blk + ' · ' + q.topic + '</td><td>' + fmt(budget(q)) + '</td><td>' + (cells || '—') + '</td><td>' + status + '</td></tr>';
+  });
+  h += '</table><p style="font-size:.8rem;color:var(--muted)">Red rows were missed at least once; an amber bar marks a correct answer that ran over its budget.</p></div>';
+
+  // full revision cards for everything missed at least once
+  const missedIds = selIds.filter(id => (byId[id] || []).some(e => !e.ok));
+  h += '<div class="banner mix"><h2>Revision sheet · ' + missedIds.length + ' question(s) missed at least once</h2>' +
+       '<div style="font-size:.9rem">Options are in the book order here. Every option carries its reason, followed by the full working.</div></div>';
+  missedIds.forEach(id => {
+    const q = BY_ID[id], es = byId[id] || [];
+    h += '<div class="rv"><div class="qhead"><span class="qnum">#' + idx[id] + '</span><span class="qlec">' + q.lec + '</span>' +
+         '<span class="qtopic">' + q.blk + ' · ' + q.topic + ' · budget ' + fmt(budget(q)) + '</span></div>' +
+         '<div class="qtext">' + q.q + '</div>' +
+         '<div class="yourans">' + es.map(e => 'Round ' + e.round + ': ' + (e.pick === null ? 'left blank' : (e.ok ? 'correct' : 'wrong')) + ' in ' + fmt(e.secs)).join(' · ') + '</div>';
+    q.opts.forEach((o, k) => {
+      const isAns = (k === q.ans);
+      const yours = es.filter(e => e.pick === k && !e.ok).map(e => 'R' + e.round);
+      h += '<div class="orow' + (isAns ? ' correct' : (yours.length ? ' yours' : '')) + '">' +
+           '<span class="mark">' + (isAns ? '✓' : (yours.length ? '✗' : '·')) + '</span>' +
+           '<span class="txt">' + LETTERS[k] + '. ' + o + '</span>' +
+           (isAns ? ' <b style="color:var(--good);font-size:.8rem">CORRECT</b>' : '') +
+           (yours.length ? ' <b style="color:var(--bad);font-size:.8rem">YOUR PICK ' + yours.join(', ') + '</b>' : '') +
+           '<span class="why">' + q.why[k] + '</span></div>';
+    });
+    h += '<div class="sol"><span class="h">Full working</span>' + q.sol + '</div></div>';
+  });
+
+  h += '<div class="foot">Generated by ' + esc(CH_TAG) + ' mastery quiz · ' + esc(when) +
+       ' · started ' + esc(startedAt ? startedAt.toLocaleString() : '—') + '</div></div></body></html>';
+  return h;
+}
+
+function downloadResult(){
+  if (!history.length && !Object.keys(picked).length){ return; }
+  const html = buildResultHTML();
+  const d = new Date(), p = n => ("0" + n).slice(-2);
+  const stamp = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  const name = "Result_" + FILE_TAG + "_" + stamp + ".html";   // Result_M8A_Quiz_20261104_183045.html
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+/* ============================================================
+   EXAM LOCK — fullscreen + leave detection
+   Always on. Leaving is only scored if they stay away longer than
+   LEAVE_GRACE_MS. First scored leave warns; every one after that
+   clears the current round. Mastered questions are never touched.
+   ============================================================ */
+const LEAVE_GRACE_MS = 5000;   // come back inside this and it never happened
+
+let examActive = false, examPaused = false, strikes = 0, leaveCount = 0;
+let fsOk = false, dirty = false, pendingLeave = null;
+
+function enterFullscreen(){
+  const el = document.documentElement;
+  if (!el.requestFullscreen) return;                 // unsupported: lock still works, minus fullscreen
+  el.requestFullscreen().then(() => { fsOk = true; }).catch(() => {});
+}
+function examStart(){
+  examActive = true; examPaused = false;
+  strikes = 0; leaveCount = 0; fsOk = false; dirty = false;
+  cancelLeave();
+  enterFullscreen();
+}
+function examStop(){
+  examActive = false; examPaused = false; dirty = false;
+  cancelLeave();
+  $("lockOverlay").classList.add("hide");
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+function restartRound(){ picked = {}; renderPool(); }
+
+/* The single source of truth for "they are not sitting the quiz right now".
+   Alt-Tabbing to another app leaves the tab VISIBLE but unfocused, so
+   document.hidden alone is not enough — hasFocus() is what catches it. */
+function isAway(){
+  return document.hidden || !document.hasFocus() || (fsOk && !document.fullscreenElement);
+}
+function reassess(){
+  if (!examActive || examPaused) return;
+  isAway() ? scheduleLeave() : cancelLeave();
+}
+
+/* away → start the clock. One Alt-Tab fires blur + visibilitychange +
+   fullscreenchange together; the pendingLeave guard collapses them into one. */
+function scheduleLeave(){
+  if (!examActive || examPaused || pendingLeave) return;
+  pendingLeave = setTimeout(commitLeave, LEAVE_GRACE_MS);
+}
+function cancelLeave(){
+  if (pendingLeave){ clearTimeout(pendingLeave); pendingLeave = null; }
+}
+function commitLeave(){
+  pendingLeave = null;
+  if (!examActive || examPaused) return;
+  if (!isAway()) return;              // came back without firing an event — no penalty
+  leaveCount++; strikes++;
+  examPaused = true;
+
+  // the round can only be cleared while the question screen is up — not mid-review
+  const onQuiz  = !$("scr-quiz").classList.contains("hide");
+  const penalty = strikes >= 2 && onQuiz;
+  if (penalty) restartRound();
+
+  $("lockIcon").innerHTML  = penalty ? "&#9940;" : "&#9888;";
+  $("lockTitle").textContent = penalty ? "This round has been restarted" : "You left the quiz";
+  $("lockMsg").innerHTML = penalty
+    ? "You left again, so <b>every answer in this round has been cleared</b> and you sit it again. Questions you had already mastered in earlier rounds are untouched."
+    : "This quiz is meant to be sat in one go, without leaving the window. <b>Leave again and this round restarts</b> \u2014 every answer in it is cleared and you sit it again.";
+  $("lockSub").textContent = "Times you have left: " + leaveCount;
+  $("lockOverlay").classList.remove("hide");
+}
+function resumeQuiz(){
+  $("lockOverlay").classList.add("hide");
+  examPaused = false;
+  cancelLeave();
+  enterFullscreen();
+}
+
+window.addEventListener("blur",  reassess);
+window.addEventListener("focus", reassess);
+document.addEventListener("visibilitychange", reassess);
+document.addEventListener("fullscreenchange", reassess);
+window.addEventListener("beforeunload", e => {
+  if (examActive && dirty){ e.preventDefault(); e.returnValue = ""; return ""; }
+});
+
+renderPicker();
+</script>
+</body>
+</html>

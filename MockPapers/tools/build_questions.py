@@ -20,7 +20,7 @@ FINAL = not SETN.isdigit()
 SRC   = "%s-%s.html" % (EXAM, SETN) if FINAL else "%s-Mock-Sets.html" % EXAM
 LABEL = "Final Set %s" % SETN.split("-")[-1] if FINAL else "Set %s" % SETN
 STEM_ = "%s-%s" % (EXAM, SETN if FINAL else "Set" + SETN)
-DATE = {"CAT8": "28-12-2026", "RT6": "14-12-2026", "CAT7": "30-11-2026", "RT5": "16-11-2026", "CAT6": "26-10-2026", "RT4": "12-10-2026", "CAT5": "28-09-2026", "RT3": "21-09-2026"}.get(EXAM, "")
+DATE = {"RT7": "11-01-2027", "CAT8": "28-12-2026", "RT6": "14-12-2026", "CAT7": "30-11-2026", "RT5": "16-11-2026", "CAT6": "26-10-2026", "RT4": "12-10-2026", "CAT5": "28-09-2026", "RT3": "21-09-2026"}.get(EXAM, "")
 NICE = EXAM.replace("RT", "RT-").replace("CAT", "CAT-")
 FIGDIR = os.path.join(MP, "figures")
 
@@ -60,6 +60,12 @@ KEY_FIX = {"M1L1V6Q3": "b ~ 1 radian",
 # i.e. opposing. With the figure now printed beside it the text would contradict the image, so
 # defer to the drawing. (The answer, kinetic friction = mu*m*g = 60 N, is unaffected either way.)
 STEM_REPLACE = {
+ # exponents flattened by extraction (RT-7 Finals, 2027-01-02); answers re-derived
+ "P12L5V4Q5": [(") 1/2", ")^(1/2)")],
+ "P12L4V6Q9": [("ω 0", "ω₀"), ("at 4", "at⁴"), ("at 5", "at⁵"), ("bt 4", "bt⁴")],
+ "P12L4V6Q8": [("s −2", "s⁻²")],
+ "P10SBVPYQQ12": [("h −1", "h⁻¹"), ("e −π/2", "e^(−π/2)")],
+ "M8BL3VSuggQ4": [("x n )", "xⁿ)")],
  "P7L2V5Q4": [("in the direction of motion", "as shown in the figure")],
  # our option (d) was transcribed as a^(log_a 3), which collapses to just 3; the book prints
  # a^(log_b 3). Verified against the page at 300 dpi.
@@ -229,6 +235,10 @@ def stem(code):
        glued expression such as f(2) is never mistaken for a leak."""
     s = STEM_FULL.get(code) or defrac(re.sub(r"\s+", " ", META[code].get("stem", "")).strip())
     s = re.sub(r"\*+([^*]+?)\*+", r"\1", s)
+    # provenance breadcrumb appended during past-ICAD checking ("🗂 In our earlier RT-3 mock · …") -
+    # data note, never part of the printed question (leaks into 15 past rows); same for the solution pages'
+    # "🎯 In our RT-6 mock" / "🔁 Repeat of RT-3 Q43" chips
+    s = re.sub(r"\s*(?:🗂|🎯|🔁|📝).*$", "", s, flags=re.S)
     s = EDITORIAL.sub("", s).strip()
     # a bare [12] left at the end is the extractor echoing the answer, not an interval
     s = re.sub(r"\s*\[\s*-?[\d.]+\s*\]\s*$", "", s).strip()
@@ -288,7 +298,7 @@ h3.part{font-size:8.6pt;margin:2.5mm 0 1mm;font-weight:700;letter-spacing:.03em;
 .qlist{column-count:2;column-gap:7mm}
 .q{break-inside:avoid;margin:0 0 2.2mm;display:flex;gap:1.6mm;font-size:9.3pt}
 .q .n{font-weight:700;min-width:5.2mm;text-align:right}
-.q .b{flex:1;min-width:0}
+.q .b{flex:1;min-width:0;overflow-wrap:anywhere}
 .fig{display:block;max-width:100%;max-height:42mm;width:auto;height:auto;margin:1mm 0 0}
 .tag{font-family:ui-monospace,Consolas,monospace;font-size:6.8pt;color:#666;
      letter-spacing:-.01em;white-space:nowrap}

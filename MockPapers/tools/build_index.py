@@ -36,10 +36,16 @@ def set_state(exam, n):
     return (os.path.basename(q), k if os.path.exists(os.path.join(MP, k)) else None, figs, noopt)
 
 EXAMS = [
+    ("RT-7",  "RT7",  "11-01-2027", "next",    "RT7-Mock-Sets.html",
+     [("RT7-PastICAD-Pack.html", "Past-ICAD revision pack - every in-syllabus question from the twelve real "
+                                 "ICAD papers that isn't in the 10 sets (622 Q, the ones you got wrong or "
+                                 "left blank first), each with its re-derived answer"),
+      ("RT7-Final-A.html", "Final Set A - your top-priority wrong/blank questions from Sets 1-10"),
+      ("RT7-Final-B.html", "Final Set B - the next tier of misses plus Final-A's, no repeats of A")]),
     ("RT-6",  "RT6",  "14-12-2026", "past",    "RT6-Mock-Sets.html",
      [("RT6-Final-A.html", "Final Set A - your top-priority wrong/blank questions from Sets 1-10"),
       ("RT6-Final-B.html", "Final Set B - the next tier of misses plus Final-A's, no repeats of A")]),
-    ("CAT-8", "CAT8", "28-12-2026", "next",    "CAT8-Mock-Sets.html",
+    ("CAT-8", "CAT8", "28-12-2026", "past",    "CAT8-Mock-Sets.html",
      [("CAT8-Strategy.html", "Strategy - what the 8 mocks show, the plan for the last day and for the exam"),
       ("CAT8-Top60-Must-Check.html", "Top 60 must-check - the 20 mistakes per subject that keep coming back in Sets 1-8"),
       ("CAT8-Final-A.html", "Final Set A - your top-priority wrong/blank questions from Sets 1-8"),

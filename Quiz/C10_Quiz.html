@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C-10 s-Block Elements — JEE Mastery Quiz</title>
+<style>
+  :root{
+    --bg:#0f1420; --card:#171e2e; --card2:#1e2739; --ink:#e8edf7; --muted:#9aa7bd;
+    --line:#2a3550; --brand:#5b8cff; --brand2:#7aa2ff; --accent:#25b06b;
+    --formula-bg:#12233a; --formula-line:#3a6ea5;
+    --bad:#e5484d; --bad-bg:#2a1416; --good:#25b06b; --good-bg:#10281b;
+    --warn:#e8a33d; --warn-bg:#2c2210; --chip:#243049; --sel:#1d2f55;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#eef1f7; --card:#ffffff; --card2:#f5f7fb; --ink:#141a27; --muted:#5c6880;
+      --line:#dde3ee; --brand:#2f6bff; --brand2:#2f6bff; --accent:#128a4f;
+      --formula-bg:#eaf1fb; --formula-line:#2f6bff;
+      --bad:#c8383c; --bad-bg:#fdeaeb; --good:#128a4f; --good-bg:#e6f6ec;
+      --warn:#b9791a; --warn-bg:#fdf4e3; --chip:#eef2fa; --sel:#e2ecff; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:900px;margin:0 auto;padding:22px 18px 90px}
+  header.hero{background:linear-gradient(135deg,#1a2a52,#12706a);border-radius:16px;padding:24px 26px;color:#eafff9}
+  header.hero h1{margin:.1rem 0;font-size:1.65rem}
+  header.hero p{margin:4px 0;opacity:.92;font-size:.9rem}
+
+  .bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:10px;padding:11px 2px;margin:14px 0 8px;flex-wrap:wrap}
+  .pill{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 13px;font-size:.8rem;font-weight:700;color:var(--muted)}
+  .pill b{color:var(--ink)}
+  .prog{flex:1 1 160px;height:8px;background:var(--chip);border-radius:999px;overflow:hidden;min-width:120px}
+  .prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+
+  .btn{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:999px;
+    padding:9px 20px;font-size:.9rem;font-weight:700;cursor:pointer}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.go{background:var(--accent);border-color:var(--accent)}
+  .btn.sm{padding:5px 14px;font-size:.8rem}
+  .btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+
+  /* lecture picker */
+  .lecpick{display:block;border:1px solid var(--line);background:var(--card2);border-radius:11px;
+    padding:11px 14px;margin:8px 0;cursor:pointer;display:flex;gap:11px;align-items:flex-start}
+  .lecpick:hover{border-color:var(--brand)}
+  .lecpick.on{background:var(--sel);border-color:var(--brand)}
+  .lecpick input{margin-top:6px;accent-color:var(--brand);flex:none;width:16px;height:16px}
+  .lecpick .nm{font-weight:700;font-size:.95rem}
+  .lecpick .ds{font-size:.82rem;color:var(--muted)}
+  .lecpick .ct{margin-left:auto;flex:none;font-size:.78rem;font-weight:800;color:var(--brand2);
+    background:var(--chip);border-radius:999px;padding:2px 10px;white-space:nowrap}
+
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0;scroll-margin-top:70px}
+  .q.unans{border-color:var(--warn)}
+  /* exam lock */
+  .lock{position:fixed;inset:0;z-index:9999;background:rgba(8,4,6,.975);display:flex;align-items:center;justify-content:center;padding:24px}
+  .lock.hide{display:none}
+  .lockbox{max-width:580px;text-align:center;background:var(--bad-bg);border:2px solid var(--bad);border-radius:14px;padding:30px 26px}
+  .lockicon{font-size:2.8rem;line-height:1}
+  .lockbox h2{margin:10px 0 10px;color:var(--bad);font-size:1.35rem}
+  .lockbox p{margin:0 0 12px;color:var(--ink);font-size:1rem;line-height:1.55}
+  .lockbox .locksub{color:var(--muted);font-size:.85rem;margin-bottom:16px}
+  .qhead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+  .qnum{font-weight:800;color:#fff;background:var(--brand);border-radius:7px;padding:2px 9px;font-size:.76rem}
+  .qlec{font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+  .qtopic{font-size:.76rem;color:var(--muted)}
+  .qtext{font-weight:600;margin:2px 0 12px;font-size:1rem}
+  .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--card2);
+    border-radius:10px;padding:9px 13px;margin:7px 0;cursor:pointer;font-size:.93rem}
+  .opt:hover{border-color:var(--brand)}
+  .opt.picked{background:var(--sel);border-color:var(--brand)}
+  .opt input{margin-top:5px;accent-color:var(--brand);flex:none}
+  .opt .lt{font-weight:800;color:var(--muted);flex:none;width:1.1em}
+  .opt.picked .lt{color:var(--brand2)}
+  .sechead{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;
+    color:var(--brand2);border-bottom:1px solid var(--line);padding:14px 0 6px;margin-top:20px}
+
+  .banner{border-radius:14px;padding:18px 20px;margin:16px 0;border:1px solid var(--line);background:var(--card)}
+  .banner h2{margin:0 0 6px;font-size:1.2rem}
+  .banner.ok{background:var(--good-bg);border-color:var(--good)}
+  .banner.mix{background:var(--warn-bg);border-color:var(--warn)}
+  .banner .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .score{font-size:2rem;font-weight:800;letter-spacing:-.02em}
+
+  .rv{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:14px;padding:16px 18px;margin:14px 0}
+  .rv.left{border-left-color:var(--warn)}
+  .tagbad{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    color:#fff;background:var(--bad);border-radius:6px;padding:2px 8px}
+  .tagleft{background:var(--warn)}
+  .orow{border:1px solid var(--line);border-radius:10px;padding:9px 13px;margin:7px 0;font-size:.92rem;background:var(--card2)}
+  .orow.correct{background:var(--good-bg);border-color:var(--good)}
+  .orow.yours{background:var(--bad-bg);border-color:var(--bad)}
+  .orow .mark{font-weight:800;margin-right:6px}
+  .orow.correct .mark{color:var(--good)} .orow.yours .mark{color:var(--bad)}
+  .orow .txt{font-weight:600}
+  .orow .why{display:block;margin-top:4px;font-size:.87rem;color:var(--muted);font-weight:400}
+  .orow.correct .why,.orow.yours .why{color:var(--ink);opacity:.88}
+  .sol{background:var(--formula-bg);border-left:4px solid var(--formula-line);border-radius:9px;padding:11px 15px;margin:11px 0 0;font-size:.9rem}
+  .sol .h{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--brand2);display:block;margin-bottom:4px}
+  .yourans{font-size:.85rem;color:var(--muted);margin:6px 0 10px}
+
+  .done{text-align:center;padding:40px 20px}
+  .done .big{font-size:3rem}
+  .hist{margin-top:16px;font-size:.85rem;color:var(--muted)}
+  .hist table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.85rem}
+  .hist th,.hist td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+  .hist th{background:var(--card2);color:var(--brand2)}
+  .foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:34px}
+  .hide{display:none}
+  sub,sup{line-height:0}
+  /* v2: palette · single-question view · soft timer */
+  .pal{display:flex;flex-wrap:wrap;gap:10px 18px;margin:10px 0 4px}
+  .pgrp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .plab{font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-right:3px}
+  .pb{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-weight:700;font-size:.8rem;cursor:pointer}
+  .pb:hover{border-color:var(--brand)}
+  .pb.ans{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+  .pb.cur{outline:2px solid var(--brand);outline-offset:1px;color:var(--ink)}
+  .pb.over{box-shadow:inset 0 -3px 0 var(--bad)}
+  .clock{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800;font-size:.82rem;border-radius:999px;padding:2px 11px;background:var(--chip);border:1px solid var(--line);color:var(--muted)}
+  .clock.warn,.q.warn{border-color:var(--warn)} .clock.warn{color:var(--warn);background:var(--warn-bg)}
+  .clock.over,.q.over{border-color:var(--bad)} .clock.over{color:var(--bad);background:var(--bad-bg)}
+  .nav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 14px;flex-wrap:wrap}
+  .nav .mid{font-size:.78rem;color:var(--muted)}
+  .slowrow{font-size:.88rem;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .tover{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p>ICAD · JEE Chemistry · Chapter Mastery Quiz</p>
+    <h1>C-10 · s-Block Elements</h1>
+    <p id="heroSub">Lectures L-1 to L-6 + Strong Box · 77 questions · pick the lectures you want, then loop until every answer is right.</p>
+  </header>
+
+  <!-- ================= INTRO ================= -->
+  <div id="scr-intro">
+    <div class="banner">
+      <h2>1 · Choose the lectures to be quizzed on</h2>
+      <div style="font-size:.88rem;color:var(--muted)">All lectures are selected by default — that quizzes the whole chapter.</div>
+      <div id="lecPicker" style="margin-top:10px"></div>
+      <div class="row">
+        <button class="btn ghost sm" onclick="setAllLectures(true)">Select all</button>
+        <button class="btn ghost sm" onclick="setAllLectures(false)">Clear all</button>
+        <span class="pill" id="selCount">77 questions selected</span>
+      </div>
+    </div>
+    <div class="banner mix">
+      <h2>2 · How the loop works</h2>
+      <ol style="margin:6px 0 0;padding-left:20px;font-size:.92rem">
+        <li>Answer every question in the round and hit <b>Submit</b>.</li>
+        <li>You then go to the <b>review</b> — this step is <b>compulsory</b>, there is no skip.</li>
+        <li>The review shows every question you got <b>wrong</b> or <b>left blank</b>, with why the right option is right <i>and</i> why each wrong option is wrong.</li>
+        <li>You are then <b>re-quizzed on exactly those questions</b>, options reshuffled.</li>
+        <li>This repeats until <b>every selected question is correct</b>.</li>
+        <li>Every question carries a <b>soft time budget</b> (1:00 recall &middot; 1:30 standard &middot; 3:00 calculation). The clock turns amber at 75% and red when over, but <b>never cuts you off</b> &mdash; slow-but-correct answers are flagged in the review.</li>
+        <li>When the chapter is mastered a <b>result page is downloaded</b> automatically (rounds, timings, every missed question with its working) &mdash; keep it in <code>Quiz/Results/</code>.</li>
+      </ol>
+      <div class="row"><button class="btn go" id="startBtn" onclick="startQuiz()">Start Quiz →</button></div>
+    </div>
+  </div>
+
+  <!-- ================= QUIZ ================= -->
+  <div id="scr-quiz" class="hide">
+    <div class="bar">
+      <span class="pill">Round <b id="pRound">1</b></span>
+      <span class="pill">Q <b id="pCur">1</b>/<b id="pCount">0</b></span>
+      <span class="pill">Answered <b id="pAns">0</b>/<b id="pTot">0</b></span>
+      <div class="prog"><i id="pBar"></i></div>
+      <span class="pill">Mastered <b id="pMast">0</b>/<b id="pSel">0</b></span>
+      <span class="pill">&#9201; Round <b id="pTime">0:00</b></span>
+    </div>
+    <div class="pal" id="palette"></div>
+    <div id="qcard"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prevBtn" onclick="showQ(cur-1)">&larr; Previous</button>
+      <span class="mid">&larr; &rarr; keys move between questions &middot; 1&ndash;4 picks an option &middot; the clock is a soft budget, it never cuts you off</span>
+      <button class="btn" id="nextBtn" onclick="showQ(cur+1)">Next &rarr;</button>
+    </div>
+    <div class="banner mix" id="submitBox">
+      <h2>Finished?</h2>
+      <div style="font-size:.92rem" id="submitHint"></div>
+      <div class="row"><button class="btn go" onclick="submitRound()">Submit answers</button></div>
+    </div>
+  </div>
+
+  <!-- ================= SUBMITTED (review is compulsory) ================= -->
+  <div id="scr-sub" class="hide">
+    <div class="banner mix">
+      <h2 id="subTitle">Round 1 submitted</h2>
+      <div class="score" id="subScore">—</div>
+      <div id="subDetail" style="font-size:.93rem;margin-top:4px"></div>
+      <div style="margin-top:14px;font-weight:700">Next step: the review. Work through it before the questions come back.</div>
+      <div class="row"><button class="btn go" id="subBtn" onclick="showReview()">Review the missed questions →</button></div>
+    </div>
+  </div>
+
+  <!-- ================= REVIEW ================= -->
+  <div id="scr-review" class="hide">
+    <div class="banner mix">
+      <h2>Review · Round <span id="rvRound">1</span></h2>
+      <div style="font-size:.93rem" id="rvHead"></div>
+    </div>
+    <div id="rvlist"></div>
+    <div class="banner mix">
+      <h2>Ready to try again?</h2>
+      <div style="font-size:.92rem">Only the questions above come back, with the options reshuffled.</div>
+      <div class="row"><button class="btn go" id="rvBtn" onclick="nextRound()">Re-quiz these questions →</button> <button class="btn ghost" onclick="downloadResult()">&#128229; Download result so far</button></div>
+    </div>
+  </div>
+
+  <!-- ================= DONE ================= -->
+  <div id="scr-done" class="hide">
+    <div class="banner ok done">
+      <div class="big">🏆</div>
+      <h2 id="dnTitle">Mastered</h2>
+      <div style="font-size:.95rem" id="dnLine"></div>
+      <div class="hist" id="dnHist"></div>
+      <div class="row" style="justify-content:center">
+        <button class="btn go" onclick="downloadResult()">&#128229; Download result page</button>
+        <button class="btn" onclick="backToIntro()">Choose different lectures</button>
+        <button class="btn ghost" onclick="backToIntro()">Restart</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">ICAD · C-10 s-Block Elements · mastery quiz built from lectures L-1 to L-6 (theory + solved examples) and the chapter Strong Box (selected single-answer Level-7 &amp; PYQs) · every answer re-derived, not transcribed.</div>
+</div>
+
+<div id="lockOverlay" class="lock hide">
+  <div class="lockbox">
+    <div class="lockicon" id="lockIcon">&#9888;</div>
+    <h2 id="lockTitle">You left the quiz</h2>
+    <p id="lockMsg"></p>
+    <p class="locksub" id="lockSub"></p>
+    <button class="btn go" onclick="resumeQuiz()">Return to the quiz</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   C-9 HYDROGEN — lecture units
+   ============================================================ */
+const LECTURES = [
+  {"key":"L-1","name":"L-1 · Introduction, Occurrence &amp; Anomalies","desc":"What makes an element s-block, the two families (ns<sup>1</sup> alkali, ns<sup>2</sup> alkaline earth), occurrence &amp; minerals, abundance, the Li–Mg and Be–Al diagonal relationships and the anomalies of lithium and beryllium."},
+  {"key":"L-2","name":"L-2 · Physical &amp; Atomic Properties","desc":"Trends in size, density, m.p./IE; the K-lighter-than-Na density anomaly; hydration and ionic mobility; flame colours; why only +1 / +2 states; comparison of alkaline earth with alkali metals."},
+  {"key":"L-3","name":"L-3 · Chemical Properties of Alkali Metals","desc":"Reducing nature and the aqueous lithium surprise, kinetics vs thermodynamics with water, action with air/water/H<sub>2</sub>, oxide→peroxide→superoxide, halogens and polyhalides, and the blue solution in liquid ammonia."},
+  {"key":"L-4","name":"L-4 · Oxides, Hydroxides, Halides &amp; Uses","desc":"Covalent character of lithium halides (Fajans), the oxide–anion size-matching rule, peroxide/superoxide hydrolysis, KO<sub>2</sub> in breathing apparatus, hydroxide base strength/solubility, insolubility of LiF and the uses of Li, Na, K."},
+  {"key":"L-5","name":"L-5 · Important Compounds, Cement &amp; Biology","desc":"NaOH (Castner–Kellner), Na<sub>2</sub>CO<sub>3</sub>/NaHCO<sub>3</sub> by the Solvay process, calcium compounds (CaO, Ca(OH)<sub>2</sub>, bleaching powder), Plaster of Paris, Portland cement phases, and the biological roles of Na, K, Mg, Ca."},
+  {"key":"L-6","name":"L-6 · Chemical Properties of Alkaline Earth Metals","desc":"Action of air and water, amphoteric BeO, basic-character and solubility/thermal-stability trends of oxides, hydroxides, carbonates and sulphates, covalent BeCl<sub>2</sub>/BeH<sub>2</sub>, nitrides/carbides/hydrides and reducing nature."},
+  {"key":"SB","name":"Strong Box · Level-7 &amp; Previous-Year Questions","desc":"Selected single-answer Level-7 problems and JEE Main 2022–2024 / JEE Advanced previous-year questions on the s-block (every answer independently re-derived)."},
+];
+
+const QUIZ = [
+  // ===================== L-1 =====================
+  {id:1, lec:"L-1", blk:"What is an s-block element", topic:"Valence configuration", t:60,
+    q:"Which valence-shell configurations define the s-block families?",
+    opts:["Alkali metals ns<sup>1</sup>, alkaline earth metals ns<sup>2</sup> (plus H and He)","Alkali metals ns<sup>2</sup>, alkaline earth metals ns<sup>1</sup>","Both families share ns<sup>2</sup>np<sup>1</sup>","Alkali metals (n-1)d<sup>1</sup>ns<sup>2</sup>, alkaline earth ns<sup>2</sup>"],
+    ans:0,
+    why:["Correct: the last electron enters the outermost s-subshell — ns<sup>1</sup> for group 1 (H + alkali metals), ns<sup>2</sup> for group 2 (He + alkaline earth metals).","Reversed: group 1 is ns<sup>1</sup> (one valence electron, +1) and group 2 is ns<sup>2</sup> (+2), not the other way round.","ns<sup>2</sup>np<sup>1</sup> is a p-block (group 13) configuration, not s-block at all.","An (n-1)d<sup>1</sup>ns<sup>2</sup> configuration describes a d-block (transition) element, not an alkali metal."],
+    sol:"An s-block element is one whose last electron enters the s-subshell of the outermost shell. Group 1 (alkali metals, plus hydrogen) is ns<sup>1</sup> and shows the +1 state; group 2 (alkaline earth metals, plus helium) is ns<sup>2</sup> and shows the +2 state."},
+  {id:2, lec:"L-1", blk:"The two families", topic:"Radioactive members", t:60,
+    q:"Which s-block elements are radioactive?",
+    opts:["Francium (group 1) and radium (group 2)","Lithium and beryllium","Caesium and barium","Sodium and calcium"],
+    ans:0,
+    why:["Correct: Fr is the radioactive alkali metal (t<sub>1/2</sub> &asymp; 21 min) and Ra is the radioactive alkaline earth metal (isolated by the Curies from pitchblende).","Li and Be are the small first members of their groups; they are anomalous but stable, not radioactive.","Cs and Ba are heavy but stable; it is the next members down, Fr and Ra, that are radioactive.","Na and Ca are among the most common, stable s-block elements."],
+    sol:"The last members of the two s-block groups are radioactive: francium (group 1) and radium (group 2). Radium was isolated by Pierre and Marie Curie from pitchblende; francium has a very short half-life of about 21 minutes."},
+  {id:3, lec:"L-1", blk:"Abundance", topic:"Most abundant alkali metal", t:60,
+    q:"Which is the most abundant alkali metal in the earth's crust?",
+    opts:["Sodium","Potassium","Lithium","Caesium"],
+    ans:0,
+    why:["Correct: Na (&asymp; 2.27%) is slightly more abundant than K (&asymp; 1.84%); these two are the common alkali metals.","Potassium (&asymp; 1.84%) is the second most abundant alkali metal, just below sodium.","Lithium is scarce in the crust, far less abundant than sodium or potassium.","Caesium is a rare, trace alkali metal, nowhere near sodium in abundance."],
+    sol:"In the earth's crust the two abundant alkali metals are sodium (about 2.27%) and potassium (about 1.84%), with Na slightly ahead. Li, Rb and Cs are comparatively scarce. (Among alkaline earth metals Ca 4.6% &gt; Mg 2.7% are the abundant ones.)"},
+  {id:4, lec:"L-1", blk:"Minerals", topic:"Carnallite", t:60,
+    q:"What is the formula of the double salt carnallite?",
+    opts:["KCl&middot;MgCl<sub>2</sub>&middot;6H<sub>2</sub>O","MgCO<sub>3</sub>&middot;CaCO<sub>3</sub>","CaSO<sub>4</sub>&middot;2H<sub>2</sub>O","3BeO&middot;Al<sub>2</sub>O<sub>3</sub>&middot;6SiO<sub>2</sub>"],
+    ans:0,
+    why:["Correct: carnallite is the hydrated double chloride KCl&middot;MgCl<sub>2</sub>&middot;6H<sub>2</sub>O, an ore of both potassium and magnesium.","This is dolomite, the double carbonate MgCO<sub>3</sub>&middot;CaCO<sub>3</sub>, not carnallite.","This is gypsum, CaSO<sub>4</sub>&middot;2H<sub>2</sub>O, a calcium mineral.","This is beryl, 3BeO&middot;Al<sub>2</sub>O<sub>3</sub>&middot;6SiO<sub>2</sub>, the chief ore of beryllium."],
+    sol:"Carnallite is the double salt KCl&middot;MgCl<sub>2</sub>&middot;6H<sub>2</sub>O. A double salt crystallises as a single compound but ionises completely into its component ions in solution. Dolomite (MgCO<sub>3</sub>&middot;CaCO<sub>3</sub>) is the other common s-block double salt."},
+  {id:5, lec:"L-1", blk:"Diagonal relationship", topic:"Cause of the resemblance", t:60,
+    q:"The diagonal relationship between Li and Mg (and between Be and Al) arises because the two elements have nearly the same:",
+    opts:["charge/size ratio (polarising power)","number of valence electrons","atomic mass","electronegativity difference from fluorine"],
+    ans:0,
+    why:["Correct: diagonally placed pairs have similar charge-to-radius ratios, so Li<sup>+</sup> and Mg<sup>2+</sup> (and Be<sup>2+</sup>, Al<sup>3+</sup>) polarise anions to a similar degree and behave alike.","They do not: Li has 1 valence electron, Mg has 2 — the resemblance is in spite of different valence-electron counts.","Atomic masses of a diagonal pair (Li 7, Mg 24) are quite different and are not the basis of the relationship.","The resemblance is about polarising power (charge/size), not any special electronegativity difference from fluorine."],
+    sol:"Moving one period down increases size while moving one group right increases charge; the two effects cancel diagonally, so Li<sup>+</sup> (r&asymp;0.60 &Aring;) and Mg<sup>2+</sup> (r&asymp;0.65 &Aring;) have almost the same polarising power (charge/size ratio). This shared charge density makes them form similar (partly covalent) compounds — the diagonal relationship."},
+  {id:6, lec:"L-1", blk:"Lithium anomaly", topic:"Root cause", t:60,
+    q:"The anomalous behaviour of lithium among the alkali metals is due chiefly to:",
+    opts:["its exceptionally small size and high charge/radius ratio","its high atomic mass","its incomplete d-subshell","its tendency to show variable oxidation states"],
+    ans:0,
+    why:["Correct: Li<sup>+</sup> is the smallest alkali-metal cation, giving the highest polarising power, which makes its compounds partly covalent and Li resemble Mg.","Lithium is in fact the lightest alkali metal; its anomaly is a size/charge-density effect, not a mass effect.","Lithium has no d-electrons at all (1s<sup>2</sup>2s<sup>1</sup>); a d-subshell is irrelevant here.","Like all alkali metals lithium shows only the +1 state; it does not have variable oxidation states."],
+    sol:"Lithium's anomaly traces to the very small size of Li and Li<sup>+</sup>, which gives it the highest charge/radius ratio (polarising power) in group 1. This is why Li forms only the monoxide and a nitride directly, its salts are hydrated and partly covalent, LiOH and Li<sub>2</sub>CO<sub>3</sub> decompose on heating, and Li resembles Mg diagonally."},
+  {id:7, lec:"L-1", blk:"Lithium anomaly", topic:"Direct nitride formation", t:60,
+    q:"Lithium is the only alkali metal that combines directly with nitrogen to form a nitride. Why?",
+    opts:["The small Li<sup>+</sup> ion can stabilise the small, highly charged N<sup>3-</sup> ion (high lattice energy)","Lithium is the most electronegative alkali metal","Nitrogen reacts only with very heavy metals","Only lithium has a vacant p-orbital to accept N<sup>3-</sup>"],
+    ans:0,
+    why:["Correct: a small cation paired with a small, triply charged anion gives a very high lattice energy, so only the tiny Li<sup>+</sup> can form a stable nitride, Li<sub>3</sub>N (cf. Mg<sub>3</sub>N<sub>2</sub> diagonally).","Electronegativity is not the point; it is the small-cation/small-anion lattice-energy match that stabilises the nitride.","Nitrogen combines with Li precisely because it is small and light, not because of heaviness.","The explanation is lattice energy, not any vacant p-orbital; ionic Li<sub>3</sub>N forms by electron transfer."],
+    sol:"N<sup>3-</sup> is a small ion carrying a high charge. Its salt is stable only if the cation is also small, giving a large lattice energy. Among group 1 only Li<sup>+</sup> is small enough, so lithium alone forms a nitride directly (Li<sub>3</sub>N) — mirrored by Mg<sub>3</sub>N<sub>2</sub> through the Li–Mg diagonal relationship."},
+  {id:8, lec:"L-1", blk:"Be–Al diagonal", topic:"Shared properties", t:60,
+    q:"Which behaviour is shared by beryllium and aluminium through their diagonal relationship?",
+    opts:["Both are rendered passive by concentrated HNO<sub>3</sub> and both dissolve in NaOH liberating H<sub>2</sub>","Both form only ionic, high-melting halides","Both give a bright flame colour","Neither forms a carbide"],
+    ans:0,
+    why:["Correct: both Be and Al are passivated by conc. HNO<sub>3</sub>, are amphoteric, and dissolve in alkali (Be + 2NaOH &rarr; Na<sub>2</sub>BeO<sub>2</sub> + H<sub>2</sub>; 2Al + 2NaOH + 2H<sub>2</sub>O &rarr; 2NaAlO<sub>2</sub> + 3H<sub>2</sub>).","Their halides (BeCl<sub>2</sub>, AlCl<sub>3</sub>) are covalent, not ionic high-melting solids.","Be gives no flame colour (high IE); aluminium too gives no characteristic flame colour.","Both do form carbides (Be<sub>2</sub>C, Al<sub>4</sub>C<sub>3</sub>) which give CH<sub>4</sub> on hydrolysis — a shared property, so 'neither forms a carbide' is false."],
+    sol:"Be and Al have almost equal polarising power (Be<sup>2+</sup> 2/31 &asymp; Al<sup>3+</sup> 3/52), so they behave alike: covalent compounds, passivation by conc. HNO<sub>3</sub>, amphoteric oxides/hydroxides, dissolution in NaOH with H<sub>2</sub> evolution, methanide carbides giving CH<sub>4</sub>, and stable fluoro-complexes (BeF<sub>4</sub><sup>2-</sup>, AlF<sub>6</sub><sup>3-</sup>)."},
+  {id:9, lec:"L-1", blk:"Lithium anomaly", topic:"Nitrate decomposition", t:90,
+    q:"On strong heating lithium nitrate behaves differently from the other alkali-metal nitrates. LiNO<sub>3</sub> decomposes to:",
+    opts:["Li<sub>2</sub>O + NO<sub>2</sub> + O<sub>2</sub>","LiNO<sub>2</sub> + O<sub>2</sub>","Li + NO<sub>2</sub> + O<sub>2</sub>","LiNO<sub>3</sub> is thermally stable and does not decompose"],
+    ans:0,
+    why:["Correct: like a heavy-metal nitrate, 4LiNO<sub>3</sub> &rarr; 2Li<sub>2</sub>O + 4NO<sub>2</sub> + O<sub>2</sub>, giving the oxide — the lithium anomaly.","LiNO<sub>2</sub> + O<sub>2</sub> is how the <b>other</b> alkali nitrates (NaNO<sub>3</sub>, KNO<sub>3</sub>) decompose; Li does not stop at the nitrite.","The metal itself is not liberated; the product is the oxide Li<sub>2</sub>O, not free Li.","Alkali nitrates all decompose on strong heating; LiNO<sub>3</sub> is not stable."],
+    sol:"Anomalous lithium follows the heavy-metal pattern: 4LiNO<sub>3</sub> &rarr; 2Li<sub>2</sub>O + 4NO<sub>2</sub> + O<sub>2</sub>, giving the oxide, NO<sub>2</sub> and O<sub>2</sub>. The other alkali-metal nitrates give only the nitrite and oxygen, e.g. 2NaNO<sub>3</sub> &rarr; 2NaNO<sub>2</sub> + O<sub>2</sub>."},
+  {id:10, lec:"L-1", blk:"Occurrence", topic:"Why not found free", t:60,
+    q:"Why do the alkali metals never occur in the free (native) state in nature?",
+    opts:["They have very low ionisation energies, so they are extremely reactive (strong reducing agents)","They are denser than the surrounding rock and sink","They are radioactive and decay quickly","Their compounds are all insoluble and precipitate them"],
+    ans:0,
+    why:["Correct: low IE makes alkali metals lose their ns<sup>1</sup> electron readily, so they are very reactive and are always found combined (as chlorides, nitrates, carbonates, etc.).","Most alkali metals are in fact very light (Li, Na, K are lighter than water); density is not why they are combined.","Except for francium the alkali metals are not radioactive; reactivity, not decay, keeps them combined.","Many alkali-metal salts (NaCl, KNO<sub>3</sub>) are highly soluble, so insolubility is not the reason."],
+    sol:"Alkali metals have the lowest ionisation energies in their periods, so they give up the single valence electron very easily and are powerful reducing agents. Being so reactive, they are never found free — only as minerals such as rock salt (NaCl), sylvine (KCl) and saltpetre (NaNO<sub>3</sub>)."},
+  {id:11, lec:"L-1", blk:"Beryllium anomaly", topic:"Amphoteric oxide", t:60,
+    q:"Which statement about beryllium's anomalous behaviour in group 2 is correct?",
+    opts:["BeO and Be(OH)<sub>2</sub> are amphoteric and Be does not liberate H<sub>2</sub> from acids","BeO is the most basic oxide of group 2","Be has the lowest ionisation energy of group 2","Be readily gives a brick-red flame colour"],
+    ans:0,
+    why:["Correct: Be is the small, covalent, least metallic group-2 member; BeO/Be(OH)<sub>2</sub> are amphoteric and Be is passivated so it does not give H<sub>2</sub> with acids readily.","BeO is the <b>least</b> basic (amphoteric) group-2 oxide; basicity rises BeO &lt; MgO &lt; CaO &lt; SrO &lt; BaO.","Be has the <b>highest</b> ionisation energy in group 2 (smallest size), not the lowest.","Be gives <b>no</b> flame colour at all; its electrons are too tightly held (brick-red is calcium)."],
+    sol:"Beryllium is the anomalous first member of group 2: smallest size and highest IE, mostly covalent compounds, amphoteric BeO and Be(OH)<sub>2</sub> (which dissolve in both acid and NaOH), no flame colour, and it does not liberate hydrogen easily from acids. These set it apart from the rest of its group and link it diagonally to aluminium."},
+
+  // ===================== L-2 =====================
+  {id:12, lec:"L-2", blk:"Trends in alkali metals", topic:"Highest melting point", t:60,
+    q:"Among the alkali metals, which has the highest melting point?",
+    opts:["Li","Cs","K","Na"],
+    ans:0,
+    why:["Correct: melting point falls down the group (weaker metallic bonding with the larger single valence electron), so Li (453.5 K) is highest.","Cs has the <b>lowest</b> melting point of the group (301.5 K), not the highest.","K lies in the middle of the falling trend; it is well below lithium.","Na is below lithium in the trend; Li melts highest."],
+    sol:"Each alkali metal has just one loosely held valence electron, so metallic bonding is weak and weakens further as size grows down the group. Hence melting point decreases Li &gt; Na &gt; K &gt; Rb &gt; Cs, and lithium has the highest melting point."},
+  {id:13, lec:"L-2", blk:"Density anomaly", topic:"K lighter than Na", t:60,
+    q:"Which pair shows the well-known density anomaly among the alkali metals?",
+    opts:["Potassium is less dense than sodium","Lithium is denser than caesium","Rubidium is less dense than sodium","Caesium is less dense than potassium"],
+    ans:0,
+    why:["Correct: although density generally rises down the group, K (0.86 g cm<sup>-3</sup>) is lighter than Na (0.97) — an anomaly due to the unusually large jump in atomic size at K.","Lithium (0.53) is the <b>lightest</b> alkali metal; caesium (1.87) is far denser.","Rubidium (1.53) is denser than sodium (0.97); the trend holds here.","Caesium (1.87) is the densest of these; it is far denser than potassium (0.86)."],
+    sol:"Density rises down group 1 overall (Li 0.53 &lt; Na 0.97 &lt; K 0.86 &lt; Rb 1.53 &lt; Cs 1.87), but the one reversal is that <b>K is less dense than Na</b>, because the atomic volume increases disproportionately from Na to K. Li, Na and K are all lighter than water."},
+  {id:14, lec:"L-2", blk:"Hydration & mobility", topic:"Ionic mobility order", t:90,
+    q:"What is the correct order of ionic mobility (conductance in water) of the alkali-metal ions?",
+    opts:["Cs<sup>+</sup> &gt; Rb<sup>+</sup> &gt; K<sup>+</sup> &gt; Na<sup>+</sup> &gt; Li<sup>+</sup>","Li<sup>+</sup> &gt; Na<sup>+</sup> &gt; K<sup>+</sup> &gt; Rb<sup>+</sup> &gt; Cs<sup>+</sup>","Na<sup>+</sup> &gt; K<sup>+</sup> &gt; Li<sup>+</sup> &gt; Rb<sup>+</sup> &gt; Cs<sup>+</sup>","All alkali-metal ions have equal mobility"],
+    ans:0,
+    why:["Correct: the smallest bare ion (Li<sup>+</sup>) is the most hydrated, so it is the bulkiest in solution and slowest; mobility therefore rises with bare-ion size, Cs<sup>+</sup> highest.","This is the order of <b>hydrated size</b>, which is the reverse of mobility — the most hydrated ion moves slowest.","Mobility follows bare-ion size monotonically; Na<sup>+</sup> is not the most mobile.","Mobility differs clearly because the degree of hydration differs with ion size."],
+    sol:"A smaller bare ion binds more water, so hydrated size is Li<sup>+</sup> &gt; Na<sup>+</sup> &gt; K<sup>+</sup> &gt; Rb<sup>+</sup> &gt; Cs<sup>+</sup>. The bulkier the hydrated ion, the slower it moves, so ionic mobility is the reverse: Cs<sup>+</sup> &gt; Rb<sup>+</sup> &gt; K<sup>+</sup> &gt; Na<sup>+</sup> &gt; Li<sup>+</sup>."},
+  {id:15, lec:"L-2", blk:"Hydration", topic:"Most hydrated ion", t:60,
+    q:"Which alkali-metal ion has the largest hydrated radius?",
+    opts:["Li<sup>+</sup>","Cs<sup>+</sup>","K<sup>+</sup>","Na<sup>+</sup>"],
+    ans:0,
+    why:["Correct: Li<sup>+</sup> is the smallest bare ion with the highest charge density, so it attracts the most water and has the largest hydrated radius.","Cs<sup>+</sup> is the largest bare ion but the <b>least</b> hydrated, so its hydrated radius is the smallest.","K<sup>+</sup> lies in the middle; it is less hydrated than Li<sup>+</sup>.","Na<sup>+</sup> is less hydrated than Li<sup>+</sup>; lithium binds the most water."],
+    sol:"Degree of hydration depends on charge density (charge/size). The tiny Li<sup>+</sup> has the highest charge density, binds the most water molecules, and so has the largest hydrated radius, in the order Li<sup>+</sup> &gt; Na<sup>+</sup> &gt; K<sup>+</sup> &gt; Rb<sup>+</sup> &gt; Cs<sup>+</sup>."},
+  {id:16, lec:"L-2", blk:"Flame colours", topic:"Identify the colour", t:60,
+    q:"Which flame colour is correctly matched to its metal?",
+    opts:["Ba — apple green","Na — violet","K — golden yellow","Ca — apple green"],
+    ans:0,
+    why:["Correct: barium imparts a characteristic apple-green colour to the flame.","Sodium gives a <b>golden-yellow</b> flame, not violet.","Potassium gives a <b>pale violet</b> flame; golden-yellow is sodium.","Calcium gives a <b>brick-red</b> flame; apple-green is barium."],
+    sol:"Standard s-block flame colours: Li crimson, Na golden-yellow, K pale violet, Rb/Cs violet; Ca brick-red, Sr crimson, Ba apple-green, Ra crimson. Be and Mg give no flame colour. Only the Ba — apple-green pairing here is correct."},
+  {id:17, lec:"L-2", blk:"Flame colours", topic:"No flame colour", t:60,
+    q:"Beryllium and magnesium do not impart any colour to the flame because:",
+    opts:["their high ionisation enthalpies mean the flame cannot excite their tightly held electrons","their electrons are already in excited states","they form volatile chlorides that escape the flame","they are radioactive and quench the flame"],
+    ans:0,
+    why:["Correct: Be and Mg are small with high IE, so their valence electrons are held too tightly to be excited by the relatively low energy of a Bunsen flame.","Their electrons are in the ground state; the flame simply cannot promote them.","Volatility of the chloride is irrelevant — the cause is that the flame energy is insufficient to excite the electrons.","Be and Mg are not radioactive; the reason is their high excitation energy."],
+    sol:"A flame colour arises when the flame promotes a valence electron to a higher level and it then emits visible light on falling back. In Be and Mg the electrons are held so tightly (high ionisation enthalpy, small size) that the flame's energy cannot excite them, so no characteristic colour appears."},
+  {id:18, lec:"L-2", blk:"Photoelectric effect", topic:"Caesium in photocells", t:60,
+    q:"Caesium is used in photoelectric cells because it has:",
+    opts:["the lowest ionisation enthalpy, so even low-energy light ejects its electron","the highest ionisation enthalpy of the alkali metals","the smallest atomic size","a half-filled p-subshell that is easily ionised"],
+    ans:0,
+    why:["Correct: Cs holds its ns<sup>1</sup> electron most loosely (lowest IE), so photons of even low energy eject it — ideal for a photocell.","Cs has the <b>lowest</b> IE of group 1, not the highest; that is precisely why it works in a photocell.","Cs has the <b>largest</b> atomic size in group 1; its large size is part of why the electron is loosely held.","Cs has no p-electrons in its valence shell (it is ns<sup>1</sup>); the easily ejected electron is the single s-electron."],
+    sol:"The photoelectric effect needs light able to eject the outer electron. Caesium, the largest alkali metal, has the lowest ionisation enthalpy, so even low-frequency (low-energy) light can knock out its ns<sup>1</sup> electron. That is why Cs (and K) are used in photocells."},
+  {id:19, lec:"L-2", blk:"Oxidation state", topic:"Why only +1", t:60,
+    q:"Alkali metals show only the +1 oxidation state because:",
+    opts:["the second ionisation enthalpy is extremely high (it would break a noble-gas core)","they have no electrons to lose beyond the first","the +2 ion would be too large","their hydration enthalpy forbids a +2 state"],
+    ans:0,
+    why:["Correct: after losing the ns<sup>1</sup> electron the ion has a stable noble-gas core, so removing a second electron demands a prohibitively large 2nd IE; the +1 state is the only one accessible.","They do have inner-shell electrons, but removing one after M<sup>+</sup> means breaking the noble-gas core, which is why it does not happen.","Ion size is not the controlling factor; the enormous 2nd ionisation enthalpy is.","Hydration would actually favour a higher charge; it is the 2nd IE that makes +2 impossible."],
+    sol:"Losing the single ns<sup>1</sup> electron gives M<sup>+</sup> with a noble-gas configuration. The second ionisation enthalpy, which would have to remove an electron from this very stable core, is so large that no chemical reaction can supply it. Hence alkali metals exist only as +1."},
+  {id:20, lec:"L-2", blk:"Comparison with alkali", topic:"Harder and denser", t:60,
+    q:"Why are the alkaline earth metals harder, denser and higher-melting than the alkali metals of the same period?",
+    opts:["they have two valence electrons, giving stronger metallic bonding","they have larger atoms","they have lower nuclear charge","their metallic lattices are held by hydrogen bonds"],
+    ans:0,
+    why:["Correct: with two ns<sup>2</sup> electrons per atom and smaller size, group-2 metals have stronger, more tightly packed metallic bonding than the one-electron alkali metals.","Group-2 atoms are actually <b>smaller</b> than the neighbouring alkali metal, which contributes to the stronger bonding.","Group-2 elements have <b>higher</b> effective nuclear charge than the alkali metal of the same period.","Metallic lattices are held by delocalised electrons, not hydrogen bonds."],
+    sol:"An alkaline earth metal contributes two electrons to the electron sea and is smaller (higher nuclear charge) than the alkali metal in its period. The stronger, more compact metallic bonding makes it harder, denser and higher-melting, though the trends within group 2 are irregular because of differing crystal structures."},
+  {id:21, lec:"L-2", blk:"Group-2 trends", topic:"Melting-point order", t:90,
+    q:"Using the data in the chapter, the decreasing order of melting point for Be, Mg, Ca, Sr is:",
+    opts:["Be &gt; Ca &gt; Sr &gt; Mg","Be &gt; Mg &gt; Ca &gt; Sr","Sr &gt; Ca &gt; Mg &gt; Be","Ca &gt; Be &gt; Sr &gt; Mg"],
+    ans:0,
+    why:["Correct: m.p. values are Be 1560 K, Ca 1124 K, Sr 1062 K, Mg 924 K, so the order is Be &gt; Ca &gt; Sr &gt; Mg.","Mg (924 K) is the <b>lowest</b> of the four, not second; the group-2 m.p. trend is irregular, not smoothly decreasing.","This reverses the order; Be has the highest melting point (1560 K), not the lowest.","Be (1560 K), not Ca (1124 K), has the highest melting point."],
+    sol:"Group-2 melting points do not fall smoothly because the metals adopt different crystal structures. The chapter's data give Be 1560 &gt; Ca 1124 &gt; Sr 1062 &gt; Mg 924 (K). So among these four the order is Be &gt; Ca &gt; Sr &gt; Mg, with magnesium lowest."},
+  {id:22, lec:"L-2", blk:"Hydration", topic:"Mg vs Na hydration", t:60,
+    q:"Why is Mg<sup>2+</sup> much more extensively hydrated than Na<sup>+</sup>?",
+    opts:["Mg<sup>2+</sup> is smaller and carries twice the charge, so it has a much higher charge density","Na<sup>+</sup> is radioactive and repels water","Mg<sup>2+</sup> has a vacant d-orbital that bonds water","Na<sup>+</sup> forms covalent bonds with water instead"],
+    ans:0,
+    why:["Correct: hydration depends on charge density (charge/size); Mg<sup>2+</sup> is smaller than Na<sup>+</sup> and doubly charged, so it attracts far more water (hence MgCl<sub>2</sub>&middot;6H<sub>2</sub>O but anhydrous NaCl).","Na<sup>+</sup> is not radioactive; it hydrates, just less strongly than Mg<sup>2+</sup>.","The effect is electrostatic charge density, not d-orbital bonding (Mg<sup>2+</sup> has no valence d-electrons involved).","Ion–water attraction is ion–dipole (electrostatic), not covalent, for both ions."],
+    sol:"The strength of hydration is set by the ion's charge density, i.e. charge divided by size. Mg<sup>2+</sup> is both smaller than Na<sup>+</sup> and carries a +2 charge, so its charge density is far higher and it binds many more water molecules. This is why group-2 chlorides crystallise as hydrates while NaCl and KCl are anhydrous."},
+
+  // ===================== L-3 =====================
+  {id:23, lec:"L-3", blk:"Reducing nature", topic:"Strongest in solution", t:60,
+    q:"In aqueous solution the strongest reducing agent among the alkali metals is:",
+    opts:["Li (most negative reduction potential)","Cs (lowest ionisation energy)","Na","K"],
+    ans:0,
+    why:["Correct: despite its high IE, Li<sup>+</sup> has a very large hydration enthalpy (-506 kJ mol<sup>-1</sup>), giving the most negative E&deg; (-3.04 V) and the strongest aqueous reducing power.","Cs has the lowest IE and is the strongest reducer in the <b>gas phase</b>, but in solution hydration makes Li the strongest.","Na is a strong reducer but its E&deg; (-2.71 V) is less negative than lithium's.","K's E&deg; (-2.93 V) is less negative than lithium's, so it is a weaker aqueous reducing agent."],
+    sol:"Aqueous reducing strength follows the standard oxidation potential, which includes sublimation, ionisation and hydration. Lithium's exceptionally exothermic hydration enthalpy (small Li<sup>+</sup>) more than repays its high IE, giving the most negative reduction potential (E&deg; = -3.04 V). Hence Li is the strongest reducing agent in solution."},
+  {id:24, lec:"L-3", blk:"Reducing nature", topic:"Gas-phase order", t:60,
+    q:"In the free (gaseous) state, the reducing power of the alkali metals increases in the order:",
+    opts:["Li &lt; Na &lt; K &lt; Rb &lt; Cs","Cs &lt; Rb &lt; K &lt; Na &lt; Li","Na &lt; Li &lt; K &lt; Cs &lt; Rb","all are equal in the gas phase"],
+    ans:0,
+    why:["Correct: gas-phase reducing power is governed by ionisation energy, which falls down the group, so reducing power rises Li &lt; Na &lt; K &lt; Rb &lt; Cs.","This is the order of ionisation energy (and of aqueous reducing power, where Li is strongest), the reverse of the gas-phase trend.","The trend is monotonic with IE down the group; this scrambled order is wrong.","Ionisation energy differs markedly down the group, so gas-phase reducing power is not equal."],
+    sol:"In the gas phase, becoming a reducing agent means losing the electron, so the trend follows ionisation energy. IE decreases down the group, so gas-phase reducing power increases Li &lt; Na &lt; K &lt; Rb &lt; Cs. (In water the order is reversed for Li by hydration.)"},
+  {id:25, lec:"L-3", blk:"Kinetics vs thermodynamics", topic:"Why K reacts harder than Li", t:90,
+    q:"Lithium releases the most energy when it reacts with water, yet it reacts gently while potassium catches fire. The reason is:",
+    opts:["kinetic — K has a low melting point, so the heat melts/spreads it, speeding the reaction","Li does not actually react with water","K releases more energy per mole than Li","Li forms a protective peroxide layer on water"],
+    ans:0,
+    why:["Correct: the difference is kinetic — K's low m.p. lets reaction heat melt and disperse it over a large surface, so it reacts explosively, whereas Li stays solid and reacts calmly.","Li does react with water (2Li + 2H<sub>2</sub>O &rarr; 2LiOH + H<sub>2</sub>), just slowly.","Thermodynamically Li releases <b>more</b> energy (most negative E&deg;); the violence of K is a rate effect, not an energy effect.","Li forms LiOH and H<sub>2</sub>, not a protective peroxide; there is no passivating layer on water."],
+    sol:"Thermodynamics (&Delta;G = -nFE&deg;) says lithium releases the most energy with water. But reaction rate is kinetic: potassium has a low melting point, so the heat of reaction melts and scatters it, exposing fresh surface and making it inflame, while higher-melting lithium reacts gently. Overall reactivity toward water still rises Li &rarr; Cs."},
+  {id:26, lec:"L-3", blk:"Action with oxygen", topic:"Products with O2", t:60,
+    q:"When burnt in excess air/oxygen, sodium chiefly forms:",
+    opts:["the peroxide Na<sub>2</sub>O<sub>2</sub>","the monoxide Na<sub>2</sub>O","the superoxide NaO<sub>2</sub>","the nitride Na<sub>3</sub>N"],
+    ans:0,
+    why:["Correct: the medium-sized Na<sup>+</sup> stabilises the medium-sized peroxide ion O<sub>2</sub><sup>2-</sup>, so sodium burns mainly to Na<sub>2</sub>O<sub>2</sub>.","Only the small Li<sup>+</sup> stabilises the small O<sup>2-</sup>, so the monoxide is the lithium product, not the sodium one.","Superoxide MO<sub>2</sub> needs a large cation (K, Rb, Cs); NaO<sub>2</sub> is not the normal combustion product of sodium.","Sodium does not form a stable nitride; only lithium forms a nitride directly in group 1."],
+    sol:"A cation stabilises an anion of matching size. The small Li<sup>+</sup> gives the monoxide Li<sub>2</sub>O (O<sup>2-</sup>); the intermediate Na<sup>+</sup> gives the peroxide Na<sub>2</sub>O<sub>2</sub> (O<sub>2</sub><sup>2-</sup>); the large K<sup>+</sup>, Rb<sup>+</sup>, Cs<sup>+</sup> give superoxides MO<sub>2</sub> (O<sub>2</sub><sup>-</sup>). So sodium burns to the peroxide."},
+  {id:27, lec:"L-3", blk:"Magnetic behaviour", topic:"Peroxide vs superoxide", t:60,
+    q:"Which statement about the magnetic nature of these oxides is correct?",
+    opts:["Peroxide (O<sub>2</sub><sup>2-</sup>) is diamagnetic; superoxide (O<sub>2</sub><sup>-</sup>) is paramagnetic","Both are paramagnetic","Both are diamagnetic","Peroxide is paramagnetic; superoxide is diamagnetic"],
+    ans:0,
+    why:["Correct: O<sub>2</sub><sup>2-</sup> has all electrons paired (diamagnetic), whereas O<sub>2</sub><sup>-</sup> has one unpaired electron in a &pi;* orbital (paramagnetic).","The peroxide ion has no unpaired electrons, so it is diamagnetic, not paramagnetic.","The superoxide ion carries one unpaired electron, so it is paramagnetic, not diamagnetic.","This reverses the two: peroxide is diamagnetic and superoxide is paramagnetic."],
+    sol:"Filling the molecular orbitals, peroxide O<sub>2</sub><sup>2-</sup> has both &pi;* orbitals doubly occupied — no unpaired electrons, so diamagnetic. Superoxide O<sub>2</sub><sup>-</sup> has one extra electron removed, leaving one unpaired electron in a &pi;* orbital, so it is paramagnetic."},
+  {id:28, lec:"L-3", blk:"Liquid ammonia", topic:"Blue colour", t:60,
+    q:"Alkali metals dissolve in liquid ammonia giving a blue solution. The blue colour is due to:",
+    opts:["ammoniated (solvated) electrons","colloidal metal particles","dissolved hydrogen gas","ammoniated M<sup>+</sup> cations"],
+    ans:0,
+    why:["Correct: the metal ionises to give [M(NH<sub>3</sub>)<sub>x</sub>]<sup>+</sup> and ammoniated electrons [e(NH<sub>3</sub>)<sub>y</sub>]<sup>-</sup>; these solvated electrons absorb in the red and make the dilute solution blue and paramagnetic.","There are no colloidal metal particles; the metal dissolves by ionising into cations and solvated electrons.","No H<sub>2</sub> is evolved on dissolving (that is the key difference from water); the colour is not from dissolved gas.","The ammoniated cation is colourless; the blue colour comes from the solvated electron, not the cation."],
+    sol:"In liquid NH<sub>3</sub> the metal dissolves without liberating H<sub>2</sub>: M + (x+y)NH<sub>3</sub> &rarr; [M(NH<sub>3</sub>)<sub>x</sub>]<sup>+</sup> + [e(NH<sub>3</sub>)<sub>y</sub>]<sup>-</sup>. The ammoniated electron absorbs red light, so dilute solutions are blue and paramagnetic. On concentration the colour turns bronze and the solution becomes diamagnetic."},
+  {id:29, lec:"L-3", blk:"Liquid ammonia", topic:"Product on standing", t:60,
+    q:"On long standing, the blue solution of an alkali metal in liquid ammonia slowly decomposes to give:",
+    opts:["the metal amide MNH<sub>2</sub> and H<sub>2</sub>","the metal nitride M<sub>3</sub>N and H<sub>2</sub>O","the metal hydride MH and N<sub>2</sub>","the metal oxide M<sub>2</sub>O and NH<sub>3</sub>"],
+    ans:0,
+    why:["Correct: the solvated electrons slowly reduce ammonia, 2[M(NH<sub>3</sub>)<sub>x</sub>]<sup>+</sup> + 2e<sup>-</sup> &rarr; 2MNH<sub>2</sub> + H<sub>2</sub>, giving the amide and hydrogen.","No nitride or water forms; the decomposition yields the amide and H<sub>2</sub>.","The products are the amide and H<sub>2</sub>, not a hydride and N<sub>2</sub>.","No oxide forms in ammonia; the slow decomposition gives MNH<sub>2</sub> + H<sub>2</sub>."],
+    sol:"The metal–ammonia solution is metastable. On standing (or with a catalyst) it decomposes: 2M + 2NH<sub>3</sub> &rarr; 2MNH<sub>2</sub> + H<sub>2</sub>, forming the alkali-metal amide and releasing hydrogen. The same amide forms directly when hot metal reacts with dry ammonia."},
+  {id:30, lec:"L-3", blk:"Hydrides", topic:"Electrolysis of LiH", t:60,
+    q:"On electrolysis of fused lithium hydride, hydrogen is liberated at the:",
+    opts:["anode, because H is present as the hydride ion H<sup>-</sup>","cathode, because H is present as H<sup>+</sup>","anode, as neutral H atoms from Li","cathode, by reduction of Li<sup>+</sup>"],
+    ans:0,
+    why:["Correct: LiH is ionic Li<sup>+</sup>H<sup>-</sup>; the anion H<sup>-</sup> migrates to the anode and is oxidised, 2H<sup>-</sup> &rarr; H<sub>2</sub> + 2e<sup>-</sup>, so H<sub>2</sub> comes off at the anode.","In a hydride there is no H<sup>+</sup>; hydrogen exists as H<sup>-</sup>, which goes to the anode, not the cathode.","It is the hydride ion being oxidised at the anode, not neutral H atoms from lithium.","Li<sup>+</sup> is reduced at the cathode to give lithium metal, not hydrogen."],
+    sol:"Ionic hydrides contain the hydride ion H<sup>-</sup>. In molten LiH the H<sup>-</sup> ions move to the positive electrode and are oxidised: 2H<sup>-</sup> &rarr; H<sub>2</sub> + 2e<sup>-</sup>. So hydrogen is evolved at the anode — a classic proof that hydrogen is present as H<sup>-</sup>."},
+  {id:31, lec:"L-3", blk:"Halides", topic:"Polyhalide", t:60,
+    q:"Which alkali-metal iodide readily forms a polyhalide such as MI<sub>3</sub>?",
+    opts:["KI (forming KI<sub>3</sub>)","LiI","NaI","polyhalides do not form with alkali metals"],
+    ans:0,
+    why:["Correct: the large K<sup>+</sup> stabilises the large I<sub>3</sub><sup>-</sup> ion, so KI + I<sub>2</sub> &rarr; KI<sub>3</sub>; Rb and Cs iodides behave similarly.","Li<sup>+</sup> is too small to stabilise the bulky I<sub>3</sub><sup>-</sup> ion, so LiI<sub>3</sub> does not form.","Na<sup>+</sup> is still too small to stabilise I<sub>3</sub><sup>-</sup>; the larger cations (K, Rb, Cs) are needed.","Polyhalides do form — KI<sub>3</sub>, RbI<sub>3</sub>, CsI<sub>3</sub> — provided the cation is large enough."],
+    sol:"A large, low-charge-density anion like the triiodide I<sub>3</sub><sup>-</sup> needs a large cation to form a stable solid. The big K<sup>+</sup>, Rb<sup>+</sup> and Cs<sup>+</sup> ions qualify, so KI + I<sub>2</sub> &rarr; KI<sub>3</sub>. The small Li<sup>+</sup> and Na<sup>+</sup> cannot stabilise the polyiodide."},
+
+  // ===================== L-4 =====================
+  {id:32, lec:"L-4", blk:"Covalent character", topic:"Li halides in organic solvents", t:60,
+    q:"Lithium halides are appreciably covalent and dissolve in organic solvents because:",
+    opts:["the small Li<sup>+</sup> strongly polarises the anion (Fajans' rules)","lithium is a non-metal","the halide ions are very small","Li halides form hydrogen bonds with the solvent"],
+    ans:0,
+    why:["Correct: the tiny, high-charge-density Li<sup>+</sup> distorts the electron cloud of the anion toward a shared bond (Fajans' rules), giving partial covalent character and solubility in organic solvents.","Lithium is a metal; the covalence of its halides comes from the polarising power of Li<sup>+</sup>, not from any non-metallic nature.","Covalence increases with a <b>larger, more polarisable</b> anion (LiI most covalent), not with small anions.","The covalent character comes from cation polarisation of the anion, not from hydrogen bonding."],
+    sol:"By Fajans' rules, a small cation of high charge density polarises a large/soft anion, distorting the electron cloud into a partly shared (covalent) bond. The very small Li<sup>+</sup> does this strongly, so LiCl, LiBr and LiI have appreciable covalent character and dissolve in organic solvents such as alcohol and pyridine."},
+  {id:33, lec:"L-4", blk:"Oxide–anion matching", topic:"Why different oxides", t:60,
+    q:"Li forms the monoxide, Na the peroxide and K the superoxide on burning in air. The rule that explains this is:",
+    opts:["a cation is stabilised by an anion of matching size/field strength","larger cations are better oxidisers","smaller cations always form the larger anion","the oxide formed depends only on temperature, not the metal"],
+    ans:0,
+    why:["Correct: size-matching governs it — small Li<sup>+</sup> stabilises the small O<sup>2-</sup>, medium Na<sup>+</sup> the medium O<sub>2</sub><sup>2-</sup>, large K<sup>+</sup> the large O<sub>2</sub><sup>-</sup>.","Oxidising power of the cation is not the issue; it is the lattice-stability match between cation and anion size.","The opposite is true: small cations stabilise small anions, so Li gives the small oxide ion.","The same metal gives the same characteristic oxide; the product is set by the cation, not merely temperature."],
+    sol:"A cation and anion of comparable size give the highest lattice stability. The small Li<sup>+</sup> matches the small O<sup>2-</sup> (Li<sub>2</sub>O); the larger Na<sup>+</sup> matches the larger peroxide O<sub>2</sub><sup>2-</sup> (Na<sub>2</sub>O<sub>2</sub>); the largest K<sup>+</sup>, Rb<sup>+</sup>, Cs<sup>+</sup> match the superoxide O<sub>2</sub><sup>-</sup> (MO<sub>2</sub>). The same rule makes BeCO<sub>3</sub> the least stable carbonate."},
+  {id:34, lec:"L-4", blk:"Peroxide hydrolysis", topic:"Na2O2 with water", t:60,
+    q:"What are the products when sodium peroxide reacts with water?",
+    opts:["NaOH and H<sub>2</sub>O<sub>2</sub>","NaOH and O<sub>2</sub> only","Na<sub>2</sub>O and H<sub>2</sub>","NaH and O<sub>2</sub>"],
+    ans:0,
+    why:["Correct: Na<sub>2</sub>O<sub>2</sub> + 2H<sub>2</sub>O &rarr; 2NaOH + H<sub>2</sub>O<sub>2</sub>; the peroxide ion gives hydrogen peroxide.","A peroxide gives H<sub>2</sub>O<sub>2</sub>, not free O<sub>2</sub>; O<sub>2</sub> is released by the <b>superoxide</b>, not the peroxide.","No monoxide or H<sub>2</sub> forms; hydrolysis gives the hydroxide and hydrogen peroxide.","Sodium peroxide does not give a hydride; it gives NaOH and H<sub>2</sub>O<sub>2</sub>."],
+    sol:"Peroxides hydrolyse to the hydroxide and hydrogen peroxide: Na<sub>2</sub>O<sub>2</sub> + 2H<sub>2</sub>O &rarr; 2NaOH + H<sub>2</sub>O<sub>2</sub> (and with acid, Na<sub>2</sub>O<sub>2</sub> + H<sub>2</sub>SO<sub>4</sub> &rarr; Na<sub>2</sub>SO<sub>4</sub> + H<sub>2</sub>O<sub>2</sub>). Note the superoxide also releases O<sub>2</sub>: 2KO<sub>2</sub> + 2H<sub>2</sub>O &rarr; 2KOH + H<sub>2</sub>O<sub>2</sub> + O<sub>2</sub>."},
+  {id:35, lec:"L-4", blk:"KO2 uses", topic:"Breathing apparatus", t:60,
+    q:"Potassium superoxide (KO<sub>2</sub>) is used in space capsules and submarines because it:",
+    opts:["removes CO<sub>2</sub> and moisture from exhaled air and releases O<sub>2</sub>","is a cheap drying agent only","absorbs O<sub>2</sub> and releases CO<sub>2</sub>","is an inert packing material"],
+    ans:0,
+    why:["Correct: 4KO<sub>2</sub> + 2CO<sub>2</sub> &rarr; 2K<sub>2</sub>CO<sub>3</sub> + 3O<sub>2</sub> and 2KO<sub>2</sub> + 2H<sub>2</sub>O &rarr; 2KOH + H<sub>2</sub>O<sub>2</sub> + O<sub>2</sub>, so it both scrubs CO<sub>2</sub>/moisture and generates oxygen.","It does far more than dry the air — its value is releasing O<sub>2</sub> while removing CO<sub>2</sub>.","This reverses the function: KO<sub>2</sub> absorbs CO<sub>2</sub> and liberates O<sub>2</sub>, not the other way round.","It is chemically very active, not inert; that reactivity is exactly why it is used."],
+    sol:"In a closed breathing system KO<sub>2</sub> performs two jobs at once: it reacts with exhaled CO<sub>2</sub> (4KO<sub>2</sub> + 2CO<sub>2</sub> &rarr; 2K<sub>2</sub>CO<sub>3</sub> + 3O<sub>2</sub>) and with moisture (2KO<sub>2</sub> + 2H<sub>2</sub>O &rarr; 2KOH + H<sub>2</sub>O<sub>2</sub> + O<sub>2</sub>), in each case releasing oxygen for the user."},
+  {id:36, lec:"L-4", blk:"Hydroxides", topic:"Base-strength order", t:60,
+    q:"The correct order of basic strength of the alkali-metal hydroxides is:",
+    opts:["LiOH &lt; NaOH &lt; KOH &lt; RbOH &lt; CsOH","CsOH &lt; RbOH &lt; KOH &lt; NaOH &lt; LiOH","NaOH &lt; LiOH &lt; KOH &lt; CsOH &lt; RbOH","all are equally strong bases"],
+    ans:0,
+    why:["Correct: down the group the M–OH bond weakens as the cation grows, so the OH<sup>-</sup> is released more readily and basic strength rises LiOH &lt; NaOH &lt; KOH &lt; RbOH &lt; CsOH.","This reverses the trend; LiOH is the weakest base, not the strongest.","The trend is monotonic down the group; this scrambled order is wrong.","Basic strength clearly increases down the group as the M–OH bond weakens."],
+    sol:"As the cation enlarges down group 1, the electrostatic hold on OH<sup>-</sup> weakens, so the hydroxide ionises more completely and acts as a stronger base. Both base strength and solubility therefore increase LiOH &lt; NaOH &lt; KOH &lt; RbOH &lt; CsOH; LiOH is the weakest and even decomposes on heating."},
+  {id:37, lec:"L-4", blk:"Halides", topic:"Insolubility of LiF", t:60,
+    q:"Lithium fluoride is almost insoluble in water, unlike the other alkali-metal fluorides, because:",
+    opts:["its lattice energy (small Li<sup>+</sup>, small F<sup>-</sup>) exceeds its hydration energy","Li<sup>+</sup> has a very low hydration enthalpy","fluorine is radioactive","LiF is a covalent, non-polar molecule"],
+    ans:0,
+    why:["Correct: two small ions give a very high lattice energy that is not repaid by hydration, so LiF does not dissolve.","Li<sup>+</sup> actually has the <b>highest</b> hydration enthalpy in group 1; insolubility is driven by the even larger lattice energy.","Fluorine is not radioactive; solubility here is a lattice-vs-hydration energy balance.","LiF is an ionic solid; its insolubility is a lattice-energy effect, not non-polar covalence."],
+    sol:"Solubility depends on whether hydration energy can repay lattice energy. In LiF both ions are very small, so the lattice energy is exceptionally large and outweighs the (also large) hydration energy, leaving LiF nearly insoluble. The larger alkali fluorides have smaller lattice energies and dissolve freely."},
+  {id:38, lec:"L-4", blk:"Uses", topic:"CO2 absorbent", t:60,
+    q:"Which alkali-metal hydroxide is the preferred absorbent for CO<sub>2</sub>?",
+    opts:["KOH","LiOH","NaOH","CsOH"],
+    ans:0,
+    why:["Correct: KOH is an excellent CO<sub>2</sub> absorbent (2KOH + CO<sub>2</sub> &rarr; K<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O); the very soluble K<sub>2</sub>CO<sub>3</sub> does not clog the apparatus.","LiOH absorbs CO<sub>2</sub> but is a weak, poorly soluble base; it is not the usual laboratory absorbent.","NaOH also absorbs CO<sub>2</sub> but the less soluble Na<sub>2</sub>CO<sub>3</sub> tends to encrust, so KOH is preferred.","CsOH would work chemically but is rare and costly; the standard CO<sub>2</sub> absorbent is KOH."],
+    sol:"Potassium hydroxide is used to absorb carbon dioxide: 2KOH + CO<sub>2</sub> &rarr; K<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O. The product K<sub>2</sub>CO<sub>3</sub> is very soluble, so the absorbent does not clog, which is why KOH is preferred over NaOH for this purpose."},
+  {id:39, lec:"L-4", blk:"Uses", topic:"Lithium applications", t:60,
+    q:"Which is a genuine use of lithium or its compounds?",
+    opts:["Li is used in high-energy batteries and in thermonuclear reactions; Li<sub>2</sub>CO<sub>3</sub> in medicine","Li is the cathode in the Castner–Kellner cell","LiCl is the electrolyte in the Solvay process","Li is used as the coolant in fast-breeder reactors"],
+    ans:0,
+    why:["Correct: lithium is used in lightweight alloys and electrochemical cells/batteries and in thermonuclear work, and Li<sub>2</sub>CO<sub>3</sub> is used medically (mood stabiliser).","The Castner–Kellner cell uses a mercury cathode for NaOH manufacture; lithium is not its cathode.","The Solvay process uses NaCl, NH<sub>3</sub> and limestone; LiCl has no role in it.","Sodium (not lithium) is used as the liquid-metal coolant in fast-breeder reactors."],
+    sol:"Lithium's uses include light, strong alloys (with Pb, Al, Mg), high-energy lithium cells/batteries, and thermonuclear applications; lithium carbonate is a medicinal agent. The other options belong to sodium (reactor coolant, amalgam in the Castner–Kellner cell) or to the Solvay process (NaCl/NH<sub>3</sub>)."},
+
+  // ===================== L-5 =====================
+  {id:40, lec:"L-5", blk:"NaOH manufacture", topic:"Castner–Kellner cell", t:60,
+    q:"In the Castner–Kellner process for making NaOH, the cathode is:",
+    opts:["mercury, which forms sodium amalgam","graphite, which liberates Cl<sub>2</sub>","iron coated with asbestos","platinum foil"],
+    ans:0,
+    why:["Correct: at the mercury cathode Na<sup>+</sup> + e<sup>-</sup> &rarr; Na, forming Na/Hg amalgam, which then reacts with water in a separate cell to give pure NaOH.","Graphite is the <b>anode</b> here, where Cl<sub>2</sub> is discharged, not the cathode.","An asbestos diaphragm is used in the Nelson cell, not as the cathode of the Castner–Kellner cell.","The Castner–Kellner cathode is flowing mercury, not platinum."],
+    sol:"In the Castner–Kellner cell brine is electrolysed with a graphite anode (Cl<sub>2</sub> released) and a mercury cathode. Sodium deposits into the mercury as an amalgam, which is moved to another compartment and reacted with water: 2Na/Hg + 2H<sub>2</sub>O &rarr; 2NaOH + H<sub>2</sub> + 2Hg, keeping the NaOH free of chlorine."},
+  {id:41, lec:"L-5", blk:"Washing soda", topic:"Formula", t:60,
+    q:"Washing soda is:",
+    opts:["Na<sub>2</sub>CO<sub>3</sub>&middot;10H<sub>2</sub>O","NaHCO<sub>3</sub>","Na<sub>2</sub>CO<sub>3</sub> (anhydrous)","NaOH&middot;H<sub>2</sub>O"],
+    ans:0,
+    why:["Correct: washing soda is the decahydrate Na<sub>2</sub>CO<sub>3</sub>&middot;10H<sub>2</sub>O; it effloresces to the monohydrate and, above 373 K, to anhydrous soda ash.","NaHCO<sub>3</sub> is baking soda (sodium bicarbonate), not washing soda.","The anhydrous form is called soda ash; washing soda specifically is the decahydrate.","Washing soda is a carbonate hydrate, not a hydrate of caustic soda."],
+    sol:"Sodium carbonate crystallises from solution as the decahydrate Na<sub>2</sub>CO<sub>3</sub>&middot;10H<sub>2</sub>O, known as washing soda. It effloresces in air to the monohydrate and above 373 K to anhydrous soda ash. Its aqueous solution is alkaline because of carbonate hydrolysis."},
+  {id:42, lec:"L-5", blk:"Solvay process", topic:"Why no K2CO3", t:60,
+    q:"Potassium carbonate cannot be manufactured by the Solvay process because:",
+    opts:["KHCO<sub>3</sub> is too soluble to precipitate","K<sub>2</sub>CO<sub>3</sub> decomposes on heating","KCl does not dissolve in water","ammonia reacts with K<sup>+</sup> ions"],
+    ans:0,
+    why:["Correct: the Solvay process works by precipitating the sparingly soluble bicarbonate; KHCO<sub>3</sub> is far more soluble than NaHCO<sub>3</sub>, so it does not precipitate out.","K<sub>2</sub>CO<sub>3</sub> is in fact thermally stable; the problem is the solubility of KHCO<sub>3</sub>, not decomposition.","KCl is highly soluble in water; solubility of the chloride is not the obstacle.","Ammonia does not react with K<sup>+</sup>; the failure is purely the high solubility of KHCO<sub>3</sub>."],
+    sol:"The Solvay process depends on NaHCO<sub>3</sub> being only sparingly soluble, so it precipitates when CO<sub>2</sub> is passed through ammoniated brine. The corresponding KHCO<sub>3</sub> is much more soluble and will not precipitate, so K<sub>2</sub>CO<sub>3</sub> cannot be made this way."},
+  {id:43, lec:"L-5", blk:"Sodium bicarbonate", topic:"Uses of NaHCO3", t:60,
+    q:"Which use is correctly associated with sodium bicarbonate (baking soda)?",
+    opts:["a mild antacid and a component of fire extinguishers","the electrolyte in dry cells","a strong dehydrating agent","the bleaching agent in paper manufacture"],
+    ans:0,
+    why:["Correct: NaHCO<sub>3</sub> is mildly alkaline, so it is used as an antacid, in baking powder, and in fire extinguishers (it releases CO<sub>2</sub>).","Dry-cell electrolytes are ammonium chloride/zinc chloride pastes, not sodium bicarbonate.","NaHCO<sub>3</sub> is not a dehydrating agent; conc. H<sub>2</sub>SO<sub>4</sub> or P<sub>4</sub>O<sub>10</sub> serve that role.","Bleaching is done by bleaching powder (CaOCl<sub>2</sub>) or Cl<sub>2</sub>, not by baking soda."],
+    sol:"Sodium bicarbonate is a mild base, so it neutralises excess stomach acid (antacid) and is used in baking powder. On heating it gives CO<sub>2</sub> (2NaHCO<sub>3</sub> &rarr; Na<sub>2</sub>CO<sub>3</sub> + CO<sub>2</sub> + H<sub>2</sub>O), which is used to smother flames in soda–acid fire extinguishers."},
+  {id:44, lec:"L-5", blk:"Calcium compounds", topic:"Lime water with CO2", t:90,
+    q:"When CO<sub>2</sub> is passed through lime water the solution first turns milky and then clear on excess CO<sub>2</sub>. The clear solution contains:",
+    opts:["Ca(HCO<sub>3</sub>)<sub>2</sub>","CaO","CaCl<sub>2</sub>","Ca(OH)<sub>2</sub>"],
+    ans:0,
+    why:["Correct: the milkiness is insoluble CaCO<sub>3</sub>; excess CO<sub>2</sub> converts it to soluble calcium bicarbonate, CaCO<sub>3</sub> + CO<sub>2</sub> + H<sub>2</sub>O &rarr; Ca(HCO<sub>3</sub>)<sub>2</sub>, giving a clear solution.","CaO (quicklime) is a solid made by heating limestone, not the species in solution here.","No chloride is involved; there is no source of Cl<sup>-</sup> in this reaction.","Ca(OH)<sub>2</sub> is the starting lime water; it is consumed, and excess CO<sub>2</sub> gives the soluble bicarbonate."],
+    sol:"Lime water is Ca(OH)<sub>2</sub>(aq). With CO<sub>2</sub> it first gives insoluble CaCO<sub>3</sub> (milky): Ca(OH)<sub>2</sub> + CO<sub>2</sub> &rarr; CaCO<sub>3</sub> + H<sub>2</sub>O. Passing excess CO<sub>2</sub> redissolves the precipitate as soluble calcium hydrogencarbonate: CaCO<sub>3</sub> + CO<sub>2</sub> + H<sub>2</sub>O &rarr; Ca(HCO<sub>3</sub>)<sub>2</sub>, so the solution clears."},
+  {id:45, lec:"L-5", blk:"Calcium compounds", topic:"Bleaching powder", t:60,
+    q:"Bleaching powder is produced by the action of chlorine on:",
+    opts:["slaked lime, Ca(OH)<sub>2</sub>","quicklime, CaO","limestone, CaCO<sub>3</sub>","gypsum, CaSO<sub>4</sub>&middot;2H<sub>2</sub>O"],
+    ans:0,
+    why:["Correct: Ca(OH)<sub>2</sub> + Cl<sub>2</sub> &rarr; CaOCl<sub>2</sub> + H<sub>2</sub>O gives bleaching powder (calcium oxychloride).","Quicklime must first be slaked to Ca(OH)<sub>2</sub>; dry CaO is not chlorinated to bleaching powder.","Limestone is the source of CaO; it is not chlorinated directly to bleaching powder.","Gypsum is the raw material for Plaster of Paris, not for bleaching powder."],
+    sol:"Passing chlorine over dry slaked lime gives bleaching powder: Ca(OH)<sub>2</sub> + Cl<sub>2</sub> &rarr; CaOCl<sub>2</sub> + H<sub>2</sub>O (written also as 2Ca(OH)<sub>2</sub> + 2Cl<sub>2</sub> &rarr; Ca(OCl)<sub>2</sub> + CaCl<sub>2</sub> + 2H<sub>2</sub>O). Its available chlorine gives it bleaching and disinfecting power."},
+  {id:46, lec:"L-5", blk:"Plaster of Paris", topic:"Formula and source", t:60,
+    q:"Plaster of Paris is:",
+    opts:["CaSO<sub>4</sub>&middot;(1/2)H<sub>2</sub>O, obtained by heating gypsum to about 393 K","CaSO<sub>4</sub>&middot;2H<sub>2</sub>O, obtained by hydrating anhydrite","CaCO<sub>3</sub>, obtained from limestone","Ca(OH)<sub>2</sub>, obtained by slaking quicklime"],
+    ans:0,
+    why:["Correct: Plaster of Paris is the hemihydrate CaSO<sub>4</sub>&middot;(1/2)H<sub>2</sub>O, made by partially dehydrating gypsum at ~393 K; it resets to gypsum with water.","CaSO<sub>4</sub>&middot;2H<sub>2</sub>O is gypsum itself, the raw material, not Plaster of Paris.","CaCO<sub>3</sub> is limestone/marble; it is unrelated to Plaster of Paris.","Ca(OH)<sub>2</sub> is slaked lime, a different calcium compound."],
+    sol:"Heating gypsum CaSO<sub>4</sub>&middot;2H<sub>2</sub>O to about 393 K drives off three-quarters of the water to give the hemihydrate CaSO<sub>4</sub>&middot;(1/2)H<sub>2</sub>O — Plaster of Paris. Adding water re-forms gypsum and the mass sets hard with slight expansion; NaCl speeds setting while borax/alum retards it."},
+  {id:47, lec:"L-5", blk:"Cement", topic:"Most important phase", t:60,
+    q:"Which phase is the most important constituent of Portland cement, responsible for rapid setting and early strength?",
+    opts:["tricalcium silicate, 3CaO&middot;SiO<sub>2</sub> (alite)","dicalcium silicate, 2CaO&middot;SiO<sub>2</sub>","gypsum, CaSO<sub>4</sub>&middot;2H<sub>2</sub>O","tetracalcium aluminoferrite, 4CaO&middot;Al<sub>2</sub>O<sub>3</sub>&middot;Fe<sub>2</sub>O<sub>3</sub>"],
+    ans:0,
+    why:["Correct: tricalcium silicate (alite, 3CaO&middot;SiO<sub>2</sub>) is the key phase that sets fast and gives high early strength.","Dicalcium silicate (belite) sets slowly and contributes strength only after a month or more.","Gypsum is added in small amount to <b>slow</b> setting, not as the main strength-giving phase.","Tetracalcium aluminoferrite is a minor phase that contributes little to strength."],
+    sol:"Portland cement is mainly calcium silicates and aluminates. Of these, tricalcium silicate 3CaO&middot;SiO<sub>2</sub> (alite) is the most important: it hydrates quickly, sets fast and gives high early strength. Dicalcium silicate sets slowly for long-term strength, and a little gypsum is added to retard the otherwise too-rapid initial set."},
+  {id:48, lec:"L-5", blk:"Cement", topic:"Role of gypsum", t:60,
+    q:"Why is a small amount (2–3%) of gypsum added to cement clinker?",
+    opts:["to slow down the setting of the cement","to speed up the setting of the cement","to whiten the cement","to act as the main binder"],
+    ans:0,
+    why:["Correct: gypsum retards the otherwise very fast setting of the aluminate phases, giving workers time to place and work the concrete.","Gypsum does the opposite — it slows setting; without it the cement would set too quickly to use.","Iron oxide content (its absence) governs colour; gypsum is added for set control, not whitening.","The binders are the calcium silicates/aluminates; gypsum is only a set-regulating additive."],
+    sol:"Ground clinker sets almost instantly because 3CaO&middot;Al<sub>2</sub>O<sub>3</sub> hydrates very fast. Adding 2–3% gypsum retards this flash set, lengthening the working time so the concrete can be mixed, transported and placed before it hardens."},
+  {id:49, lec:"L-5", blk:"Biological roles", topic:"Ion functions", t:60,
+    q:"Which biological role is correctly assigned?",
+    opts:["Mg<sup>2+</sup> is the metal centre of chlorophyll","Ca<sup>2+</sup> is the chief cation inside cells","Na<sup>+</sup> is the metal in chlorophyll","K<sup>+</sup> makes up 99% of bones and teeth"],
+    ans:0,
+    why:["Correct: magnesium is the central metal ion of chlorophyll and is also a co-factor for phosphate-transfer enzymes.","Ca<sup>2+</sup> is mainly in bones and teeth (and extracellular fluid); the chief <b>intracellular</b> cation is K<sup>+</sup>.","Chlorophyll contains Mg<sup>2+</sup>, not Na<sup>+</sup>; sodium is mainly an extracellular ion.","About 99% of body calcium (Ca<sup>2+</sup>), not potassium, is in bones and teeth."],
+    sol:"Key s-block biological roles: Na<sup>+</sup> outside cells (nerve signals, water balance), K<sup>+</sup> the main cation inside cells (enzyme activation, Na–K pump), Mg<sup>2+</sup> in chlorophyll and as an enzyme co-factor, and Ca<sup>2+</sup> in bones/teeth (99%), neuromuscular function and blood clotting. Only the Mg–chlorophyll pairing here is correct."},
+
+  // ===================== L-6 =====================
+  {id:50, lec:"L-6", blk:"Action with water", topic:"Which react with cold water", t:60,
+    q:"Among the alkaline earth metals, which react with cold water?",
+    opts:["Ca, Sr and Ba","only Be","only Mg","all of Be, Mg, Ca, Sr, Ba equally"],
+    ans:0,
+    why:["Correct: Ca, Sr and Ba are reactive enough to decompose cold water (M + 2H<sub>2</sub>O &rarr; M(OH)<sub>2</sub> + H<sub>2</sub>).","Be is the least reactive and does <b>not</b> decompose water even on heating.","Mg reacts only with hot water or steam (a protective oxide film resembles aluminium), not cold water.","Reactivity increases down the group, so they do not all react equally; Be is essentially inert to water."],
+    sol:"Reactivity with water rises down group 2. Beryllium does not react with water at all; magnesium reacts only with hot water/steam because of a protective oxide film; calcium, strontium and barium react with cold water, M + 2H<sub>2</sub>O &rarr; M(OH)<sub>2</sub> + H<sub>2</sub>."},
+  {id:51, lec:"L-6", blk:"Oxides", topic:"Amphoteric oxide", t:60,
+    q:"Which group-2 oxide is amphoteric (and covalent), unlike the basic oxides of the rest of the group?",
+    opts:["BeO","MgO","CaO","BaO"],
+    ans:0,
+    why:["Correct: BeO is covalent and amphoteric — it dissolves in acid (BeO + 2HCl &rarr; BeCl<sub>2</sub> + H<sub>2</sub>O) and in base (BeO + 2NaOH &rarr; Na<sub>2</sub>BeO<sub>2</sub> + H<sub>2</sub>O).","MgO is basic (and refractory); only BeO is amphoteric in group 2.","CaO is a typical basic oxide, reacting with water to give Ca(OH)<sub>2</sub>.","BaO is strongly basic; basicity is greatest at the bottom of the group."],
+    sol:"Beryllium, the small anomalous first member, forms the covalent, amphoteric oxide BeO, which reacts with both acids and alkalis. The oxides of Mg, Ca, Sr and Ba are ionic and basic, with basic character increasing BeO &lt; MgO &lt; CaO &lt; SrO &lt; BaO."},
+  {id:52, lec:"L-6", blk:"Solubility trends", topic:"Carbonates and sulphates", t:60,
+    q:"Down group 2, the solubility of the carbonates and sulphates:",
+    opts:["decreases","increases","stays constant","first increases then decreases"],
+    ans:0,
+    why:["Correct: for these large anions the lattice energy is nearly constant while hydration energy falls as the cation grows, so solubility decreases down the group (BaSO<sub>4</sub>, SrSO<sub>4</sub> insoluble).","Solubility increases down the group for <b>hydroxides and fluorides</b>, not for carbonates and sulphates.","Solubility changes markedly — BeSO<sub>4</sub> is soluble but BaSO<sub>4</sub> is insoluble — so it is not constant.","The trend is a steady decrease, not a rise-then-fall."],
+    sol:"With the big carbonate and sulphate anions the lattice energy barely changes down the group, but the hydration energy of the cation falls as it enlarges. Since hydration no longer repays the lattice energy, solubility decreases: BeSO<sub>4</sub>/MgSO<sub>4</sub> soluble &rarr; CaSO<sub>4</sub> sparingly &rarr; SrSO<sub>4</sub>, BaSO<sub>4</sub> insoluble."},
+  {id:53, lec:"L-6", blk:"Thermal stability", topic:"Carbonate order", t:90,
+    q:"The correct order of thermal stability of the group-2 carbonates is:",
+    opts:["BeCO<sub>3</sub> &lt; MgCO<sub>3</sub> &lt; CaCO<sub>3</sub> &lt; SrCO<sub>3</sub> &lt; BaCO<sub>3</sub>","BaCO<sub>3</sub> &lt; SrCO<sub>3</sub> &lt; CaCO<sub>3</sub> &lt; MgCO<sub>3</sub> &lt; BeCO<sub>3</sub>","CaCO<sub>3</sub> &lt; MgCO<sub>3</sub> &lt; BeCO<sub>3</sub> &lt; SrCO<sub>3</sub> &lt; BaCO<sub>3</sub>","all group-2 carbonates have equal thermal stability"],
+    ans:0,
+    why:["Correct: a larger, less polarising cation holds the carbonate together better, so thermal stability rises down the group, BeCO<sub>3</sub> (least) &lt; ... &lt; BaCO<sub>3</sub> (most).","This reverses the trend; BeCO<sub>3</sub> is the least stable (decomposes near 100&deg;C), not the most.","The order is monotonic down the group; this scrambled order is wrong.","Stability differs greatly — BeCO<sub>3</sub> decomposes on gentle heating while BaCO<sub>3</sub> needs very high temperatures."],
+    sol:"A small, highly polarising cation weakens the C–O bonds of the carbonate, making it decompose easily to MO + CO<sub>2</sub>. As the cation grows down the group its polarising power falls, so the carbonate becomes more stable: BeCO<sub>3</sub> &lt; MgCO<sub>3</sub> &lt; CaCO<sub>3</sub> &lt; SrCO<sub>3</sub> &lt; BaCO<sub>3</sub>."},
+  {id:54, lec:"L-6", blk:"Solubility trends", topic:"Hydroxides increase", t:60,
+    q:"The solubility of the group-2 hydroxides increases down the group because:",
+    opts:["lattice enthalpy decreases faster than hydration enthalpy","hydration enthalpy decreases faster than lattice enthalpy","both enthalpies increase equally","the hydroxides become covalent down the group"],
+    ans:0,
+    why:["Correct: with the small OH<sup>-</sup> ion the cation size controls the lattice energy, which falls faster than hydration energy down the group, so solubility rises (Be(OH)<sub>2</sub> insoluble &rarr; Ba(OH)<sub>2</sub> soluble).","That description fits the <b>carbonates/sulphates</b>, whose solubility decreases; for hydroxides the lattice term falls faster.","If both changed equally, solubility would stay constant; in fact it rises, so they do not change equally.","The hydroxides become <b>more</b> ionic down the group, not covalent; solubility is an energy-balance effect."],
+    sol:"For the hydroxides the anion (OH<sup>-</sup>) is small and comparable in size to the cation, so the cation radius dominates the lattice enthalpy. Down the group lattice enthalpy falls faster than hydration enthalpy, so dissolution becomes more favourable and solubility increases from Be(OH)<sub>2</sub> to Ba(OH)<sub>2</sub>."},
+  {id:55, lec:"L-6", blk:"Halides", topic:"Covalent BeCl2", t:60,
+    q:"Which group-2 chloride is covalent and polymeric (chain/bridged) rather than ionic?",
+    opts:["BeCl<sub>2</sub>","CaCl<sub>2</sub>","SrCl<sub>2</sub>","BaCl<sub>2</sub>"],
+    ans:0,
+    why:["Correct: the tiny, strongly polarising Be<sup>2+</sup> makes BeCl<sub>2</sub> covalent; in the solid it is a bridged polymeric chain, and it fumes in moist air by hydrolysis.","CaCl<sub>2</sub> is ionic and is used as a drying agent; it is not covalent.","SrCl<sub>2</sub> is a typical ionic chloride, not polymeric.","BaCl<sub>2</sub> is ionic; the covalent chloride of group 2 is BeCl<sub>2</sub>."],
+    sol:"The small, high-charge-density Be<sup>2+</sup> polarises chloride strongly (Fajans), so BeCl<sub>2</sub> is covalent. In the solid it forms a chain of chloride-bridged units, and it fumes in moist air through hydrolysis. The chlorides of Mg–Ba are essentially ionic (though MgCl<sub>2</sub> and CaCl<sub>2</sub> are hygroscopic hydrates)."},
+  {id:56, lec:"L-6", blk:"Carbides", topic:"Hydrolysis products", t:60,
+    q:"On hydrolysis, calcium carbide gives acetylene whereas beryllium carbide gives:",
+    opts:["methane","ethane","ethylene","no hydrocarbon"],
+    ans:0,
+    why:["Correct: Be<sub>2</sub>C is a methanide (contains C<sup>4-</sup>) and hydrolyses to methane, Be<sub>2</sub>C + 4H<sub>2</sub>O &rarr; 2Be(OH)<sub>2</sub> + CH<sub>4</sub>.","Ethane is not the hydrolysis product of any simple ionic carbide here.","Ethylene comes from no group-2 carbide; acetylide carbides give acetylene, methanide carbides give methane.","A hydrocarbon definitely forms — methane — because Be<sub>2</sub>C is a methanide."],
+    sol:"Ionic carbides fall into two types. Acetylides contain C<sub>2</sub><sup>2-</sup> and hydrolyse to acetylene (CaC<sub>2</sub> + 2H<sub>2</sub>O &rarr; Ca(OH)<sub>2</sub> + C<sub>2</sub>H<sub>2</sub>). Beryllium forms the methanide Be<sub>2</sub>C (C<sup>4-</sup>), which hydrolyses to methane — the same behaviour as Al<sub>4</sub>C<sub>3</sub> through the Be–Al diagonal link."},
+  {id:57, lec:"L-6", blk:"Hydrides", topic:"Hydrolith", t:60,
+    q:"Calcium hydride ('hydrolith') is used as a portable source of hydrogen because with water it gives:",
+    opts:["Ca(OH)<sub>2</sub> + 2H<sub>2</sub>","CaO + H<sub>2</sub>O","CaH<sub>2</sub> is inert to water","Ca + 2H<sub>2</sub>O with no gas"],
+    ans:0,
+    why:["Correct: CaH<sub>2</sub> + 2H<sub>2</sub>O &rarr; Ca(OH)<sub>2</sub> + 2H<sub>2</sub>; both hydrogens (the H<sup>-</sup> of the hydride and the H<sup>+</sup> of water) end up as H<sub>2</sub>.","This gives no hydrogen and is not the reaction; the hydride reacts vigorously with water.","CaH<sub>2</sub> is very reactive toward water, not inert; that reactivity is why it releases H<sub>2</sub>.","Gas (H<sub>2</sub>) is certainly released; the hydride ion H<sup>-</sup> and H<sup>+</sup> of water combine to give hydrogen."],
+    sol:"Ionic hydrides react with water, the hydride ion H<sup>-</sup> combining with the H<sup>+</sup> of water to give H<sub>2</sub>: CaH<sub>2</sub> + 2H<sub>2</sub>O &rarr; Ca(OH)<sub>2</sub> + 2H<sub>2</sub>. Because it is a convenient, compact solid source of hydrogen, CaH<sub>2</sub> is called hydrolith."},
+  {id:58, lec:"L-6", blk:"Reducing nature", topic:"Trend and comparison", t:60,
+    q:"Which statement about the reducing power of the alkaline earth metals is correct?",
+    opts:["it increases Be &rarr; Ba and is weaker than that of the corresponding alkali metals","it decreases Be &rarr; Ba","it is stronger than that of the alkali metals","Be is the strongest reducing agent of the group"],
+    ans:0,
+    why:["Correct: reducing power rises down group 2 (E&deg;<sub>ox</sub> 1.97 &rarr; 2.92 V from Be to Ba) and is weaker than the alkali metals because of higher atomisation and ionisation energies.","Reducing power increases (not decreases) down the group as IE and atomisation energy fall.","Group-2 metals are weaker reducers than group-1 metals, owing to their higher IE and atomisation enthalpy.","Be is the <b>weakest</b> reducer of group 2 (least negative E&deg;), not the strongest."],
+    sol:"Alkaline earth metals are strong reducing agents, and their power increases down the group as ionisation and atomisation energies fall (E&deg;<sub>ox</sub> from about 1.97 V for Be to 2.92 V for Ba). They are nonetheless weaker reducers than the alkali metals of the same period, which have lower IE and atomisation enthalpies."},
+  {id:59, lec:"L-6", blk:"Complexes", topic:"Complex formation", t:60,
+    q:"Which alkaline earth metal forms the most stable complexes (e.g. [BeF<sub>4</sub>]<sup>2-</sup>)?",
+    opts:["Be, because of its small size and high charge density","Ba, because of its large size","Ca, because of its abundance","all form equally stable complexes"],
+    ans:0,
+    why:["Correct: only the small, high-charge-density Be<sup>2+</sup> forms stable complexes such as [BeF<sub>3</sub>]<sup>-</sup>, [BeF<sub>4</sub>]<sup>2-</sup> and [Be(H<sub>2</sub>O)<sub>4</sub>]<sup>2+</sup>.","The large Ba<sup>2+</sup> has low charge density and forms only weak complexes (with strong chelators like EDTA).","Ca forms complexes only with strong chelators; abundance has nothing to do with complex stability.","Complex-forming ability falls sharply with size, so they are far from equal; Be dominates."],
+    sol:"Complex formation needs a small ion of high charge density. Be<sup>2+</sup> qualifies and forms stable complexes such as [BeF<sub>4</sub>]<sup>2-</sup> and [Be(H<sub>2</sub>O)<sub>4</sub>]<sup>2+</sup>. Mg<sup>2+</sup>'s notable complex is chlorophyll, while Ca<sup>2+</sup>, Sr<sup>2+</sup> and Ba<sup>2+</sup> complex only with strong chelating agents like EDTA."},
+  {id:60, lec:"L-6", blk:"Nitrides", topic:"Hydrolysis to ammonia", t:60,
+    q:"Alkaline earth metal nitrides (M<sub>3</sub>N<sub>2</sub>) on hydrolysis give:",
+    opts:["the hydroxide M(OH)<sub>2</sub> and ammonia","the oxide MO and N<sub>2</sub>","the metal and NH<sub>4</sub>OH","the nitrate M(NO<sub>3</sub>)<sub>2</sub> and H<sub>2</sub>"],
+    ans:0,
+    why:["Correct: M<sub>3</sub>N<sub>2</sub> + 6H<sub>2</sub>O &rarr; 3M(OH)<sub>2</sub> + 2NH<sub>3</sub>; the nitride ion N<sup>3-</sup> is protonated to ammonia.","No free N<sub>2</sub> is released; the nitride ion is hydrolysed to NH<sub>3</sub>.","The metal is not liberated; it ends up as the hydroxide, and the nitrogen leaves as NH<sub>3</sub>.","No nitrate or H<sub>2</sub> forms; hydrolysis of a nitride gives the hydroxide and ammonia."],
+    sol:"All group-2 metals burn in nitrogen to M<sub>3</sub>N<sub>2</sub>. These ionic nitrides hydrolyse readily, the N<sup>3-</sup> ion taking protons from water: M<sub>3</sub>N<sub>2</sub> + 6H<sub>2</sub>O &rarr; 3M(OH)<sub>2</sub> + 2NH<sub>3</sub>. (Be<sub>3</sub>N<sub>2</sub> is the odd one out — volatile and more covalent.)"},
+
+  // ===================== STRONG BOX =====================
+  {id:61, lec:"SB", blk:"Level-7 · Solvay", topic:"Identify product Z", t:90,
+    q:"CO<sub>2</sub> + NH<sub>3</sub> + H<sub>2</sub>O &rarr; X; X + NaCl &rarr; Y + NH<sub>4</sub>Cl; 2Y &rarr; Z + H<sub>2</sub>O + CO<sub>2</sub>. Z is:",
+    opts:["Na<sub>2</sub>CO<sub>3</sub>","NaOH","NaHCO<sub>3</sub>","Na<sub>2</sub>O<sub>2</sub>"],
+    ans:0,
+    why:["Correct: X = NH<sub>4</sub>HCO<sub>3</sub>, Y = NaHCO<sub>3</sub>, and 2NaHCO<sub>3</sub> &rarr; Na<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O + CO<sub>2</sub>, so Z is sodium carbonate.","NaOH is not a Solvay product; the final heating of NaHCO<sub>3</sub> gives the carbonate.","NaHCO<sub>3</sub> is the intermediate Y, not the final Z; Y is heated to give Z.","No peroxide appears in the Solvay scheme; Z is Na<sub>2</sub>CO<sub>3</sub>."],
+    sol:"This is the Solvay process. CO<sub>2</sub> + NH<sub>3</sub> + H<sub>2</sub>O gives X = NH<sub>4</sub>HCO<sub>3</sub>; with brine, NaHCO<sub>3</sub> (Y) precipitates and NH<sub>4</sub>Cl forms; heating the bicarbonate gives the product Z: 2NaHCO<sub>3</sub> &rarr; Na<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O + CO<sub>2</sub>."},
+  {id:62, lec:"SB", blk:"Level-7 · Thermal decomposition", topic:"Basic + acidic oxide", t:60,
+    q:"Which compound on thermal decomposition yields both a basic oxide and an acidic oxide?",
+    opts:["CaCO<sub>3</sub>","Na<sub>2</sub>CO<sub>3</sub>","NaNO<sub>3</sub>","KCl"],
+    ans:0,
+    why:["Correct: CaCO<sub>3</sub> &rarr; CaO (basic oxide) + CO<sub>2</sub> (acidic oxide).","Na<sub>2</sub>CO<sub>3</sub> is thermally very stable and does not decompose to oxides on ordinary heating.","NaNO<sub>3</sub> gives NaNO<sub>2</sub> + O<sub>2</sub> (O<sub>2</sub> is neutral), not a basic-plus-acidic-oxide pair.","KCl does not decompose on heating to give oxides at all."],
+    sol:"Heating calcium carbonate gives a basic oxide and an acidic oxide: CaCO<sub>3</sub> &rarr; CaO + CO<sub>2</sub>, where CaO is basic and CO<sub>2</sub> is acidic. Sodium carbonate is stable, sodium nitrate gives only O<sub>2</sub> (neutral) with the nitrite, and KCl is not decomposed."},
+  {id:63, lec:"SB", blk:"Level-7 · Solvay", topic:"Not a Solvay species", t:60,
+    q:"Which substance is NOT involved in the Solvay process?",
+    opts:["KCl","NH<sub>3</sub>","CaCO<sub>3</sub>","NaHCO<sub>3</sub>"],
+    ans:0,
+    why:["Correct: the Solvay process uses NaCl, not KCl; potassium chloride plays no part (indeed K<sub>2</sub>CO<sub>3</sub> cannot be made this way).","Ammonia is central to the Solvay process — it forms NH<sub>4</sub>HCO<sub>3</sub> and is recovered and recycled.","Limestone CaCO<sub>3</sub> supplies the CO<sub>2</sub> and the Ca(OH)<sub>2</sub> used to recover NH<sub>3</sub>.","NaHCO<sub>3</sub> is the key precipitated intermediate of the process."],
+    sol:"The raw materials and intermediates of the Solvay process are NaCl (brine), NH<sub>3</sub>, limestone CaCO<sub>3</sub> (source of CO<sub>2</sub> and Ca(OH)<sub>2</sub>), and NaHCO<sub>3</sub>/Na<sub>2</sub>CO<sub>3</sub>. KCl has no role — the analogous KHCO<sub>3</sub> is too soluble to precipitate."},
+  {id:64, lec:"SB", blk:"Level-7 · Identification", topic:"Violet flame, yellow oxide", t:90,
+    q:"A soft metal A gives a violet flame; burnt in excess O<sub>2</sub> it gives a yellow powder B which with water gives an alkaline solution and O<sub>2</sub>. A and B are:",
+    opts:["A = K, B = KO<sub>2</sub>","A = Na, B = Na<sub>2</sub>O<sub>2</sub>","A = Li, B = Li<sub>2</sub>O","A = Ca, B = CaO"],
+    ans:0,
+    why:["Correct: a violet flame means potassium; K burns to the yellow superoxide KO<sub>2</sub>, and 2KO<sub>2</sub> + 2H<sub>2</sub>O &rarr; 2KOH + H<sub>2</sub>O<sub>2</sub> + O<sub>2</sub> gives alkali and oxygen.","Sodium gives a golden-yellow flame (not violet) and forms the peroxide, whose hydrolysis gives no O<sub>2</sub>.","Lithium gives a crimson flame and forms the monoxide, which gives no O<sub>2</sub> with water.","Calcium gives a brick-red flame and forms CaO, which simply gives Ca(OH)<sub>2</sub> with water — no O<sub>2</sub>."],
+    sol:"The violet flame identifies potassium. K burns in excess oxygen to the yellow superoxide KO<sub>2</sub>. With water the superoxide gives an alkaline solution plus oxygen: 2KO<sub>2</sub> + 2H<sub>2</sub>O &rarr; 2KOH + H<sub>2</sub>O<sub>2</sub> + O<sub>2</sub>. Hence A = K and B = KO<sub>2</sub>."},
+  {id:65, lec:"SB", blk:"Level-7 · CO2 absorbent", topic:"Best absorbent", t:60,
+    q:"Which compound is used to absorb CO<sub>2</sub> (e.g. in gas analysis)?",
+    opts:["KOH","NaCl","CaSO<sub>4</sub>","LiF"],
+    ans:0,
+    why:["Correct: KOH absorbs CO<sub>2</sub> (2KOH + CO<sub>2</sub> &rarr; K<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O) and the soluble K<sub>2</sub>CO<sub>3</sub> does not clog the apparatus.","NaCl is a neutral salt and does not react with or absorb CO<sub>2</sub>.","CaSO<sub>4</sub> (anhydrite) is a drying agent for water vapour, not a CO<sub>2</sub> absorbent.","LiF is an inert, insoluble salt and does not absorb CO<sub>2</sub>."],
+    sol:"Potassium hydroxide is the standard CO<sub>2</sub> absorbent: 2KOH + CO<sub>2</sub> &rarr; K<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O. The product is very soluble so it does not encrust, which is why KOH is chosen over NaOH. The other options are neutral or merely desiccants."},
+  {id:66, lec:"SB", blk:"PYQ · JEE Main 2024", topic:"Molar mass of the salt", t:180,
+    q:"From NaBr, NaNO<sub>3</sub>, KI and CaF<sub>2</sub>, the salt that does NOT evolve coloured vapours with conc. H<sub>2</sub>SO<sub>4</sub> has molar mass (g mol<sup>-1</sup>):",
+    opts:["78 (CaF<sub>2</sub>)","85 (NaNO<sub>3</sub>)","103 (NaBr)","166 (KI)"],
+    ans:0,
+    why:["Correct: NaBr&rarr;Br<sub>2</sub> (brown), KI&rarr;I<sub>2</sub> (violet), NaNO<sub>3</sub>&rarr;brown fumes; only CaF<sub>2</sub>&rarr;HF (colourless). M(CaF<sub>2</sub>) = 40 + 2(19) = 78.","NaNO<sub>3</sub> with conc. H<sub>2</sub>SO<sub>4</sub> gives brown nitrogen-oxide fumes, so it is not the colourless one.","NaBr gives reddish-brown Br<sub>2</sub> vapour, so it does evolve coloured vapour.","KI gives violet I<sub>2</sub> vapour, so it is not the colourless-vapour salt."],
+    sol:"Conc. H<sub>2</sub>SO<sub>4</sub> oxidises Br<sup>-</sup> to brown Br<sub>2</sub> and I<sup>-</sup> to violet I<sub>2</sub>, and liberates brown NO<sub>2</sub>/fumes from nitrate. Fluoride only gives colourless HF. So the salt is CaF<sub>2</sub>, M = 40 + 2&times;19 = 78 g mol<sup>-1</sup>."},
+  {id:67, lec:"SB", blk:"PYQ · JEE Main 2023", topic:"Count: IE & superoxide", t:180,
+    q:"Among Li, K, Cs and Rb, how many have first ionisation energy greater than 400 kJ mol<sup>-1</sup> AND form a stable superoxide?",
+    opts:["2","1","3","4"],
+    ans:0,
+    why:["Correct: IE &gt; 400 holds for Li (520), K (419), Rb (403) but not Cs (376); superoxide formers are K, Rb, Cs; the overlap is K and Rb, i.e. 2.","Only one would be wrong — both K and Rb satisfy both conditions.","Three would include a metal that fails one test: Li has high IE but forms no superoxide, and Cs forms a superoxide but has IE &lt; 400.","Four would mean all qualify, but Li (no superoxide) and Cs (IE &lt; 400) each fail a condition."],
+    sol:"First IE values: Li 520, K 419, Rb 403 are above 400; Cs 376 is below. Superoxide formers among these are K, Rb, Cs (large cations). The metals meeting both tests are K and Rb, so the count is 2."},
+  {id:68, lec:"SB", blk:"PYQ · JEE Main 2023", topic:"Count LiNO3 products", t:180,
+    q:"On heating, LiNO<sub>3</sub> gives how many of the following: Li<sub>2</sub>O, N<sub>2</sub>, O<sub>2</sub>, LiNO<sub>2</sub>, NO<sub>2</sub>?",
+    opts:["3","2","4","5"],
+    ans:0,
+    why:["Correct: 4LiNO<sub>3</sub> &rarr; 2Li<sub>2</sub>O + 4NO<sub>2</sub> + O<sub>2</sub>, so the products present are Li<sub>2</sub>O, NO<sub>2</sub> and O<sub>2</sub> — three of the five.","Two is too few; three of the listed species (Li<sub>2</sub>O, NO<sub>2</sub>, O<sub>2</sub>) are formed.","Four would require N<sub>2</sub> or LiNO<sub>2</sub> to form, but neither does in the lithium decomposition.","Five would mean every species forms, but N<sub>2</sub> and LiNO<sub>2</sub> are not produced."],
+    sol:"Anomalous lithium nitrate decomposes like a heavy-metal nitrate: 4LiNO<sub>3</sub> &rarr; 2Li<sub>2</sub>O + 4NO<sub>2</sub> + O<sub>2</sub>. The products are Li<sub>2</sub>O, NO<sub>2</sub> and O<sub>2</sub>; N<sub>2</sub> and LiNO<sub>2</sub> do not form. Hence 3 of the 5 listed species appear."},
+  {id:69, lec:"SB", blk:"PYQ · JEE Main 2023", topic:"Density order of alkali metals", t:90,
+    q:"The correct order of density of the alkali metals is:",
+    opts:["Li &lt; K &lt; Na &lt; Rb &lt; Cs","Li &lt; Na &lt; K &lt; Rb &lt; Cs","Cs &lt; Rb &lt; K &lt; Na &lt; Li","Na &lt; Li &lt; K &lt; Rb &lt; Cs"],
+    ans:0,
+    why:["Correct: densities are Li 0.53, K 0.86, Na 0.97, Rb 1.53, Cs 1.87, so the order is Li &lt; K &lt; Na &lt; Rb &lt; Cs (note K lighter than Na).","This misses the K–Na anomaly: K (0.86) is actually less dense than Na (0.97).","This reverses the trend; Li is the lightest, not the densest.","Li (0.53) is lighter than Na (0.97), so Na &lt; Li is wrong."],
+    sol:"Alkali-metal densities: Li 0.53, Na 0.97, K 0.86, Rb 1.53, Cs 1.87 (g cm<sup>-3</sup>). Density rises down the group except that K is anomalously lighter than Na, giving the order Li &lt; K &lt; Na &lt; Rb &lt; Cs."},
+  {id:70, lec:"SB", blk:"PYQ · JEE Main 2022", topic:"Melting-point order group 2", t:90,
+    q:"The correct order of melting point is:",
+    opts:["Be &gt; Ca &gt; Sr &gt; Mg","Be &gt; Mg &gt; Ca &gt; Sr","Mg &gt; Ca &gt; Sr &gt; Be","Sr &gt; Ca &gt; Mg &gt; Be"],
+    ans:0,
+    why:["Correct: m.p. values Be 1560, Ca 1124, Sr 1062, Mg 924 (K) give Be &gt; Ca &gt; Sr &gt; Mg.","Mg (924 K) is the lowest of the four, so it cannot sit second; the group-2 trend is irregular.","Be has the highest melting point (1560 K), so Mg cannot be first.","This reverses the order; Be, not Sr, melts highest."],
+    sol:"Group-2 melting points are irregular because of differing crystal structures. The data Be 1560 &gt; Ca 1124 &gt; Sr 1062 &gt; Mg 924 (K) give the order Be &gt; Ca &gt; Sr &gt; Mg, with beryllium highest and magnesium lowest."},
+  {id:71, lec:"SB", blk:"PYQ · JEE Main 2023", topic:"Compound that does not exist", t:60,
+    q:"Which of the following compounds does NOT exist?",
+    opts:["NaO<sub>2</sub>","KO<sub>2</sub>","BeH<sub>2</sub>","(NH<sub>4</sub>)<sub>2</sub>BeF<sub>4</sub>"],
+    ans:0,
+    why:["Correct: sodium forms the peroxide Na<sub>2</sub>O<sub>2</sub>, not a stable superoxide NaO<sub>2</sub> — Na<sup>+</sup> is too small to stabilise O<sub>2</sub><sup>-</sup>.","KO<sub>2</sub> exists; the large K<sup>+</sup> stabilises the superoxide ion.","BeH<sub>2</sub> exists as a covalent polymeric hydride (made from BeCl<sub>2</sub> + LiAlH<sub>4</sub>).","(NH<sub>4</sub>)<sub>2</sub>BeF<sub>4</sub> is a real compound, the usual precursor to BeF<sub>2</sub>."],
+    sol:"A superoxide MO<sub>2</sub> needs a large cation to stabilise the big O<sub>2</sub><sup>-</sup> ion. Na<sup>+</sup> is too small, so sodium forms the peroxide Na<sub>2</sub>O<sub>2</sub> instead, and NaO<sub>2</sub> does not exist as a stable solid. KO<sub>2</sub>, BeH<sub>2</sub> and (NH<sub>4</sub>)<sub>2</sub>BeF<sub>4</sub> all exist."},
+  {id:72, lec:"SB", blk:"PYQ · JEE Main 2023", topic:"Chloride soluble in organic solvents", t:60,
+    q:"The chloride of which metal is soluble in organic solvents?",
+    opts:["Be","Ca","Sr","Ba"],
+    ans:0,
+    why:["Correct: BeCl<sub>2</sub> is covalent (small, high-polarising Be<sup>2+</sup>), so it dissolves in organic solvents.","CaCl<sub>2</sub> is ionic and water-soluble, not soluble in organic solvents.","SrCl<sub>2</sub> is an ionic chloride; it does not dissolve in organic solvents.","BaCl<sub>2</sub> is ionic and water-soluble, not organic-solvent soluble."],
+    sol:"The small, strongly polarising Be<sup>2+</sup> makes BeCl<sub>2</sub> covalent (Fajans' rules), so it dissolves in organic solvents such as ether and alcohol. The chlorides of Ca, Sr and Ba are ionic and dissolve in water rather than in organic solvents."},
+  {id:73, lec:"SB", blk:"PYQ · JEE Main 2022", topic:"Basic oxide", t:60,
+    q:"Among SO<sub>3</sub>, SiO<sub>2</sub>, CaO and Al<sub>2</sub>O<sub>3</sub>, the basic oxide is:",
+    opts:["CaO","SO<sub>3</sub>","SiO<sub>2</sub>","Al<sub>2</sub>O<sub>3</sub>"],
+    ans:0,
+    why:["Correct: CaO is a typical basic oxide (CaO + H<sub>2</sub>O &rarr; Ca(OH)<sub>2</sub>; reacts with acids).","SO<sub>3</sub> is an acidic oxide (gives H<sub>2</sub>SO<sub>4</sub> with water).","SiO<sub>2</sub> is an acidic oxide (reacts with bases to give silicates).","Al<sub>2</sub>O<sub>3</sub> is amphoteric, reacting with both acids and bases — not purely basic."],
+    sol:"CaO is a basic oxide: it reacts with water to give the strong base Ca(OH)<sub>2</sub> and neutralises acids. SO<sub>3</sub> and SiO<sub>2</sub> are acidic oxides, and Al<sub>2</sub>O<sub>3</sub> is amphoteric. So the basic oxide is CaO."},
+  {id:74, lec:"SB", blk:"PYQ · JEE Main 2022", topic:"Fire-extinguisher chemical", t:60,
+    q:"Which compound is used as the chemical in soda–acid fire extinguishers?",
+    opts:["baking soda, NaHCO<sub>3</sub>","washing soda, Na<sub>2</sub>CO<sub>3</sub>&middot;10H<sub>2</sub>O","caustic soda, NaOH","quicklime, CaO"],
+    ans:0,
+    why:["Correct: NaHCO<sub>3</sub> reacts with the acid to release CO<sub>2</sub>, which smothers the flame.","Washing soda is used for softening water and cleaning, not as the fire-extinguisher charge.","Caustic soda is a corrosive base used in manufacture, not in fire extinguishers.","Quicklime is used to make slaked lime and mortar, not as a fire-extinguisher chemical."],
+    sol:"In a soda–acid fire extinguisher, sodium bicarbonate reacts with sulphuric acid to generate carbon dioxide: 2NaHCO<sub>3</sub> + H<sub>2</sub>SO<sub>4</sub> &rarr; Na<sub>2</sub>SO<sub>4</sub> + 2H<sub>2</sub>O + 2CO<sub>2</sub>. The CO<sub>2</sub> blankets the fire and cuts off oxygen."},
+  {id:75, lec:"SB", blk:"PYQ · JEE Main 2023", topic:"Highest hydration enthalpy", t:60,
+    q:"Which ion has the highest hydration enthalpy among the alkaline earth metal ions?",
+    opts:["Be<sup>2+</sup>","Ba<sup>2+</sup>","Ca<sup>2+</sup>","Sr<sup>2+</sup>"],
+    ans:0,
+    why:["Correct: Be<sup>2+</sup> is the smallest group-2 ion with the highest charge density, so it has the largest (most exothermic) hydration enthalpy.","Ba<sup>2+</sup> is the largest ion with the lowest charge density, so its hydration enthalpy is the smallest.","Ca<sup>2+</sup> lies in the middle; its hydration enthalpy is less than that of the smaller Be<sup>2+</sup>.","Sr<sup>2+</sup> is larger than Be<sup>2+</sup>, so its hydration enthalpy is lower."],
+    sol:"Hydration enthalpy increases with charge density (charge/size). The smallest alkaline earth ion, Be<sup>2+</sup>, has the highest charge density and therefore the highest hydration enthalpy, the order being Be<sup>2+</sup> &gt; Mg<sup>2+</sup> &gt; Ca<sup>2+</sup> &gt; Sr<sup>2+</sup> &gt; Ba<sup>2+</sup>."},
+  {id:76, lec:"SB", blk:"PYQ · JEE Main 2022", topic:"Clark's method products", t:90,
+    q:"Treating temporarily hard water by Clark's method (adding calculated slaked lime) gives as precipitates:",
+    opts:["CaCO<sub>3</sub> and Mg(OH)<sub>2</sub>","CaCl<sub>2</sub> and MgCl<sub>2</sub>","Ca(HCO<sub>3</sub>)<sub>2</sub> and Mg(HCO<sub>3</sub>)<sub>2</sub>","CaSO<sub>4</sub> and MgSO<sub>4</sub>"],
+    ans:0,
+    why:["Correct: Ca(HCO<sub>3</sub>)<sub>2</sub> + Ca(OH)<sub>2</sub> &rarr; 2CaCO<sub>3</sub>&darr; + 2H<sub>2</sub>O and Mg(HCO<sub>3</sub>)<sub>2</sub> + 2Ca(OH)<sub>2</sub> &rarr; 2CaCO<sub>3</sub>&darr; + Mg(OH)<sub>2</sub>&darr;.","These soluble chlorides are not formed; Clark's method removes hardness by precipitating carbonates/hydroxide.","The bicarbonates are the hardness-causing species being removed, not the products.","No sulphates are produced; Clark's method deals with temporary (bicarbonate) hardness."],
+    sol:"Clark's method adds a calculated amount of slaked lime to convert the soluble bicarbonates into insoluble solids: Ca(HCO<sub>3</sub>)<sub>2</sub> + Ca(OH)<sub>2</sub> &rarr; 2CaCO<sub>3</sub>&darr; + 2H<sub>2</sub>O and Mg(HCO<sub>3</sub>)<sub>2</sub> + 2Ca(OH)<sub>2</sub> &rarr; 2CaCO<sub>3</sub>&darr; + Mg(OH)<sub>2</sub>&darr;, removing the temporary hardness."},
+  {id:77, lec:"SB", blk:"PYQ · JEE Main 2022", topic:"Carbonate anion present", t:60,
+    q:"Among baking soda, caustic soda and washing soda, the carbonate ion (CO<sub>3</sub><sup>2-</sup>) is present only in:",
+    opts:["washing soda","baking soda","caustic soda","all three"],
+    ans:0,
+    why:["Correct: washing soda is Na<sub>2</sub>CO<sub>3</sub>&middot;10H<sub>2</sub>O, which contains the carbonate ion.","Baking soda is NaHCO<sub>3</sub>; it contains the bicarbonate ion HCO<sub>3</sub><sup>-</sup>, not CO<sub>3</sub><sup>2-</sup>.","Caustic soda is NaOH; it contains hydroxide OH<sup>-</sup>, not carbonate.","Only washing soda has carbonate; the other two have bicarbonate and hydroxide respectively."],
+    sol:"Washing soda Na<sub>2</sub>CO<sub>3</sub>&middot;10H<sub>2</sub>O contains the carbonate ion CO<sub>3</sub><sup>2-</sup>. Baking soda (NaHCO<sub>3</sub>) contains the hydrogencarbonate ion and caustic soda (NaOH) contains hydroxide, so only washing soda carries carbonate."},
+];
+
+/* ============================================================
+   ENGINE  v2 — one question at a time · soft per-question timer ·
+   downloadable result page.  Identical across chapters.
+   ============================================================ */
+const BY_ID = {}; QUIZ.forEach(q => BY_ID[q.id] = q);
+const LETTERS = ["A","B","C","D","E","F"];
+const DEFAULT_T = 90;                       // seconds, for a question with no t
+const CH_TITLE = document.querySelector("header.hero h1").textContent.trim();
+const CH_TAG   = CH_TITLE.split("·")[0].trim();
+const DONE_TITLE = "Chapter " + CH_TAG + " mastered";
+const FILE_TAG = (decodeURIComponent(location.pathname.split("/").pop() || "").replace(/\.html?$/i, "") || CH_TAG + "_Quiz").replace(/[^\w-]+/g, "");
+
+let selected = LECTURES.map(l => l.key);   // all lectures on by default
+let selIds   = [];                          // ids in the chosen lectures
+let round = 0, pool = [], order = {}, picked = {};
+let wrongIds = [], leftIds = [], attempts = {}, history = [];
+let cur = 0, spent = {}, roundSecs = 0, totalSecs = 0, log = [];
+let startedAt = null, autoSaved = false;
+
+function $(id){ return document.getElementById(id); }
+function show(scr){
+  ["intro","quiz","sub","review","done"].forEach(s => $("scr-"+s).classList.add("hide"));
+  $("scr-"+scr).classList.remove("hide");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function lecName(key){ const l = LECTURES.find(x => x.key === key); return l ? l.name : key; }
+function countIn(key){ return QUIZ.filter(q => q.lec === key).length; }
+function budget(q){ return q.t || DEFAULT_T; }
+function fmt(s){ s = Math.round(s || 0); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* ---------- lecture picker ---------- */
+function renderPicker(){
+  const box = $("lecPicker");
+  box.innerHTML = "";
+  LECTURES.forEach(l => {
+    const on = selected.indexOf(l.key) !== -1;
+    const lab = document.createElement("label");
+    lab.className = "lecpick" + (on ? " on" : "");
+    lab.id = "lp_" + l.key;
+    lab.onclick = function(e){ if (e.target.tagName !== "INPUT") { e.preventDefault(); } toggleLecture(l.key); };
+    lab.innerHTML = '<input type="checkbox" ' + (on ? "checked" : "") + '>' +
+      '<span><span class="nm">' + l.name + '</span><br><span class="ds">' + l.desc + '</span></span>' +
+      '<span class="ct">' + countIn(l.key) + ' Q</span>';
+    box.appendChild(lab);
+  });
+  const n = QUIZ.filter(q => selected.indexOf(q.lec) !== -1).length;
+  $("selCount").textContent = n + " question" + (n === 1 ? "" : "s") + " selected";
+  $("startBtn").disabled = (n === 0);
+}
+function toggleLecture(key){
+  const i = selected.indexOf(key);
+  if (i === -1) selected.push(key); else selected.splice(i, 1);
+  renderPicker();
+}
+function setAllLectures(on){
+  selected = on ? LECTURES.map(l => l.key) : [];
+  renderPicker();
+}
+
+/* ---------- rounds ---------- */
+function startQuiz(){
+  selIds = QUIZ.filter(q => selected.indexOf(q.lec) !== -1).map(q => q.id);
+  if (!selIds.length) return;
+  round = 0; pool = selIds.slice(); attempts = {}; history = []; log = [];
+  totalSecs = 0; startedAt = new Date(); autoSaved = false;
+  $("pSel").textContent = selIds.length;
+  examStart();
+  nextRound();
+}
+function backToIntro(){
+  examStop();
+  round = 0; pool = []; picked = {}; order = {}; spent = {};
+  wrongIds = []; leftIds = []; attempts = {}; history = []; log = [];
+  renderPicker();
+  show("intro");
+}
+
+function nextRound(){
+  round++;
+  pool.forEach(id => { attempts[id] = (attempts[id] || 0) + 1; });
+  renderPool();
+}
+
+function renderPool(){
+  picked = {}; order = {}; spent = {}; roundSecs = 0; cur = 0;
+  pool.forEach(id => { order[id] = shuffle(BY_ID[id].opts.map((_, k) => k)); });
+  $("pRound").textContent = round;
+  $("pCount").textContent = pool.length;
+  $("pTot").textContent = pool.length;
+  $("pMast").textContent = selIds.length - pool.length;
+  $("pSel").textContent = selIds.length;
+  $("pTime").textContent = "0:00";
+
+  // palette: one button per question, grouped by lecture
+  const pal = $("palette");
+  pal.innerHTML = "";
+  let grp = null, curLec = null;
+  pool.forEach((id, i) => {
+    const q = BY_ID[id];
+    if (q.lec !== curLec){
+      curLec = q.lec;
+      grp = document.createElement("div"); grp.className = "pgrp";
+      grp.innerHTML = '<span class="plab">' + q.lec + '</span>';
+      pal.appendChild(grp);
+    }
+    const b = document.createElement("button");
+    b.className = "pb"; b.id = "pb" + id; b.textContent = i + 1;
+    b.title = q.blk + " · " + q.topic;
+    b.onclick = function(){ showQ(i); };
+    grp.appendChild(b);
+  });
+  showQ(0);
+  updateProgress();
+  show("quiz");
+}
+
+function showQ(i){
+  if (i < 0 || i >= pool.length) return;
+  cur = i;
+  const id = pool[i], q = BY_ID[id];
+  let h = '<div class="sechead" style="margin-top:0">' + lecName(q.lec) + '</div>' +
+          '<div class="q" id="q' + id + '">' +
+          '<div class="qhead"><span class="qnum">Q' + (i + 1) + '</span>' +
+          '<span class="qlec">' + q.lec + '</span>' +
+          '<span class="qtopic">' + q.blk + ' · ' + q.topic + '</span>';
+  if (attempts[id] > 1) h += '<span class="qtopic">· attempt ' + attempts[id] + '</span>';
+  h += '<span class="clock" id="clock" title="time on this question / soft budget">0:00 / ' + fmt(budget(q)) + '</span>' +
+       '</div><div class="qtext">' + q.q + '</div>';
+  order[id].forEach((orig, k) => {
+    const on = picked[id] === orig;
+    h += '<label class="opt' + (on ? ' picked' : '') + '" id="o' + id + '_' + orig + '" onclick="pick(' + id + ',' + orig + ')">' +
+         '<input type="radio" name="q' + id + '"' + (on ? ' checked' : '') + '>' +
+         '<span class="lt">' + LETTERS[k] + '.</span>' +
+         '<span>' + q.opts[orig] + '</span></label>';
+  });
+  h += '</div>';
+  $("qcard").innerHTML = h;
+  $("pCur").textContent = i + 1;
+  $("prevBtn").disabled = (i === 0);
+  $("nextBtn").disabled = (i === pool.length - 1);
+  pool.forEach(x => { const b = $("pb" + x); if (b) b.classList.toggle("cur", x === id); });
+  paintClock();
+}
+
+function pick(id, orig){
+  dirty = true;
+  picked[id] = orig;
+  BY_ID[id].opts.forEach((_, k) => {
+    const el = $("o" + id + "_" + k);
+    if (el) el.classList.toggle("picked", k === orig);
+  });
+  const b = $("pb" + id); if (b) b.classList.add("ans");
+  updateProgress();
+}
+
+function updateProgress(){
+  const n = Object.keys(picked).length, left = pool.length - n;
+  $("pAns").textContent = n;
+  $("pBar").style.width = (pool.length ? (n / pool.length * 100) : 0) + "%";
+  $("submitHint").innerHTML = left
+    ? "<b>" + left + "</b> question" + (left === 1 ? "" : "s") + " still unanswered — unanswered counts as wrong and comes back in the next round."
+    : "Every question in this round has an answer. Submit to see your score and the review.";
+}
+
+/* ---------- soft timer: counts only while the question screen is up ---------- */
+function timerOn(){
+  return examActive && !examPaused && !$("scr-quiz").classList.contains("hide") && !isAway();
+}
+function tick(){
+  if (!timerOn()) return;
+  const id = pool[cur];
+  if (id === undefined) return;
+  spent[id] = (spent[id] || 0) + 1;
+  roundSecs++; totalSecs++;
+  $("pTime").textContent = fmt(roundSecs);
+  paintClock();
+}
+function paintClock(){
+  const id = pool[cur]; if (id === undefined) return;
+  const s = spent[id] || 0, b = budget(BY_ID[id]);
+  const c = $("clock"), card = $("q" + id), pb = $("pb" + id);
+  if (!c) return;
+  c.textContent = fmt(s) + " / " + fmt(b);
+  const over = s >= b, warn = !over && s >= 0.75 * b;
+  c.classList.toggle("warn", warn); c.classList.toggle("over", over);
+  if (card){ card.classList.toggle("warn", warn); card.classList.toggle("over", over); }
+  if (pb) pb.classList.toggle("over", over);
+}
+setInterval(tick, 1000);
+
+document.addEventListener("keydown", e => {
+  if ($("scr-quiz").classList.contains("hide") || examPaused) return;
+  if (e.key === "ArrowRight"){ showQ(cur + 1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft"){ showQ(cur - 1); e.preventDefault(); }
+  else if (/^[1-6]$/.test(e.key)){
+    const id = pool[cur]; if (id === undefined) return;
+    const orig = order[id][+e.key - 1];
+    if (orig !== undefined) pick(id, orig);
+  }
+});
+
+/* ---------- submit → review is compulsory ---------- */
+function submitRound(){
+  wrongIds = []; leftIds = [];
+  let right = 0, slow = 0;
+  pool.forEach(id => {
+    const q = BY_ID[id], secs = spent[id] || 0, b = budget(q);
+    const has = (id in picked), ok = has && picked[id] === q.ans;
+    if (!has) leftIds.push(id);
+    else if (ok) right++;
+    else wrongIds.push(id);
+    if (ok && secs > b) slow++;
+    log.push({ round: round, id: id, pick: has ? picked[id] : null, ok: ok,
+               secs: secs, budget: b, over: secs > b });
+  });
+
+  const missed = wrongIds.concat(leftIds);
+  history.push({ round: round, asked: pool.length, right: right,
+                 wrong: wrongIds.length, left: leftIds.length, secs: roundSecs, slow: slow });
+  pool = pool.filter(id => missed.indexOf(id) !== -1);
+
+  if (pool.length === 0){ finish(); return; }
+
+  $("subTitle").textContent = "Round " + round + " submitted";
+  $("subScore").textContent = right + " / " + history[history.length - 1].asked + " correct";
+  $("subDetail").innerHTML =
+    "<b>" + wrongIds.length + "</b> answered wrong · <b>" + leftIds.length + "</b> left blank · " +
+    "<b>" + (selIds.length - pool.length) + "/" + selIds.length + "</b> of the selection now mastered.<br>" +
+    "Round time <b>" + fmt(roundSecs) + "</b> · <b>" + slow + "</b> correct answer" + (slow === 1 ? "" : "s") +
+    " ran over the time budget.";
+  $("subBtn").textContent = "Review the " + pool.length + " missed question(s) →";
+  show("sub");
+}
+
+function showReview(){
+  $("rvRound").textContent = round;
+  $("rvHead").innerHTML = "Showing the <b>" + wrongIds.length + " wrong</b> and <b>" +
+    leftIds.length + " unanswered</b> question(s). For each one: why the correct option is correct, and why every other option is wrong.";
+  $("rvBtn").textContent = "Re-quiz these " + pool.length + " question(s) →";
+
+  const list = $("rvlist");
+  list.innerHTML = "";
+
+  // correct but over budget — no solutions, just the flag
+  const slowOnes = log.filter(e => e.round === round && e.ok && e.over);
+  if (slowOnes.length){
+    const d = document.createElement("div");
+    d.className = "banner";
+    let h = '<h2>⏱ Correct, but over time (' + slowOnes.length + ')</h2>' +
+            '<div style="font-size:.88rem;color:var(--muted)">Right answer, slow route. Worth a second look at the ⚡ shortcut before the exam.</div>';
+    slowOnes.forEach(e => {
+      const q = BY_ID[e.id];
+      h += '<div class="slowrow"><span class="qlec">' + q.lec + '</span> ' + q.blk + ' · ' + q.topic +
+           ' — <span class="tover">' + fmt(e.secs) + '</span> of ' + fmt(e.budget) + '</div>';
+    });
+    d.innerHTML = h;
+    list.appendChild(d);
+  }
+
+  wrongIds.concat(leftIds).forEach(id => {
+    const q = BY_ID[id];
+    const wasLeft = leftIds.indexOf(id) !== -1;
+    const secs = spent[id] || 0, b = budget(q);
+    const div = document.createElement("div");
+    div.className = "rv" + (wasLeft ? " left" : "");
+    let h = '<div class="qhead"><span class="tagbad' + (wasLeft ? ' tagleft' : '') + '">' +
+            (wasLeft ? 'Left blank' : 'Wrong') + '</span>' +
+            '<span class="qlec">' + q.lec + '</span>' +
+            '<span class="qtopic">' + q.blk + ' · ' + q.topic + '</span></div>' +
+            '<div class="qtext">' + q.q + '</div>' +
+            '<div class="yourans">Your answer: <b>' +
+            (wasLeft ? "— nothing selected —" : q.opts[picked[id]]) + '</b> · ⏱ ' +
+            (secs > b ? '<span class="tover">' + fmt(secs) + '</span>' : fmt(secs)) + ' of ' + fmt(b) + ' budget</div>';
+    order[id].forEach((orig, k) => {
+      const isAns = (orig === q.ans);
+      const isYours = (!wasLeft && picked[id] === orig);
+      h += '<div class="orow' + (isAns ? " correct" : (isYours ? " yours" : "")) + '">' +
+           '<span class="mark">' + (isAns ? "✓" : (isYours ? "✗" : "·")) + '</span>' +
+           '<span class="txt">' + LETTERS[k] + '. ' + q.opts[orig] + '</span>' +
+           (isAns ? ' <b style="color:var(--good);font-size:.8rem">CORRECT</b>' : '') +
+           (isYours ? ' <b style="color:var(--bad);font-size:.8rem">YOUR PICK</b>' : '') +
+           '<span class="why">' + q.why[orig] + '</span></div>';
+    });
+    h += '<div class="sol"><span class="h">Full working</span>' + q.sol + '</div>';
+    div.innerHTML = h;
+    list.appendChild(div);
+  });
+  show("review");
+}
+
+function finish(){
+  const names = selected.map(k => k).join(", ");
+  $("dnTitle").textContent = (selected.length === LECTURES.length)
+    ? DONE_TITLE : "Selection mastered";
+  $("dnLine").innerHTML = "All <b>" + selIds.length + "</b> question(s) across <b>" + names +
+    "</b> answered correctly, in <b>" + round + "</b> round(s) and <b>" + fmt(totalSecs) + "</b>.";
+  $("dnHist").innerHTML = historyTable() + '<p style="margin-top:10px">' + summaryLine() +
+    (leaveCount ? ' <b style="color:var(--bad)">Left the quiz ' + leaveCount + ' time(s).</b>' : '') +
+    '</p><p style="margin-top:6px">A result page has been downloaded for later review — keep it in <b>Quiz/Results/</b>.</p>';
+  examStop();
+  show("done");
+  if (!autoSaved){ autoSaved = true; downloadResult(); }
+}
+
+function historyTable(){
+  let t = '<table><tr><th>Round</th><th>Asked</th><th>Correct</th><th>Wrong</th><th>Blank</th><th>Time</th><th>Correct but slow</th></tr>';
+  history.forEach(h => {
+    t += '<tr><td>' + h.round + '</td><td>' + h.asked + '</td><td>' + h.right +
+         '</td><td>' + h.wrong + '</td><td>' + h.left + '</td><td>' + fmt(h.secs) + '</td><td>' + h.slow + '</td></tr>';
+  });
+  return t + '</table>';
+}
+function summaryLine(){
+  const repeats = Object.keys(attempts).filter(k => attempts[k] > 1).length;
+  const overAny = selIds.filter(id => log.some(e => e.id === id && e.over)).length;
+  return repeats + ' of the ' + selIds.length + ' questions needed more than one attempt; ' +
+         overAny + ' went over the time budget at least once.';
+}
+
+/* ============================================================
+   RESULT PAGE — self-contained HTML, downloaded for later review
+   ============================================================ */
+function buildResultHTML(){
+  const now = new Date();
+  const when = now.toLocaleString();
+  const done = pool.length === 0 && history.length > 0;
+  const lecs = selected.map(k => lecName(k)).join(" · ");
+  const idx = {}; selIds.forEach((id, i) => idx[id] = i + 1);
+  const byId = {}; log.forEach(e => { (byId[e.id] = byId[e.id] || []).push(e); });
+
+  let h = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+    '<title>' + esc(CH_TAG) + ' Quiz Result · ' + esc(when) + '</title>' +
+    '<style>' + document.querySelector("style").textContent +
+    '\n.rs table{width:100%;border-collapse:collapse;font-size:.85rem;margin:8px 0}' +
+    '.rs th,.rs td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}' +
+    '.rs th{background:var(--card2);color:var(--brand2)}' +
+    'tr.miss td{background:var(--bad-bg)} tr.slowq td:first-child{box-shadow:inset 4px 0 0 var(--warn)}' +
+    '.ok{color:var(--good);font-weight:700}.bad{color:var(--bad);font-weight:700}.ovr{color:var(--warn);font-weight:700}' +
+    '.tag{display:inline-block;font-size:.68rem;font-weight:800;border-radius:6px;padding:1px 7px;color:#fff;margin-left:6px}' +
+    '</style></head><body><div class="wrap rs">';
+
+  h += '<header class="hero"><p>ICAD · Chapter Mastery Quiz · result sheet</p><h1>' + CH_TITLE + '</h1>' +
+       '<p>' + esc(when) + ' · ' + (done ? '🏆 mastered' : '⏳ in progress — ' + pool.length + ' question(s) still open') +
+       ' · ' + selIds.length + ' questions · ' + round + ' round(s) · total time ' + fmt(totalSecs) + '</p>' +
+       '<p style="font-size:.82rem">Lectures: ' + lecs + '</p></header>';
+
+  h += '<div class="banner"><h2>Rounds</h2>' + historyTable() + '<p style="margin:8px 0 0;font-size:.9rem">' + summaryLine() +
+       (leaveCount ? ' Left the quiz ' + leaveCount + ' time(s).' : '') + '</p></div>';
+
+  // per-lecture summary
+  h += '<div class="banner"><h2>By lecture</h2><table><tr><th>Lecture</th><th>Q</th><th>Right first time</th><th>Over budget (any round)</th><th>Avg time, 1st attempt</th><th>Total time</th></tr>';
+  selected.forEach(k => {
+    const ids = selIds.filter(id => BY_ID[id].lec === k);
+    if (!ids.length) return;
+    let first = 0, over = 0, firstSecs = 0, tot = 0;
+    ids.forEach(id => {
+      const es = byId[id] || [];
+      if (es.length && es[0].ok) first++;
+      if (es.some(e => e.over)) over++;
+      if (es.length) firstSecs += es[0].secs;
+      es.forEach(e => tot += e.secs);
+    });
+    h += '<tr><td>' + lecName(k) + '</td><td>' + ids.length + '</td><td>' + first + ' / ' + ids.length +
+         ' (' + Math.round(100 * first / ids.length) + '%)</td><td>' + over + '</td><td>' +
+         fmt(ids.length ? firstSecs / ids.length : 0) + '</td><td>' + fmt(tot) + '</td></tr>';
+  });
+  h += '</table></div>';
+
+  // per-question table
+  h += '<div class="banner"><h2>Every question</h2><table><tr><th>#</th><th>Lecture · topic</th><th>Budget</th><th>Round by round</th><th>Status</th></tr>';
+  selIds.forEach(id => {
+    const q = BY_ID[id], es = byId[id] || [];
+    const missed = es.some(e => !e.ok), slow = es.some(e => e.ok && e.over);
+    const cells = es.map(e => 'R' + e.round + ' ' + (e.pick === null ? '<span class="bad">— blank</span>' : (e.ok ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>')) +
+                               ' ' + (e.over ? '<span class="ovr">' + fmt(e.secs) + '</span>' : fmt(e.secs))).join(' · ');
+    const last = es[es.length - 1];
+    const status = !es.length ? 'not reached' : (last.ok ? '<span class="ok">mastered</span>' : '<span class="bad">open</span>');
+    h += '<tr class="' + (missed ? 'miss ' : '') + (slow ? 'slowq' : '') + '"><td>' + idx[id] + '</td><td><span class="qlec">' + q.lec +
+         '</span> ' + q.blk + ' · ' + q.topic + '</td><td>' + fmt(budget(q)) + '</td><td>' + (cells || '—') + '</td><td>' + status + '</td></tr>';
+  });
+  h += '</table><p style="font-size:.8rem;color:var(--muted)">Red rows were missed at least once; an amber bar marks a correct answer that ran over its budget.</p></div>';
+
+  // full revision cards for everything missed at least once
+  const missedIds = selIds.filter(id => (byId[id] || []).some(e => !e.ok));
+  h += '<div class="banner mix"><h2>Revision sheet · ' + missedIds.length + ' question(s) missed at least once</h2>' +
+       '<div style="font-size:.9rem">Options are in the book order here. Every option carries its reason, followed by the full working.</div></div>';
+  missedIds.forEach(id => {
+    const q = BY_ID[id], es = byId[id] || [];
+    h += '<div class="rv"><div class="qhead"><span class="qnum">#' + idx[id] + '</span><span class="qlec">' + q.lec + '</span>' +
+         '<span class="qtopic">' + q.blk + ' · ' + q.topic + ' · budget ' + fmt(budget(q)) + '</span></div>' +
+         '<div class="qtext">' + q.q + '</div>' +
+         '<div class="yourans">' + es.map(e => 'Round ' + e.round + ': ' + (e.pick === null ? 'left blank' : (e.ok ? 'correct' : 'wrong')) + ' in ' + fmt(e.secs)).join(' · ') + '</div>';
+    q.opts.forEach((o, k) => {
+      const isAns = (k === q.ans);
+      const yours = es.filter(e => e.pick === k && !e.ok).map(e => 'R' + e.round);
+      h += '<div class="orow' + (isAns ? ' correct' : (yours.length ? ' yours' : '')) + '">' +
+           '<span class="mark">' + (isAns ? '✓' : (yours.length ? '✗' : '·')) + '</span>' +
+           '<span class="txt">' + LETTERS[k] + '. ' + o + '</span>' +
+           (isAns ? ' <b style="color:var(--good);font-size:.8rem">CORRECT</b>' : '') +
+           (yours.length ? ' <b style="color:var(--bad);font-size:.8rem">YOUR PICK ' + yours.join(', ') + '</b>' : '') +
+           '<span class="why">' + q.why[k] + '</span></div>';
+    });
+    h += '<div class="sol"><span class="h">Full working</span>' + q.sol + '</div></div>';
+  });
+
+  h += '<div class="foot">Generated by ' + esc(CH_TAG) + ' mastery quiz · ' + esc(when) +
+       ' · started ' + esc(startedAt ? startedAt.toLocaleString() : '—') + '</div></div></body></html>';
+  return h;
+}
+
+function downloadResult(){
+  if (!history.length && !Object.keys(picked).length){ return; }
+  const html = buildResultHTML();
+  const d = new Date(), p = n => ("0" + n).slice(-2);
+  const stamp = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  const name = "Result_" + FILE_TAG + "_" + stamp + ".html";   // Result_M8A_Quiz_20261104_183045.html
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+/* ============================================================
+   EXAM LOCK — fullscreen + leave detection
+   Always on. Leaving is only scored if they stay away longer than
+   LEAVE_GRACE_MS. First scored leave warns; every one after that
+   clears the current round. Mastered questions are never touched.
+   ============================================================ */
+const LEAVE_GRACE_MS = 5000;   // come back inside this and it never happened
+
+let examActive = false, examPaused = false, strikes = 0, leaveCount = 0;
+let fsOk = false, dirty = false, pendingLeave = null;
+
+function enterFullscreen(){
+  const el = document.documentElement;
+  if (!el.requestFullscreen) return;                 // unsupported: lock still works, minus fullscreen
+  el.requestFullscreen().then(() => { fsOk = true; }).catch(() => {});
+}
+function examStart(){
+  examActive = true; examPaused = false;
+  strikes = 0; leaveCount = 0; fsOk = false; dirty = false;
+  cancelLeave();
+  enterFullscreen();
+}
+function examStop(){
+  examActive = false; examPaused = false; dirty = false;
+  cancelLeave();
+  $("lockOverlay").classList.add("hide");
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+function restartRound(){ picked = {}; renderPool(); }
+
+/* The single source of truth for "they are not sitting the quiz right now".
+   Alt-Tabbing to another app leaves the tab VISIBLE but unfocused, so
+   document.hidden alone is not enough — hasFocus() is what catches it. */
+function isAway(){
+  return document.hidden || !document.hasFocus() || (fsOk && !document.fullscreenElement);
+}
+function reassess(){
+  if (!examActive || examPaused) return;
+  isAway() ? scheduleLeave() : cancelLeave();
+}
+
+/* away → start the clock. One Alt-Tab fires blur + visibilitychange +
+   fullscreenchange together; the pendingLeave guard collapses them into one. */
+function scheduleLeave(){
+  if (!examActive || examPaused || pendingLeave) return;
+  pendingLeave = setTimeout(commitLeave, LEAVE_GRACE_MS);
+}
+function cancelLeave(){
+  if (pendingLeave){ clearTimeout(pendingLeave); pendingLeave = null; }
+}
+function commitLeave(){
+  pendingLeave = null;
+  if (!examActive || examPaused) return;
+  if (!isAway()) return;              // came back without firing an event — no penalty
+  leaveCount++; strikes++;
+  examPaused = true;
+
+  // the round can only be cleared while the question screen is up — not mid-review
+  const onQuiz  = !$("scr-quiz").classList.contains("hide");
+  const penalty = strikes >= 2 && onQuiz;
+  if (penalty) restartRound();
+
+  $("lockIcon").innerHTML  = penalty ? "&#9940;" : "&#9888;";
+  $("lockTitle").textContent = penalty ? "This round has been restarted" : "You left the quiz";
+  $("lockMsg").innerHTML = penalty
+    ? "You left again, so <b>every answer in this round has been cleared</b> and you sit it again. Questions you had already mastered in earlier rounds are untouched."
+    : "This quiz is meant to be sat in one go, without leaving the window. <b>Leave again and this round restarts</b> \u2014 every answer in it is cleared and you sit it again.";
+  $("lockSub").textContent = "Times you have left: " + leaveCount;
+  $("lockOverlay").classList.remove("hide");
+}
+function resumeQuiz(){
+  $("lockOverlay").classList.add("hide");
+  examPaused = false;
+  cancelLeave();
+  enterFullscreen();
+}
+
+window.addEventListener("blur",  reassess);
+window.addEventListener("focus", reassess);
+document.addEventListener("visibilitychange", reassess);
+document.addEventListener("fullscreenchange", reassess);
+window.addEventListener("beforeunload", e => {
+  if (examActive && dirty){ e.preventDefault(); e.returnValue = ""; return ""; }
+});
+
+renderPicker();
+</script>
+</body>
+</html>

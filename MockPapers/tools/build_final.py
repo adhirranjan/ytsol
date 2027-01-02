@@ -14,6 +14,7 @@ flagged keys. Same rules as RT3-Final-Set (2026-09-20):
   * at most 2 questions per lecture (relaxed only if a chapter would otherwise run short)
   * misses from sheets marked AFTER the previous Final was built (Set 10, a Final's own sheet) get
     a small boost - the freshest evidence. Final-A has no earlier Final, so nothing is boosted.
+Build an exam's Finals only after its own mock sets are sat and marked (user, 2027-01-02).
 Part A / Part B is decided by build_questions.repartition(): choices printed -> A, none -> B.
 """
 import collections, glob, io, json, math, os, re, sys
@@ -23,6 +24,10 @@ MP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXAM = (sys.argv[1] if len(sys.argv) > 1 else "RT4").upper()
 WHICH = (sys.argv[2] if len(sys.argv) > 2 else "A").upper()
 NICE = EXAM.replace("RT", "RT-").replace("CAT", "CAT-")
+# exams whose mock result sheets supply the misses (oldest first). An RT's syllabus = last RT + last CAT, so their
+# mock misses are usable before the RT's own sets are marked; the lecture-seed bar rises with the extra sheets.
+MISSFROM = {}.get(EXAM, [EXAM])          # e.g. {"RT7": ["RT6", "CAT8", "RT7"]}; off: the user wants RT-7 Finals only from RT-7 mocks
+SEEDAT = 8 if len(MISSFROM) > 1 else 4
 LETTERS = "ABCDEFGH"[:"ABCDEFGH".index(WHICH)]          # earlier Finals: their picks are excluded
 
 # the tag may be wrapped in <a class="tag-link"> by link_result_sheet.py (all sheets since 2026-11)
@@ -52,8 +57,8 @@ PRIOR = collections.Counter(CHAP(c) for c in ANS)
 # ---- misses, oldest sheet first so the last one read is the newest
 def sheet_order(p):
     n = re.search(r"-(?:Set(\d+)|Final-(?:Set-)?([A-H]))-Result", p)   # Final-A or Final-Set-A
-    return (1, n.group(2)) if n.group(2) else (0, "%03d" % int(n.group(1)))
-sheets = sorted((p for p in glob.glob(os.path.join(MP, "mock-papers-result", "**", "%s-*-Result-Sheet.html" % EXAM), recursive=True)
+    return (MISSFROM.index(os.path.basename(p).split("-")[0]),) + ((1, n.group(2)) if n.group(2) else (0, "%03d" % int(n.group(1))))
+sheets = sorted((p for e in MISSFROM for p in glob.glob(os.path.join(MP, "mock-papers-result", "**", "%s-*-Result-Sheet.html" % e), recursive=True)
                  if re.search(r"-(?:Set\d+|Final-(?:Set-)?[A-H])-Result", p)),    # not the real exam's sheet
                 key=sheet_order)
 MISS = {}                                   # code -> (blank, sheet)
@@ -65,6 +70,8 @@ for p in sheets:                            # Final counts twice, lifting its le
         if "flagged" in key or "⚠" in key: FLAG.add(code)
         MISS[code] = ("blank" in cls, src)  # a later re-miss overwrites with the newer sheet
         hits[LEC(code)] += 1
+
+ANS.update({c: g["ans"](c) for c in MISS if c not in ANS and c in g["META"]})   # misses from another exam's sets
 
 used, seen = set(), set()
 for L in LETTERS:
@@ -78,12 +85,37 @@ fresh = {MISS[c][1] for c in MISS} - seen if LETTERS else set()
 top = os.path.join(MP, "rankings", "%s_top60.json" % EXAM)
 if os.path.exists(top): used |= set(json.load(io.open(top, encoding="utf-8")))
 
+near = lambda c: False
+if len(MISSFROM) > 1:
+    # never repeat what this exam's sets or Past-ICAD pack print, nor what the earlier exams' Finals / Top 60 already
+    # re-tested - by code, and by same_q (one question lives under several codes)
+    codes = lambda f: set(re.findall(r'<span class="(?:code|tag)">([^<]+)</span>', io.open(f, encoding="utf-8").read()))
+    for f in ([os.path.join(MP, EXAM + "-Mock-Sets.html"), os.path.join(MP, EXAM + "-PastICAD-Pack.html")]
+              + [f for e in MISSFROM[:-1] for f in glob.glob(os.path.join(MP, e + "-Final-?.html"))]):
+        used |= codes(f)
+    for e in MISSFROM[:-1]:
+        f = os.path.join(MP, "rankings", "%s_top60.json" % e)
+        if os.path.exists(f): used |= set(json.load(io.open(f, encoding="utf-8")))
+    bt = os.path.join(MP, "tools", "build_%s.py" % EXAM.lower())
+    rt = {"__file__": bt}
+    exec(compile(io.open(bt, encoding="utf-8").read().split("\nSETS = {}")[0], bt, "exec"), rt)
+    syl = lambda c: rt["W"][c[0]].get(rt["CH"](c), 0) > 0
+    same_q, _u = rt["same_q"], [u for u in used if u in rt["META"]]
+    # worded differently but the same question as CAT-8 Q38 / Q43 in the Past-ICAD pack (found by eye)
+    used |= {"RT7": {"C8L5VSuggQ4", "C8SBV8Q7"}}.get(EXAM, set())
+    near = lambda c: not syl(c) or c in rt["SKIP"] or any(same_q(c, u) for u in _u)
+
 def usable(c):
     a = ANS.get(c, "")
     return (c not in used and c not in FLAG and "⚠" not in a
             and a.strip() not in ("", "-", "—", "?") and "not in key" not in a)
 
-pool = [c for c in MISS if usable(c)]
+pool = [c for c in MISS if usable(c) and not near(c)]
+if len(MISSFROM) > 1:                       # one copy of each question, the newest miss
+    keep = []
+    for c in reversed(pool):
+        if not any(same_q(c, x) for x in keep): keep.append(c)
+    pool = keep[::-1]
 
 def score(c):
     blank, src = MISS[c]
@@ -195,7 +227,7 @@ for subj, name in (("P", "Physics"), ("C", "Chemistry"), ("M", "Mathematics")):
     # the real Part A is 20 MCQs, so option-less questions stop at the five Part B slots
     fits = lambda c: g["has_choices"](c) or sum(not g["has_choices"](x) for x in chosen) < 5
     # seeds: the best question of every lecture that has beaten the student 4+ times
-    for lec in sorted({LEC(c) for c in sp if hits[LEC(c)] >= 4}, key=nat):
+    for lec in sorted({LEC(c) for c in sp if hits[LEC(c)] >= SEEDAT}, key=nat):
         chosen += [c for c in sp if LEC(c) == lec and fits(c)][:1]
     for k in q: q[k] = max(q[k], sum(CHAP(c) == k for c in chosen))
     while sum(q.values()) > N:                     # seeds pushed a chapter over: trim the largest
@@ -230,21 +262,21 @@ nblank = sum(MISS[c][0] for s in pick.values() for c in s if c in MISS)
 nmiss = sum(c in MISS for s in pick.values() for c in s)
 srcs = collections.Counter(MISS[c][1] for s in pick.values() for c in s if c in MISS)
 lecs = {LEC(c) for s in pick.values() for c in s if c in MISS}
-seeded = sorted({l for l in lecs if hits[l] >= 4}, key=nat)
+seeded = sorted({l for l in lecs if hits[l] >= SEEDAT}, key=nat)
 legend = ("Codes are book pointers <code>{Lecture}V{Level}Q{Number}</code> (<code>VBoard</code>/"
           "<code>VSugg</code> = Board/Suggested). Built only from what is not yet proven: %d questions "
           "you answered wrong and %d you left blank, taken from %s%s.%s %d lectures covered; every "
-          "lecture that beat you four or more times is guaranteed a slot (%d of them); %d flagged "
+          "lecture that beat you %s or more times is guaranteed a slot (%d of them); %d flagged "
           "keys are excluded. Chapter weighting = your error density blended with the %s exam prior. "
           "Answers are the book key (re-verify — ICAD keys are ~1-in-14 defective)."
-          % (nmiss - nblank, nblank, ", ".join("%s: %d" % (re.sub(r"^\w+?-|Set-", "", k).replace("-", " ")
+          % (nmiss - nblank, nblank, ", ".join("%s: %d" % (re.sub(r"Set-" if len(MISSFROM) > 1 else r"^\w+?-|Set-", "", k).replace("-", " ")
                                                        .replace("Set", "Set "), v)
                                            for k, v in sorted(srcs.items(), key=lambda x: nat(x[0]))),
              "" if WHICH == "A" else "; none of Final-%s's questions repeat" % "/".join(LETTERS),
              " Plus %d Strong Box / previous-year questions (<code>SB</code> codes, or tagged PYQs) — "
              "book-checked and never in a mock set: past CATs lifted questions verbatim from the "
              "Strong Box of the chapters they tested." % len(SBP) if SBP else "",
-             len(lecs), len(seeded), len(FLAG), NICE))
+             len(lecs), {4: "four", 8: "eight"}[SEEDAT], len(seeded), len(FLAG), NICE))
 
 def grid(codes, start, key=False):
     return '<div class="grid">%s</div>' % "".join(

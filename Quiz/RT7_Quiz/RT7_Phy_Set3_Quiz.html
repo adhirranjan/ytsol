@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RT-7 Physics · Revision Quiz — Set 3</title>
+<style>
+  :root{
+    --bg:#0f1420; --card:#171e2e; --card2:#1e2739; --ink:#e8edf7; --muted:#9aa7bd;
+    --line:#2a3550; --brand:#5b8cff; --brand2:#7aa2ff; --accent:#25b06b;
+    --formula-bg:#12233a; --formula-line:#3a6ea5;
+    --bad:#e5484d; --bad-bg:#2a1416; --good:#25b06b; --good-bg:#10281b;
+    --warn:#e8a33d; --warn-bg:#2c2210; --chip:#243049; --sel:#1d2f55;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#eef1f7; --card:#ffffff; --card2:#f5f7fb; --ink:#141a27; --muted:#5c6880;
+      --line:#dde3ee; --brand:#2f6bff; --brand2:#2f6bff; --accent:#128a4f;
+      --formula-bg:#eaf1fb; --formula-line:#2f6bff;
+      --bad:#c8383c; --bad-bg:#fdeaeb; --good:#128a4f; --good-bg:#e6f6ec;
+      --warn:#b9791a; --warn-bg:#fdf4e3; --chip:#eef2fa; --sel:#e2ecff; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:900px;margin:0 auto;padding:22px 18px 90px}
+  header.hero{background:linear-gradient(135deg,#1a2a52,#12706a);border-radius:16px;padding:24px 26px;color:#eafff9}
+  header.hero h1{margin:.1rem 0;font-size:1.65rem}
+  header.hero p{margin:4px 0;opacity:.92;font-size:.9rem}
+
+  .bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:10px;padding:11px 2px;margin:14px 0 8px;flex-wrap:wrap}
+  .pill{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 13px;font-size:.8rem;font-weight:700;color:var(--muted)}
+  .pill b{color:var(--ink)}
+  .prog{flex:1 1 160px;height:8px;background:var(--chip);border-radius:999px;overflow:hidden;min-width:120px}
+  .prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+
+  .btn{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:999px;
+    padding:9px 20px;font-size:.9rem;font-weight:700;cursor:pointer}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.go{background:var(--accent);border-color:var(--accent)}
+  .btn.sm{padding:5px 14px;font-size:.8rem}
+  .btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+
+  /* lecture picker */
+  .lecpick{display:block;border:1px solid var(--line);background:var(--card2);border-radius:11px;
+    padding:11px 14px;margin:8px 0;cursor:pointer;display:flex;gap:11px;align-items:flex-start}
+  .lecpick:hover{border-color:var(--brand)}
+  .lecpick.on{background:var(--sel);border-color:var(--brand)}
+  .lecpick input{margin-top:6px;accent-color:var(--brand);flex:none;width:16px;height:16px}
+  .lecpick .nm{font-weight:700;font-size:.95rem}
+  .lecpick .ds{font-size:.82rem;color:var(--muted)}
+  .lecpick .ct{margin-left:auto;flex:none;font-size:.78rem;font-weight:800;color:var(--brand2);
+    background:var(--chip);border-radius:999px;padding:2px 10px;white-space:nowrap}
+
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0;scroll-margin-top:70px}
+  .q.unans{border-color:var(--warn)}
+  /* exam lock */
+  .lock{position:fixed;inset:0;z-index:9999;background:rgba(8,4,6,.975);display:flex;align-items:center;justify-content:center;padding:24px}
+  .lock.hide{display:none}
+  .lockbox{max-width:580px;text-align:center;background:var(--bad-bg);border:2px solid var(--bad);border-radius:14px;padding:30px 26px}
+  .lockicon{font-size:2.8rem;line-height:1}
+  .lockbox h2{margin:10px 0 10px;color:var(--bad);font-size:1.35rem}
+  .lockbox p{margin:0 0 12px;color:var(--ink);font-size:1rem;line-height:1.55}
+  .lockbox .locksub{color:var(--muted);font-size:.85rem;margin-bottom:16px}
+  .qhead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+  .qnum{font-weight:800;color:#fff;background:var(--brand);border-radius:7px;padding:2px 9px;font-size:.76rem}
+  .qlec{font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+  .qtopic{font-size:.76rem;color:var(--muted)}
+  .qtext{font-weight:600;margin:2px 0 12px;font-size:1rem}
+  .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--card2);
+    border-radius:10px;padding:9px 13px;margin:7px 0;cursor:pointer;font-size:.93rem}
+  .opt:hover{border-color:var(--brand)}
+  .opt.picked{background:var(--sel);border-color:var(--brand)}
+  .opt input{margin-top:5px;accent-color:var(--brand);flex:none}
+  .opt .lt{font-weight:800;color:var(--muted);flex:none;width:1.1em}
+  .opt.picked .lt{color:var(--brand2)}
+  .sechead{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;
+    color:var(--brand2);border-bottom:1px solid var(--line);padding:14px 0 6px;margin-top:20px}
+
+  .banner{border-radius:14px;padding:18px 20px;margin:16px 0;border:1px solid var(--line);background:var(--card)}
+  .banner h2{margin:0 0 6px;font-size:1.2rem}
+  .banner.ok{background:var(--good-bg);border-color:var(--good)}
+  .banner.mix{background:var(--warn-bg);border-color:var(--warn)}
+  .banner .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .score{font-size:2rem;font-weight:800;letter-spacing:-.02em}
+
+  .rv{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:14px;padding:16px 18px;margin:14px 0}
+  .rv.left{border-left-color:var(--warn)}
+  .tagbad{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    color:#fff;background:var(--bad);border-radius:6px;padding:2px 8px}
+  .tagleft{background:var(--warn)}
+  .orow{border:1px solid var(--line);border-radius:10px;padding:9px 13px;margin:7px 0;font-size:.92rem;background:var(--card2)}
+  .orow.correct{background:var(--good-bg);border-color:var(--good)}
+  .orow.yours{background:var(--bad-bg);border-color:var(--bad)}
+  .orow .mark{font-weight:800;margin-right:6px}
+  .orow.correct .mark{color:var(--good)} .orow.yours .mark{color:var(--bad)}
+  .orow .txt{font-weight:600}
+  .orow .why{display:block;margin-top:4px;font-size:.87rem;color:var(--muted);font-weight:400}
+  .orow.correct .why,.orow.yours .why{color:var(--ink);opacity:.88}
+  .sol{background:var(--formula-bg);border-left:4px solid var(--formula-line);border-radius:9px;padding:11px 15px;margin:11px 0 0;font-size:.9rem}
+  .sol .h{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--brand2);display:block;margin-bottom:4px}
+  .yourans{font-size:.85rem;color:var(--muted);margin:6px 0 10px}
+
+  .done{text-align:center;padding:40px 20px}
+  .done .big{font-size:3rem}
+  .hist{margin-top:16px;font-size:.85rem;color:var(--muted)}
+  .hist table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.85rem}
+  .hist th,.hist td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+  .hist th{background:var(--card2);color:var(--brand2)}
+  .foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:34px}
+  .hide{display:none}
+  sub,sup{line-height:0}
+  /* v2: palette · single-question view · soft timer */
+  .pal{display:flex;flex-wrap:wrap;gap:10px 18px;margin:10px 0 4px}
+  .pgrp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .plab{font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-right:3px}
+  .pb{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-weight:700;font-size:.8rem;cursor:pointer}
+  .pb:hover{border-color:var(--brand)}
+  .pb.ans{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+  .pb.cur{outline:2px solid var(--brand);outline-offset:1px;color:var(--ink)}
+  .pb.over{box-shadow:inset 0 -3px 0 var(--bad)}
+  .clock{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800;font-size:.82rem;border-radius:999px;padding:2px 11px;background:var(--chip);border:1px solid var(--line);color:var(--muted)}
+  .clock.warn,.q.warn{border-color:var(--warn)} .clock.warn{color:var(--warn);background:var(--warn-bg)}
+  .clock.over,.q.over{border-color:var(--bad)} .clock.over{color:var(--bad);background:var(--bad-bg)}
+  .nav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 14px;flex-wrap:wrap}
+  .nav .mid{font-size:.78rem;color:var(--muted)}
+  .slowrow{font-size:.88rem;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .tover{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p>ICAD · RT-7 (Mon 11 Jan 2027) · Physics revision</p>
+    <h1>RT-7 Physics · Set 3</h1>
+    <p id="heroSub">25 questions across 13 chapters · weighted by the marks you lost in past ICAD exams · 9 hard · one of 4 non-overlapping sets · loop until every answer is right.</p>
+  </header>
+
+  <!-- ================= INTRO ================= -->
+  <div id="scr-intro">
+    <div class="banner">
+      <h2>1 · Choose the chapters to be quizzed on</h2>
+      <div style="font-size:.88rem;color:var(--muted)">All chapters are selected by default — that runs the full 25-question set.</div>
+      <div id="lecPicker" style="margin-top:10px"></div>
+      <div class="row">
+        <button class="btn ghost sm" onclick="setAllLectures(true)">Select all</button>
+        <button class="btn ghost sm" onclick="setAllLectures(false)">Clear all</button>
+        <span class="pill" id="selCount">25 questions selected</span>
+      </div>
+    </div>
+    <div class="banner mix">
+      <h2>2 · How the loop works</h2>
+      <ol style="margin:6px 0 0;padding-left:20px;font-size:.92rem">
+        <li>Answer every question in the round and hit <b>Submit</b>.</li>
+        <li>You then go to the <b>review</b> — this step is <b>compulsory</b>, there is no skip.</li>
+        <li>The review shows every question you got <b>wrong</b> or <b>left blank</b>, with why the right option is right <i>and</i> why each wrong option is wrong.</li>
+        <li>You are then <b>re-quizzed on exactly those questions</b>, options reshuffled.</li>
+        <li>This repeats until <b>every selected question is correct</b>.</li>
+        <li>Every question carries a <b>soft time budget</b> (1:00 recall &middot; 1:30 standard &middot; 3:00 calculation). The clock turns amber at 75% and red when over, but <b>never cuts you off</b> &mdash; slow-but-correct answers are flagged in the review.</li>
+        <li>When the selection is mastered a <b>result page is downloaded</b> automatically (rounds, timings, every missed question with its working) &mdash; keep it in <code>Quiz/Results/</code>.</li>
+      </ol>
+      <div class="row"><button class="btn go" id="startBtn" onclick="startQuiz()">Start Quiz →</button></div>
+    </div>
+  </div>
+
+  <!-- ================= QUIZ ================= -->
+  <div id="scr-quiz" class="hide">
+    <div class="bar">
+      <span class="pill">Round <b id="pRound">1</b></span>
+      <span class="pill">Q <b id="pCur">1</b>/<b id="pCount">0</b></span>
+      <span class="pill">Answered <b id="pAns">0</b>/<b id="pTot">0</b></span>
+      <div class="prog"><i id="pBar"></i></div>
+      <span class="pill">Mastered <b id="pMast">0</b>/<b id="pSel">0</b></span>
+      <span class="pill">&#9201; Round <b id="pTime">0:00</b></span>
+    </div>
+    <div class="pal" id="palette"></div>
+    <div id="qcard"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prevBtn" onclick="showQ(cur-1)">&larr; Previous</button>
+      <span class="mid">&larr; &rarr; keys move between questions &middot; 1&ndash;4 picks an option &middot; the clock is a soft budget, it never cuts you off</span>
+      <button class="btn" id="nextBtn" onclick="showQ(cur+1)">Next &rarr;</button>
+    </div>
+    <div class="banner mix" id="submitBox">
+      <h2>Finished?</h2>
+      <div style="font-size:.92rem" id="submitHint"></div>
+      <div class="row"><button class="btn go" onclick="submitRound()">Submit answers</button></div>
+    </div>
+  </div>
+
+  <!-- ================= SUBMITTED (review is compulsory) ================= -->
+  <div id="scr-sub" class="hide">
+    <div class="banner mix">
+      <h2 id="subTitle">Round 1 submitted</h2>
+      <div class="score" id="subScore">—</div>
+      <div id="subDetail" style="font-size:.93rem;margin-top:4px"></div>
+      <div style="margin-top:14px;font-weight:700">Next step: the review. Work through it before the questions come back.</div>
+      <div class="row"><button class="btn go" id="subBtn" onclick="showReview()">Review the missed questions →</button></div>
+    </div>
+  </div>
+
+  <!-- ================= REVIEW ================= -->
+  <div id="scr-review" class="hide">
+    <div class="banner mix">
+      <h2>Review · Round <span id="rvRound">1</span></h2>
+      <div style="font-size:.93rem" id="rvHead"></div>
+    </div>
+    <div id="rvlist"></div>
+    <div class="banner mix">
+      <h2>Ready to try again?</h2>
+      <div style="font-size:.92rem">Only the questions above come back, with the options reshuffled.</div>
+      <div class="row"><button class="btn go" id="rvBtn" onclick="nextRound()">Re-quiz these questions →</button> <button class="btn ghost" onclick="downloadResult()">&#128229; Download result so far</button></div>
+    </div>
+  </div>
+
+  <!-- ================= DONE ================= -->
+  <div id="scr-done" class="hide">
+    <div class="banner ok done">
+      <div class="big">🏆</div>
+      <h2 id="dnTitle">Mastered</h2>
+      <div style="font-size:.95rem" id="dnLine"></div>
+      <div class="hist" id="dnHist"></div>
+      <div class="row" style="justify-content:center">
+        <button class="btn go" onclick="downloadResult()">&#128229; Download result page</button>
+        <button class="btn" onclick="backToIntro()">Choose different chapters</button>
+        <button class="btn ghost" onclick="backToIntro()">Restart</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">ICAD · RT-7 revision · Physics Set 3 of 4 · chapter shares weighted by your per-chapter miss rate across RT-1…RT-6 and CAT-3…CAT-8 · every question carried verbatim from the per-chapter mastery quizzes, where each answer was independently re-derived.</div>
+</div>
+
+<div id="lockOverlay" class="lock hide">
+  <div class="lockbox">
+    <div class="lockicon" id="lockIcon">&#9888;</div>
+    <h2 id="lockTitle">You left the quiz</h2>
+    <p id="lockMsg"></p>
+    <p class="locksub" id="lockSub"></p>
+    <button class="btn go" onclick="resumeQuiz()">Return to the quiz</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   C-6 THERMODYNAMICS — lecture units
+   ============================================================ */
+const LECTURES = [
+  {key:"P4", name:"P-4 · Motion in 1D & 2D (Kinematics)", desc:"68% of exam marks lost · weight ×1.41"},
+  {key:"P13", name:"P-13 · Gravitation", desc:"43% of exam marks lost · weight ×0.94"},
+  {key:"P12", name:"P-12 · Moment of Inertia & Rotational Motion", desc:"39% of exam marks lost · weight ×0.86"},
+  {key:"P6", name:"P-6 · Newton's Laws of Motion", desc:"62% of exam marks lost · weight ×1.27"},
+  {key:"P14", name:"P-14 · Elasticity", desc:"30% of exam marks lost · weight ×0.75"},
+  {key:"P8", name:"P-8 · Work, Energy and Power", desc:"42% of exam marks lost · weight ×0.93"},
+  {key:"P11", name:"P-11 · Centre of Mass", desc:"61% of exam marks lost · weight ×1.22"},
+  {key:"P10", name:"P-10 · Circular Motion", desc:"62% of exam marks lost · weight ×1.21"},
+  {key:"P9", name:"P-9 · Collision", desc:"39% of exam marks lost · weight ×0.89"},
+  {key:"P7", name:"P-7 · Friction", desc:"30% of exam marks lost · weight ×0.75"},
+  {key:"P3", name:"P-3 · Vectors", desc:"50% of exam marks lost · weight ×1.06"},
+  {key:"P5", name:"P-5 · Force Systems", desc:"22% of exam marks lost · weight ×0.73"},
+  {key:"P1", name:"P-1 · Basic Mathematical Tools-I", desc:"25% of exam marks lost · weight ×0.85"}
+];
+
+const QUIZ = [
+
+/* ---------------- P-4 · Motion in 1D & 2D (Kinematics) ---------------- */
+{id:1, lec:"P4", blk:"P-4 L-5 · Worked type", topic:"Testing for uniform acceleration", t:90,
+ q:"For x = 20 + t³ − 12t (SI units), the motion is",
+ opts:[
+  "not uniformly accelerated, since a = 6t",
+  "uniformly accelerated with a = 6 m s⁻²",
+  "uniformly accelerated with a = −12 m s⁻²",
+  "at constant velocity"],
+ ans:0,
+ why:[
+  "Correct. v = 3t² − 12 and a = dv/dt = 6t, which depends on time, so the acceleration is not constant.",
+  "6 is the coefficient in a = 6t, not the acceleration itself.",
+  "−12 is the initial velocity v(0), not an acceleration.",
+  "The velocity 3t² − 12 changes with time, so it is certainly not constant."],
+ sol:"Differentiate twice and check whether the result is <b>free of t</b>: a = <b>6t</b> is not, so the motion is non-uniformly accelerated. At t = 0 the particle is at x = 20 m moving at −12 m/s."},
+{id:2, lec:"P4", blk:"P-4 L-6 · Reading graphs", topic:"A horizontal s–t line", t:60,
+ q:"An s–t graph that is a straight line parallel to the time axis represents a body that is",
+ opts:[
+  "at rest",
+  "moving with uniform velocity",
+  "uniformly accelerated",
+  "moving with infinite velocity"],
+ ans:0,
+ why:[
+  "Correct. Zero slope means zero velocity, so the position is not changing at all.",
+  "Uniform velocity gives a sloping straight line, not a horizontal one.",
+  "Uniform acceleration gives a <b>parabolic</b> s–t curve.",
+  "Infinite velocity would be a <b>vertical</b> line, which is physically impossible anyway."],
+ sol:"On an s–t graph: <b>horizontal → at rest · sloping straight → uniform velocity · curved → accelerating</b>. Steeper always means faster."},
+{id:3, lec:"P4", blk:"P-4 L-7 · Projectile formulas", topic:"Maximum range", t:90,
+ q:"For a given launch speed, the horizontal range of a ground-level projectile is maximum at a launch angle of",
+ opts:["45°","30°","60°","90°"],
+ ans:0,
+ why:[
+  "Correct. R = u²sin2θ/g is greatest when sin2θ = 1, i.e. 2θ = 90° and θ = 45°.",
+  "30° gives sin60° = 0.866, a range about 13 % below the maximum.",
+  "60° gives sin120° = 0.866 — the same range as 30°, and again below the maximum.",
+  "90° is straight up, giving zero range."],
+ sol:"<b>R = u²sin2θ/g is maximum at θ = 45°</b>, where R<sub>max</sub> = u²/g. Note that 45° is <b>self-complementary</b>, which is why no other angle can match it."},
+
+/* ---------------- P-13 · Gravitation ---------------- */
+{id:4, lec:"P13", blk:"P-13 L-3 · Cavity superposition", topic:"Uniform field inside a spherical cavity and the speed gained across it", t:180,
+ src:"L-3 · LEVEL-6 Q1",
+ q:"Inside a fixed sphere of radius R and uniform density &rho;, there is a spherical cavity of radius R/2 such that the surface of the cavity passes through the centre of the sphere. A particle of mass m&#8320; is released from rest at centre B of the cavity. The velocity with which the particle strikes the centre A of the sphere is &radic;(2&pi;G&rho;R&sup2;)/&radic;&beta;. Find the value of &beta;.",
+ opts:["1",
+  "2",
+  "3",
+  "4"],
+ ans:2,
+ why:["Wrong &mdash; &beta; = 1 would need the work per unit mass to be &pi;G&rho;R&sup2;, three times the actual value.",
+  "Wrong &mdash; &beta; = 2 comes from using the cavity radius R/2 as the travel distance but the sphere radius R as the field offset, mixing the two.",
+  "Correct &mdash; the uniform cavity field (2/3)&pi;G&rho;R acting over R/2 gives v&sup2; = 2&pi;G&rho;R&sup2;/3, so &beta; = 3.",
+  "Wrong &mdash; &beta; = 4 follows from forgetting the factor (4/3) in the field and using (1/2)&pi;G&rho;R instead."],
+ sol:"<b>Concept:</b> superposition shows the field inside a spherical cavity is <i>uniform</i>, so the motion from B to A is simple constant-acceleration (or constant-force) work.<br><b>Step 1:</b> for a uniform sphere the internal field is E = (4/3)&pi;G&rho;r; subtracting the removed sphere's own internal field leaves E_cavity = (4/3)&pi;G&rho; <b>a</b>, where <b>a</b> is the vector from the sphere's centre O to the cavity's centre B &mdash; the r-dependence cancels entirely.<br><b>Step 2:</b> the cavity surface passes through O, so its centre B lies at a = R/2 from O, giving E = (4/3)&pi;G&rho;(R/2) = (2/3)&pi;G&rho;R, directed from B towards O.<br><b>Step 3:</b> the particle travels the distance BA = R/2 through this constant field, so the work per unit mass is W/m&#8320; = E &times; (R/2) = (2/3)&pi;G&rho;R &times; R/2 = (1/3)&pi;G&rho;R&sup2;.<br><b>Step 4:</b> energy conservation gives (1/2)v&sup2; = (1/3)&pi;G&rho;R&sup2;, hence v&sup2; = (2/3)&pi;G&rho;R&sup2; and v = &radic;(2&pi;G&rho;R&sup2;)/&radic;3.<br><b>Step 5:</b> comparing with the printed form &radic;(2&pi;G&rho;R&sup2;)/&radic;&beta; gives &beta; = 3.<br><b>&#9889; JEE Trick:</b> the cavity field is uniform, so you never need to integrate along the path &mdash; just multiply field by displacement.<br><b>Answer: (c) &beta; = 3.</b>"},
+{id:5, lec:"P13", blk:"P-13 L-4 · Earth surface potential", topic:"Expressing the surface potential of the earth in terms of g and R", t:180,
+ src:"L-4 · LEVEL-1 Q1",
+ q:"Radius of earth is R and acceleration due to gravity on its surface is g. Gravitational potential on the surface of earth is:",
+ opts:["+gR",
+  "+g/R",
+  "&minus;gR",
+  "&minus;g/R"],
+ ans:2,
+ why:["(a) has the right magnitude but the wrong sign; gravitational potential near an attracting mass is negative.",
+  "(b) is dimensionally wrong: g/R has units of s&#8315;&sup2;, not J/kg.",
+  "(c) is correct: V = &minus;GM/R and GM = gR&sup2;, so V = &minus;gR.",
+  "(d) is both wrong in sign and dimensionally wrong (s&#8315;&sup2; instead of J/kg)."],
+ sol:"<b>Step 1.</b> Treating the earth as a uniform sphere, the potential at its surface is that of a point mass at the centre: V = &minus;GM/R.<br><b>Step 2.</b> On the surface the field equals g, so g = GM/R&sup2; &rArr; GM = gR&sup2;.<br><b>Step 3.</b> Substitute: V = &minus;GM/R = &minus;gR&sup2;/R = &minus;gR.<br><b>Step 4.</b> Dimension check: gR = (m s&#8315;&sup2;)(m) = m&sup2; s&#8315;&sup2; = J/kg &#10003;. Options (b) and (d) fail this check at a glance.<br><b>Step 5.</b> Numerically V = &minus;(9.8)(6.4&times;10&#8310;) &#8776; &minus;6.3&times;10&#8311; J/kg, which matches the order of magnitude the book itself gets in the Suggested Problems (&minus;6.84&times;10&#8311; J/kg).<br><b>&#9889; JEE Trick:</b> GM = gR&sup2; is the bridge between 'G-language' and 'g-language'. Memorise it and every surface quantity converts in one line: V = &minus;gR, escape speed = &radic;(2gR), orbital speed = &radic;(gR)."},
+{id:6, lec:"P13", blk:"P-13 L-3 · Shell theorem", topic:"Force on a point mass placed anywhere inside a hollow sphere", t:90,
+ src:"L-3 · LEVEL-1 Q1",
+ q:"The force between a hollow sphere and a point mass at P inside it, as shown in the figure (P is a point inside the hollow sphere and C is its centre) :",
+ opts:["is attractive and constant",
+  "is attractive and depends on the position of the point with respect to centre C",
+  "is zero",
+  "is repulsive and constant"],
+ ans:2,
+ why:["Wrong &mdash; there is no attraction at all inside a shell, so it can be neither attractive nor constant.",
+  "Wrong &mdash; the field is zero at <i>every</i> interior point, so it cannot depend on where P lies.",
+  "Correct &mdash; integrating over the shell gives E = 0 for r &lt; R, so F = mE = 0 anywhere inside.",
+  "Wrong &mdash; gravitation is never repulsive; the field here is simply zero."],
+ sol:"<b>Concept:</b> the shell theorem for a uniform spherical shell.<br><b>Step 1:</b> the book integrates the ring contributions over the shell and gets E = (GM/4ar&sup2;)[z + (a&sup2;&minus;r&sup2;)/z] evaluated between the limits of z.<br><b>Step 2:</b> for an interior point (r &lt; a) the limits are z = a&minus;r to z = a+r, and the bracket takes the same value at both limits, so E = 0.<br><b>Step 3:</b> this is exact at every interior point, not just an approximation near the centre, giving the standard result E = GM/r&sup2; for r &ge; R and E = 0 for r &lt; R.<br><b>Step 4:</b> hence F = mE = m &times; 0 = 0, independent of where P sits inside.<br><b>&#9889; JEE Trick:</b> only the mass enclosed <i>within</i> the radius of the field point matters. A shell encloses no mass at an interior point, so it contributes nothing.<br><b>Answer: (c) is zero.</b>"},
+{id:7, lec:"P13", blk:"P-13 L-5 · PE rise with height", topic:"Increase in gravitational PE when h is NOT small compared with R", t:180,
+ src:"L-5 · LEVEL-1 Q1",
+ q:"A body of mass m is moved to a height equal to the radius of the earth R. The increase in its potential energy is:",
+ opts:["mgR",
+  "2 mgR",
+  "(1/2) mgR",
+  "(1/4) mgR"],
+ ans:2,
+ why:["mgR is the h &lt;&lt; R approximation; here h = R is as large as the radius itself, so mgh over-estimates the rise.",
+  "2 mgR is larger than the TOTAL binding energy change available over an infinite rise (which is only mgR), so it is impossible.",
+  "Correct: the exact rise is mgh/(1 + h/R), which for h = R gives mgR/2.",
+  "(1/4) mgR would need a denominator (1 + h/R) = 4, i.e. h = 3R, not h = R."],
+ sol:"<b>Concept:</b> U = &minus;GMm/r measured from infinity, so the rise in PE from the surface to height h is &Delta;U = GMm[1/R &minus; 1/(R+h)] = mgh/(1 + h/R). mgh alone is only the h &lt;&lt; R limit.<br><b>Step 1:</b> Here h = R, so the body ends at r = 2R from the centre.<br><b>Step 2:</b> &Delta;U = GMm/R &minus; GMm/2R = GMm/2R.<br><b>Step 3:</b> Using GM = gR&sup2;: &Delta;U = gR&sup2;m/(2R) = mgR/2.<br><b>Check with the boxed formula:</b> &Delta;U = mgh/(1 + h/R) = mgR/(1 + 1) = mgR/2 &mdash; same answer.<br><b>&#9889; JEE Trick:</b> whenever h is given as a multiple of R, never write mgh &mdash; divide it by (1 + h/R)."},
+
+/* ---------------- P-12 · Moment of Inertia & Rotational Motion ---------------- */
+{id:8, lec:"P12", blk:"P-12 L-9 · Rod on a smooth surface", topic:"Angular acceleration of a free rod given an off-centre push", t:90,
+ src:"L-9 · LEVEL-3 Q5",
+ q:"In the figure shown, a rod of mass m and length '&#8467;' is resting on a horizontal frictionless surface. A force F is acting at a distance &#8467;/4 from the centre of mass, perpendicular to the rod. The angular acceleration of the rod is",
+ opts:["F/(m&#8467;)",
+  "3F/(2m&#8467;)",
+  "2F/(3m&#8467;)",
+  "3F/(m&#8467;)"],
+ ans:3,
+ why:["Wrong — F/(m&#8467;) drops the factor 3 that comes from I = m&#8467;&sup2;/12.",
+  "Wrong — 3F/(2m&#8467;) follows from taking the lever arm as &#8467;/2 together with I = m&#8467;&sup2;/3 (a rod pivoted at one end), but this rod is free, not pivoted.",
+  "Wrong — 2F/(3m&#8467;) corresponds to I = m&#8467;&sup2;/3 with the given lever arm &#8467;/4; the end-pivot moment of inertia does not apply to a free body.",
+  "Correct — &alpha; = &tau;/I<sub>cm</sub> = F(&#8467;/4) &divide; (m&#8467;&sup2;/12) = 3F/(m&#8467;)."],
+ sol:"<b>Step 1 — which axis?</b> The surface is frictionless and the rod is free, so it rotates about its own centre of mass; use I<sub>cm</sub>, not the end-pivot value.<br><b>Step 2 — moment of inertia.</b> For a uniform rod about a perpendicular axis through its centre, I<sub>cm</sub> = m&#8467;&sup2;/12.<br><b>Step 3 — torque about the centre of mass.</b> F is perpendicular to the rod at a distance &#8467;/4 from C, so &tau; = F(&#8467;/4).<br><b>Step 4 — apply &tau; = I&alpha;.</b> &alpha; = &tau;/I<sub>cm</sub> = (F&#8467;/4) &divide; (m&#8467;&sup2;/12) = (F&#8467;/4)(12/m&#8467;&sup2;) = <b>3F/(m&#8467;)</b>.<br><b>Step 5 — companion result.</b> The same figure in LEVEL-2 Q1 asks for the acceleration of the centre of mass, which is simply a = F/m — the centre of mass never cares where the force is applied, only the rotation does.<br><b>Step 6 — check the limits.</b> Pushing at the centre (lever arm 0) would give &alpha; = 0 and pure translation; pushing at an end (&#8467;/2) would give 6F/(m&#8467;), twice the present value — consistent with &alpha; being proportional to the lever arm."},
+{id:9, lec:"P12", blk:"P-12 L-6 · Ring, rpm to &omega;", topic:"Converting rev/min to rad/s and applying L = I&omega; for a ring (diameter given, not radius)", t:180,
+ src:"L-6 · LEVEL-2 Q4",
+ q:"A ring of mass 10 kg and diameter 0.4 m is rotated about its axis. If it makes 2100 revolutions per minute, then its angular momentum will be",
+ opts:["44 kg&middot;m&sup2;/s",
+  "88 kg&middot;m&sup2;/s",
+  "4.4 kg&middot;m&sup2;/s",
+  "0.4 kg&middot;m&sup2;/s"],
+ ans:1,
+ why:["A (44) &mdash; wrong. Exactly half the answer: you get it by using the disc formula I = MR&sup2;/2 instead of the ring formula I = MR&sup2;.",
+  "B (88) &mdash; correct. I = MR&sup2; = 0.4 kg&middot;m&sup2;, &omega; = 70&pi; = 219.9 rad/s, so L = 87.96 &asymp; 88 kg&middot;m&sup2;/s.",
+  "C (4.4) &mdash; wrong. A factor-of-10 slip, typically from writing I = 1 kg&middot;m&sup2; or losing a decimal in R&sup2; = 0.04.",
+  "D (0.4) &mdash; wrong. That is just the moment of inertia I = 0.4 kg&middot;m&sup2;; &omega; was never applied."],
+ sol:"<b>Step 1.</b> Diameter 0.4 m means radius R = 0.2 m &mdash; halve it before squaring.<br><b>Step 2.</b> For a ring about its own axis I = MR&sup2; = (10)(0.2)&sup2; = 0.4 kg&middot;m&sup2;.<br><b>Step 3.</b> Convert the rate: n = 2100 rev/min = 2100/60 = 35 rev/s.<br><b>Step 4.</b> &omega; = 2&pi;n = 2&pi;(35) = 70&pi; = 219.9 rad/s.<br><b>Step 5.</b> L = I&omega; = (0.4)(219.9) = 87.96 &asymp; <b>88 kg&middot;m&sup2;/s</b>.<br><b>&#9889; JEE Trick:</b> two traps in one line &mdash; &quot;diameter&quot; (so R&sup2; falls by 4) and &quot;per minute&quot; (so divide by 60). Mishandle either and you land exactly on one of the printed distractors."},
+
+/* ---------------- P-6 · Newton's Laws of Motion ---------------- */
+{id:10, lec:"P6", blk:"P-6 L-3 · Standard result", topic:"Acceleration in the movable-pulley system", t:90,
+ q:"For m₁ on the free string end and m₂ on the movable pulley, the acceleration of the movable pulley is",
+ opts:[
+  "(2m₁ − m₂)g /(4m₁ + m₂)",
+  "(m₁ − m₂)g /(m₁ + m₂)",
+  "(2m₁ − m₂)g /(m₁ + m₂)",
+  "(m₁ − 2m₂)g /(4m₁ + m₂)"],
+ ans:0,
+ why:[
+  "Correct. From m₁g − T = m₁(2a) and 2T − m₂g = m₂a, eliminating T gives this result.",
+  "This is the simple Atwood formula, valid only when both bodies hang from a single fixed pulley.",
+  "The numerator is right but the denominator is not; the constraint factor of 2 appears squared in the m₁ term, giving 4m₁.",
+  "The factor of 2 is attached to the wrong mass — it multiplies m₁ in the numerator, because m₁ carries the doubled acceleration."],
+ sol:"Set up with a₁ = 2a₂ = 2a: <b>m₁g − T = 2m₁a</b> and <b>2T − m₂g = m₂a</b>. Eliminating T gives <b>a = (2m₁ − m₂)g/(4m₁ + m₂)</b> and <b>T = 3m₁m₂g/(4m₁ + m₂)</b>. The system stays at rest when m₂ = 2m₁."},
+{id:11, lec:"P6", blk:"P-6 L-4 · Free wedge", topic:"Block on a free wedge of equal mass", t:90,
+ q:"A block of mass m rests on a smooth wedge of the <b>same</b> mass m (angle θ) that is free to slide on a smooth floor. The block's acceleration <b>relative to the wedge</b> is",
+ opts:[
+  "2g sin θ /(1 + sin²θ)",
+  "g sin θ",
+  "g sin θ /(1 + sin²θ)",
+  "2g sin θ /(1 − sin²θ)"],
+ ans:0,
+ why:[
+  "Correct. The general result is a<sub>rel</sub> = (M + m)g sin θ/(M + m sin²θ); putting M = m gives 2g sin θ/(1 + sin²θ).",
+  "g sin θ is the answer for a <b>fixed</b> wedge. A free wedge recoils, which speeds the block up relative to it.",
+  "This halves the correct value; the factor of 2 is the (M + m)/m = 2 of the equal-mass case.",
+  "A minus sign in the denominator would make the acceleration blow up at θ = 90°, which is unphysical."],
+ sol:"⚠ <b>This is the acceleration relative to the wedge</b>, along the incline surface. The block's acceleration relative to the <b>ground</b> is the vector sum of this and the wedge's own recoil A = g sin θ cos θ/(1 + sin²θ), which is a smaller number — at θ = 45° the two are 0.94g and 0.75g. The two agree only at θ = 90°, where the wedge does not move and a = g, correct free fall ✓"},
+{id:12, lec:"P6", blk:"P-6 SB · Lift", topic:"Sliding on a tilted lift floor", t:180,
+ q:"A 1 kg block sits at the top of a 2.1 m incline of 37° forming the floor of a lift that accelerates <b>downward</b> at 3 m s⁻² (g = 10, sin37° = 0.6). Released from rest, it reaches the bottom in",
+ opts:["1 s","0.7 s","1.4 s","2 s"],
+ ans:0,
+ why:[
+  "Correct. g_eff = 10 − 3 = 7, so a = 7 × 0.6 = 4.2 m s⁻², and 2.1 = (1/2)(4.2)t² gives t² = 1, so t = 1 s.",
+  "0.7 s would need an acceleration of about 8.6 m s⁻², more than g sin θ allows here.",
+  "1.4 s corresponds to g_eff around 3.5, halving the effective gravity twice over.",
+  "2 s corresponds to a = 1.05 m s⁻², far too small."],
+ sol:"Lift accelerating <b>down</b> ⇒ <b>g<sub>eff</sub> = g − a₀ = 7 m s⁻²</b>. Then a = 7 sin37° = <b>4.2 m s⁻²</b> and 2.1 = (1/2)(4.2)t² ⇒ <b>t = 1 s</b>. Everything follows from swapping g for g<sub>eff</sub>."},
+
+/* ---------------- P-14 · Elasticity ---------------- */
+{id:13, lec:"P14", blk:"P-14 L-3 · Energy density", topic: "Elastic energy per unit volume", t: 90, q: "The elastic potential energy stored per unit volume of a stretched wire is", opts: ["(1/2) × stress × strain", "stress × strain", "(1/2) × stress / strain", "stress × (strain)²"], ans: 0, why: ["Correct — u = (1/2)·stress·strain = (1/2)Yε² = stress²/(2Y).", "This omits the factor (1/2); the stress builds from zero, so the stored energy is half of stress × strain.", "Dividing stress by strain gives the modulus Y, not an energy density.", "Energy density is linear in strain for fixed stress; this extra factor of strain is wrong."], sol: "Energy density u = (1/2)·stress·strain, which with stress = Yε can be written u = (1/2)Yε² = stress²/(2Y). The factor (1/2) appears because the restoring force grows from 0 to its final value."},
+{id:14, lec:"P14", blk:"P-14 SB · PYQ 3 · JEE Main 2026", topic: "Equal stretch, Young's-modulus ratio", t: 180, q: "Wires A and B (lengths 60 cm and 54 cm, areas 3.0 × 10⁻⁵ m² and 4.5 × 10⁻⁵ m²) stretch equally under the same load. If Y<sub>A</sub> : Y<sub>B</sub> = x : 3, then x is", opts: ["5", "2", "4", "1"], ans: 0, why: ["Correct — Y ∝ L/A, so Y<sub>A</sub>/Y<sub>B</sub> = (60 × 4.5)/(3.0 × 54) = 5/3, giving x = 5.", "This mishandles the area ratio, yielding too small a value.", "This uses only part of the length/area product and misses the correct 5/3.", "This would make the two moduli nearly equal, contradicting the different L and A."], sol: "Equal ΔL and equal load ⇒ from ΔL = FL/(AY), L/(AY) is the same for both, so Y ∝ L/A; Y<sub>A</sub>/Y<sub>B</sub> = (L<sub>A</sub>·A<sub>B</sub>)/(A<sub>A</sub>·L<sub>B</sub>) = (60 × 4.5)/(3.0 × 54) = 270/162 = 5/3 ⇒ x = 5."},
+
+/* ---------------- P-8 · Work, Energy and Power ---------------- */
+{id:15, lec:"P8", blk:"P-8 L-3 · Scaling of K with p", topic:"K ∝ p² percentage change", t:90,
+ q:"If the momentum of a body is increased by 50% (mass constant), the percentage increase in its kinetic energy is:",
+ opts:["50%","100%","225%","125%"],
+ ans:3,
+ why:["Slip: treated K as linear in p, copying the 50% straight across.","Slip: assumed the K increase is simply double the momentum increase.","Slip: computed the new K correctly as 2.25× but reported the total (225%) rather than the increase.","Correct: K ∝ p², so K becomes (1.5)² = 2.25× the original, a 125% increase."],
+ sol:"K ∝ p². New K/old K = (1.5)² = 2.25, so ΔK = (2.25 − 1)×100% = <b>125%</b>. The classic trap: a 50% rise in p is NOT a 50% or 100% rise in K."},
+{id:16, lec:"P8", blk:"P-8 SB · Spring + friction energy audit", topic:"Spring PE dissipated by friction", t:180,
+ q:"A 0.5 kg block is held against a horizontal spring (k = 100 N/m) compressed by 0.2 m and released on a rough floor (&mu; = 0.2). The total distance the block slides before coming to rest is (g = 10):",
+ opts:["2 m","1.8 m","2.2 m","4 m"],
+ ans:0,
+ why:["All stored PE goes to friction over the whole path: (1/2)kd&sup2; = &mu;mg&middot;L &rArr; L = 2/(1) = 2 m.","1.8 m wrongly subtracts the 0.2 m contact distance, but friction acts over the FULL path including while in contact.","2.2 m wrongly adds the compression distance on top of the friction-limited path.","4 m omits the (1/2) in the spring PE, doubling the energy budget."],
+ sol:"Spring PE is fully dissipated by friction over the total sliding distance L: (1/2)kd&sup2; = &mu;mg&middot;L. (1/2)&middot;100&middot;(0.2)&sup2; = 0.2&middot;0.5&middot;10&middot;L &rArr; 2 = 1&middot;L &rArr; L = <b>2 m</b>. Friction acts over the entire path, so no separate correction for the contact phase."},
+
+/* ---------------- P-11 · Centre of Mass ---------------- */
+{id:17, lec:"P11", blk:"P-11 L-4 · Explosion", topic:"KE ratio of fragments", t:90,
+ q:"A body at rest explodes into fragments of 1 kg and 3 kg. The 3 kg fragment gets 12 J of kinetic energy. The 1 kg fragment gets:",
+ opts:["4 J", "12 J", "36 J", "108 J"],
+ ans:2,
+ why:["inverted the ratio — the lighter fragment gets MORE kinetic energy","equal momenta do not mean equal kinetic energies","correct: equal |p| ⇒ K = p²/2m ⇒ K₁/K₃ = 3/1 ⇒ 36 J","squared the mass ratio — K ∝ 1/m at fixed p, not 1/m²"],
+ sol:"From rest: m₁v₁ = −m₂v₂ ⇒ equal momentum magnitudes p. K = p²/2m ⇒ K₁/K₂ = m₂/m₁ = 3. So K₁ = 3 × 12 = 36 J. Final: <b>36 J</b>."},
+{id:18, lec:"P11", blk:"P-11 L-1 · Meaning of COM", topic:"Where the COM can lie", t:60,
+ q:"Which statement about the centre of mass is correct?",
+ opts:["It always lies within the material of the body", "For any body it coincides with the geometric centre", "Its location as a physical point depends on where the origin is chosen", "For a uniform ring it lies at the centre, where there is no material"],
+ ans:3,
+ why:["false — a ring, an L-shape or a boomerang has its COM in empty space","false — only for uniform symmetric bodies; a non-uniform rod's COM is off-centre","false — only its coordinates change with the origin; the point itself is fixed in the body","correct: by symmetry the ring's COM is its centre, which is empty space"],
+ sol:"The COM is the mass-weighted average position. For a uniform ring every element at r̄ has a partner at −r̄ about the centre, so Σmᵢr̄ᵢ = 0 there: COM at the centre, where there is no mass. It coincides with the geometric centre only for uniform symmetric bodies, and changing the origin changes its coordinates but not the point. Final: <b>a ring's COM is at its empty centre</b>."},
+
+/* ---------------- P-10 · Circular Motion ---------------- */
+{id:19, lec:"P10", blk:"P-10 L-4 · Tension profile", topic:"where T is max", t:60,
+ q:"A stone is whirled in a vertical circle on a string. At which position is the tension in the string the greatest?",
+ opts:["At the highest point","At the horizontal (side) position","Where the string first goes slack","At the lowest point"],
+ ans:3,
+ why:["The highest point carries the MINIMUM tension, since gravity there helps the centripetal pull.","The side position gives an intermediate value, T = mv²/R with no gravity component.","A slack point has T=0 by definition — the smallest possible tension, not the largest.","Correct: T = mv_b²/R − 2mg + 3mg cosθ peaks at cosθ = +1 (θ=0), the lowest point."],
+ sol:"Combining the radial law with energy gives T = mv_b²/R − 2mg + 3mg cosθ, with θ from the bottom. Only the 3mg cosθ term varies, and cosθ is largest (+1) at the lowest point, where speed is also greatest. So tension is maximum <b>at the lowest point</b>."},
+{id:20, lec:"P10", blk:"P-10 SB · Banked road", topic:"friction-from-vmax", t:90,
+ q:"A car takes a turn on a banked road of radius r and banking angle θ. The maximum speed at which it can go without slipping outward is v₀. The coefficient of friction μ between the tyres and road is:",
+ opts:["(v₀²−rg tanθ)/(rg + v₀² tanθ)","(v₀² + rg tanθ)/(rg − v₀² tanθ)","(rg tanθ − v₀²)/(rg + v₀² tanθ)","v₀²/(rg) − tanθ"],
+ ans:0,
+ why:["Solving v₀²=rg(tanθ+μ)/(1−μtanθ) for μ gives exactly this.","Swaps the signs — this is the minimum-speed (inward-slip) arrangement.","Reverses numerator sign, which would make μ negative for v₀²>rg tanθ.","Ignores the (1−μtanθ) coupling — valid only for a level road."],
+ sol:"At the maximum speed the car tends to slip outward, so friction acts down the incline and adds to the horizontal push. The standard result is v₀²=rg(tanθ+μ)/(1−μtanθ). Cross-multiplying: v₀²−v₀²μtanθ=rg tanθ+rgμ, so collecting the μ terms, v₀²−rg tanθ=μ(rg+v₀² tanθ). Hence <b>μ=(v₀²−rg tanθ)/(rg + v₀² tanθ)</b>, which is positive whenever v₀²>rg tanθ."},
+
+/* ---------------- P-9 · Collision ---------------- */
+{id:21, lec:"P9", blk:"P-9 L-2 · Light-on-heavy limit", topic:"v₁′ → −u", t:60,
+ q:"A light ball moving at 8 m/s strikes a very massive stationary block elastically head-on (m_ball ≪ m_block). What is the ball's final velocity, approximately?",
+ opts:["+8 m/s","−8 m/s","0 m/s","−16 m/s"],
+ ans:1,
+ why:["A light body does not pass through — it rebounds; the velocity reverses.","Correct: for m₁ ≪ m₂ the coefficient (m₁−m₂)/(m₁+m₂) → −1, so v₁′ → −u.","Assumed it stops — that is the equal-mass striker result, not light-on-heavy.","Doubled the speed; that is the 2u target formula, not the striker's rebound."],
+ sol:"v₁′ = [(m₁−m₂)/(m₁+m₂)]u₁. As m₂ ≫ m₁, (m₁−m₂)/(m₁+m₂) → −1, so v₁′ → −u₁ = <b>−8 m/s</b>. The ball bounces straight back at essentially the same speed while the huge block stays almost still — the same physics as bouncing off a wall."},
+
+/* ---------------- P-7 · Friction ---------------- */
+{id:22, lec:"P7", blk:"P-7 L-2 · Pulley on block", topic:"A pulley mounted on the block doubles the pull; check it against limiting friction", t:180,
+ src:"L-2 · LEVEL-3 Q3",
+ q:"A 10 kg block rests on a rough horizontal floor with coefficient of friction &mu; = 0.41. A light string is anchored to a wall, passes round a frictionless pulley mounted on the block, and its free end is pulled horizontally with F = 20 N. Find the friction force (F<sub>r</sub>) acting on the block and its direction, if any. (g = 10 m/s&sup2;)",
+ opts:["40 N, opposite to the pull",
+  "20 N, opposite to the pull",
+  "41 N, opposite to the pull",
+  "zero"],
+ ans:0,
+ why:["(a) CORRECT &mdash; the two string segments each pull the block with 20 N, so the net pull is 40 N; since 40 N &lt; 41 N (the limiting friction) the block stays put and static friction balances it exactly at 40 N.",
+  "(b) Wrong &mdash; 20 N ignores the movable-pulley advantage; the pulley is attached to the block, so BOTH segments act on it.",
+  "(c) Wrong &mdash; 41 N is the limiting friction &mu;mg, the maximum available; the block never reaches it because the pull is only 40 N.",
+  "(d) Wrong &mdash; there is a real 40 N horizontal pull on a stationary block, so friction must be non-zero to keep it in equilibrium."],
+ sol:"<b>Concept.</b> A pulley FIXED TO THE BLOCK is a movable pulley: the same tension acts along two segments, so the block feels 2T. Then static friction is checked against &mu;N.<br><b>Step 1 &mdash; tension.</b> The string is light and the pulley frictionless, so T = F = 20 N throughout.<br><b>Step 2 &mdash; pull on the block.</b> Both segments tug the block the same way: F(net) = 2T = 2(20) = 40 N.<br><b>Step 3 &mdash; limiting friction.</b> N = mg = (10)(10) = 100 N &rArr; f(max) = &mu;N = (0.41)(100) = 41 N.<br><b>Step 4 &mdash; compare.</b> 40 N &lt; 41 N, so the block cannot slide; static friction acts, not kinetic.<br><b>Step 5 &mdash; equilibrium.</b> f = F(net) = 40 N, directed opposite to the pull.<br><b>&#9889; JEE Trick:</b> &mu; = 0.41 is chosen deliberately so that &mu;mg = 41 N sits just above 2F = 40 N &mdash; the examiner is testing whether you doubled the force AND then compared instead of writing &mu;N straight away.<br><b>Answer: 40 N, opposing the pull.</b>"},
+
+/* ---------------- P-3 · Vectors ---------------- */
+{id:23, lec:"P3", blk:"P-3 L-2 · Resultant", topic:"Resultant at 60°", t:90,
+ q:"Two vectors of magnitudes 6 and 8 units have 60° between them. Their resultant is about",
+ opts:["12.17 units","10 units","7.21 units","14 units"],
+ ans:0,
+ why:[
+  "Correct. R = √(36 + 64 + 2·6·8·(1/2)) = √148 ≈ 12.17.",
+  "10 is the resultant at 90°, where the middle term vanishes.",
+  "7.21 = √52 is the resultant at 120°, where cos θ = −(1/2) and the middle term subtracts.",
+  "14 is the maximum, reached only at θ = 0°."],
+ sol:"R = √(A² + B² + 2AB cos 60°) = √(100 + 48) = <b>√148 ≈ 12.17</b>. ⚠ Note that |A − B| at 120° is also 12.17, since cos 120° = −cos 60° — the sum and difference formulas swap results at supplementary angles."},
+
+/* ---------------- P-5 · Force Systems ---------------- */
+{id:24, lec:"P5", blk:"P-5 L-1 · Weight", topic:"Weight of a body", t:60,
+ q:"A body of mass 60 kg has a weight on Earth of (g = 9.8 m s⁻²)",
+ opts:["588 N","60 N","6.12 N","588 kg"],
+ ans:0,
+ why:[
+  "Correct. W = mg = 60 × 9.8 = 588 N.",
+  "60 is the mass in kilograms; multiplying by g is what converts it into a force.",
+  "6.12 divides by g instead of multiplying — that is the mass a 60 N weight would correspond to.",
+  "The magnitude is right but weight is a <b>force</b> and must be quoted in newtons, not kilograms."],
+ sol:"<b>W = mg = 588 N.</b> ⚠ Mass is in kilograms and never changes; weight is a force in newtons and depends on where you are."},
+
+/* ---------------- P-1 · Basic Mathematical Tools-I ---------------- */
+{id:25, lec:"P1", blk:"P-1 L-1 · The six ratios", topic:"Ratios of a 3-4-5 triangle", t:90,
+ q:"In a right triangle with perpendicular 4, base 3 and hypotenuse 5, the value of tan θ is",
+ opts:["4/3","3/4","4/5","5/3"],
+ ans:0,
+ why:[
+  "Correct. tan θ = P/B = 4/3, the only ratio of the six that avoids the hypotenuse.",
+  "3/4 is cot θ, the reciprocal — this is what you get by writing base over perpendicular.",
+  "4/5 is sin θ, perpendicular over hypotenuse.",
+  "5/3 is sec θ, hypotenuse over base."],
+ sol:"For P = 4, B = 3, H = 5: <b>sin 4/5 · cos 3/5 · tan 4/3 · cosec 5/4 · sec 5/3 · cot 3/4</b>. This is the 53° angle of the physics-standard 37–53 triangle."},
+];
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+/* ============================================================
+   ENGINE  v2 — one question at a time · soft per-question timer ·
+   downloadable result page.  Identical across chapters.
+   ============================================================ */
+const BY_ID = {}; QUIZ.forEach(q => BY_ID[q.id] = q);
+const LETTERS = ["A","B","C","D","E","F"];
+const DEFAULT_T = 90;                       // seconds, for a question with no t
+const CH_TITLE = document.querySelector("header.hero h1").textContent.trim();
+const CH_TAG   = CH_TITLE.split("·")[0].trim();
+const DONE_TITLE = "RT-7 Physics Set 3 complete";
+const FILE_TAG = (decodeURIComponent(location.pathname.split("/").pop() || "").replace(/\.html?$/i, "") || CH_TAG + "_Quiz").replace(/[^\w-]+/g, "");
+
+let selected = LECTURES.map(l => l.key);   // all lectures on by default
+let selIds   = [];                          // ids in the chosen lectures
+let round = 0, pool = [], order = {}, picked = {};
+let wrongIds = [], leftIds = [], attempts = {}, history = [];
+let cur = 0, spent = {}, roundSecs = 0, totalSecs = 0, log = [];
+let startedAt = null, autoSaved = false;
+
+function $(id){ return document.getElementById(id); }
+function show(scr){
+  ["intro","quiz","sub","review","done"].forEach(s => $("scr-"+s).classList.add("hide"));
+  $("scr-"+scr).classList.remove("hide");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function lecName(key){ const l = LECTURES.find(x => x.key === key); return l ? l.name : key; }
+function countIn(key){ return QUIZ.filter(q => q.lec === key).length; }
+function budget(q){ return q.t || DEFAULT_T; }
+function fmt(s){ s = Math.round(s || 0); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* ---------- lecture picker ---------- */
+function renderPicker(){
+  const box = $("lecPicker");
+  box.innerHTML = "";
+  LECTURES.forEach(l => {
+    const on = selected.indexOf(l.key) !== -1;
+    const lab = document.createElement("label");
+    lab.className = "lecpick" + (on ? " on" : "");
+    lab.id = "lp_" + l.key;
+    lab.onclick = function(e){ if (e.target.tagName !== "INPUT") { e.preventDefault(); } toggleLecture(l.key); };
+    lab.innerHTML = '<input type="checkbox" ' + (on ? "checked" : "") + '>' +
+      '<span><span class="nm">' + l.name + '</span><br><span class="ds">' + l.desc + '</span></span>' +
+      '<span class="ct">' + countIn(l.key) + ' Q</span>';
+    box.appendChild(lab);
+  });
+  const n = QUIZ.filter(q => selected.indexOf(q.lec) !== -1).length;
+  $("selCount").textContent = n + " question" + (n === 1 ? "" : "s") + " selected";
+  $("startBtn").disabled = (n === 0);
+}
+function toggleLecture(key){
+  const i = selected.indexOf(key);
+  if (i === -1) selected.push(key); else selected.splice(i, 1);
+  renderPicker();
+}
+function setAllLectures(on){
+  selected = on ? LECTURES.map(l => l.key) : [];
+  renderPicker();
+}
+
+/* ---------- rounds ---------- */
+function startQuiz(){
+  selIds = QUIZ.filter(q => selected.indexOf(q.lec) !== -1).map(q => q.id);
+  if (!selIds.length) return;
+  round = 0; pool = selIds.slice(); attempts = {}; history = []; log = [];
+  totalSecs = 0; startedAt = new Date(); autoSaved = false;
+  $("pSel").textContent = selIds.length;
+  examStart();
+  nextRound();
+}
+function backToIntro(){
+  examStop();
+  round = 0; pool = []; picked = {}; order = {}; spent = {};
+  wrongIds = []; leftIds = []; attempts = {}; history = []; log = [];
+  renderPicker();
+  show("intro");
+}
+
+function nextRound(){
+  round++;
+  pool.forEach(id => { attempts[id] = (attempts[id] || 0) + 1; });
+  renderPool();
+}
+
+function renderPool(){
+  picked = {}; order = {}; spent = {}; roundSecs = 0; cur = 0;
+  pool.forEach(id => { order[id] = shuffle(BY_ID[id].opts.map((_, k) => k)); });
+  $("pRound").textContent = round;
+  $("pCount").textContent = pool.length;
+  $("pTot").textContent = pool.length;
+  $("pMast").textContent = selIds.length - pool.length;
+  $("pSel").textContent = selIds.length;
+  $("pTime").textContent = "0:00";
+
+  // palette: one button per question, grouped by lecture
+  const pal = $("palette");
+  pal.innerHTML = "";
+  let grp = null, curLec = null;
+  pool.forEach((id, i) => {
+    const q = BY_ID[id];
+    if (q.lec !== curLec){
+      curLec = q.lec;
+      grp = document.createElement("div"); grp.className = "pgrp";
+      grp.innerHTML = '<span class="plab">' + q.lec + '</span>';
+      pal.appendChild(grp);
+    }
+    const b = document.createElement("button");
+    b.className = "pb"; b.id = "pb" + id; b.textContent = i + 1;
+    b.title = q.blk + " · " + q.topic;
+    b.onclick = function(){ showQ(i); };
+    grp.appendChild(b);
+  });
+  showQ(0);
+  updateProgress();
+  show("quiz");
+}
+
+function showQ(i){
+  if (i < 0 || i >= pool.length) return;
+  cur = i;
+  const id = pool[i], q = BY_ID[id];
+  let h = '<div class="sechead" style="margin-top:0">' + lecName(q.lec) + '</div>' +
+          '<div class="q" id="q' + id + '">' +
+          '<div class="qhead"><span class="qnum">Q' + (i + 1) + '</span>' +
+          '<span class="qlec">' + q.lec + '</span>' +
+          '<span class="qtopic">' + q.blk + ' · ' + q.topic + '</span>';
+  if (attempts[id] > 1) h += '<span class="qtopic">· attempt ' + attempts[id] + '</span>';
+  h += '<span class="clock" id="clock" title="time on this question / soft budget">0:00 / ' + fmt(budget(q)) + '</span>' +
+       '</div><div class="qtext">' + q.q + '</div>';
+  order[id].forEach((orig, k) => {
+    const on = picked[id] === orig;
+    h += '<label class="opt' + (on ? ' picked' : '') + '" id="o' + id + '_' + orig + '" onclick="pick(' + id + ',' + orig + ')">' +
+         '<input type="radio" name="q' + id + '"' + (on ? ' checked' : '') + '>' +
+         '<span class="lt">' + LETTERS[k] + '.</span>' +
+         '<span>' + q.opts[orig] + '</span></label>';
+  });
+  h += '</div>';
+  $("qcard").innerHTML = h;
+  $("pCur").textContent = i + 1;
+  $("prevBtn").disabled = (i === 0);
+  $("nextBtn").disabled = (i === pool.length - 1);
+  pool.forEach(x => { const b = $("pb" + x); if (b) b.classList.toggle("cur", x === id); });
+  paintClock();
+}
+
+function pick(id, orig){
+  dirty = true;
+  picked[id] = orig;
+  BY_ID[id].opts.forEach((_, k) => {
+    const el = $("o" + id + "_" + k);
+    if (el) el.classList.toggle("picked", k === orig);
+  });
+  const b = $("pb" + id); if (b) b.classList.add("ans");
+  updateProgress();
+}
+
+function updateProgress(){
+  const n = Object.keys(picked).length, left = pool.length - n;
+  $("pAns").textContent = n;
+  $("pBar").style.width = (pool.length ? (n / pool.length * 100) : 0) + "%";
+  $("submitHint").innerHTML = left
+    ? "<b>" + left + "</b> question" + (left === 1 ? "" : "s") + " still unanswered — unanswered counts as wrong and comes back in the next round."
+    : "Every question in this round has an answer. Submit to see your score and the review.";
+}
+
+/* ---------- soft timer: counts only while the question screen is up ---------- */
+function timerOn(){
+  return examActive && !examPaused && !$("scr-quiz").classList.contains("hide") && !isAway();
+}
+function tick(){
+  if (!timerOn()) return;
+  const id = pool[cur];
+  if (id === undefined) return;
+  spent[id] = (spent[id] || 0) + 1;
+  roundSecs++; totalSecs++;
+  $("pTime").textContent = fmt(roundSecs);
+  paintClock();
+}
+function paintClock(){
+  const id = pool[cur]; if (id === undefined) return;
+  const s = spent[id] || 0, b = budget(BY_ID[id]);
+  const c = $("clock"), card = $("q" + id), pb = $("pb" + id);
+  if (!c) return;
+  c.textContent = fmt(s) + " / " + fmt(b);
+  const over = s >= b, warn = !over && s >= 0.75 * b;
+  c.classList.toggle("warn", warn); c.classList.toggle("over", over);
+  if (card){ card.classList.toggle("warn", warn); card.classList.toggle("over", over); }
+  if (pb) pb.classList.toggle("over", over);
+}
+setInterval(tick, 1000);
+
+document.addEventListener("keydown", e => {
+  if ($("scr-quiz").classList.contains("hide") || examPaused) return;
+  if (e.key === "ArrowRight"){ showQ(cur + 1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft"){ showQ(cur - 1); e.preventDefault(); }
+  else if (/^[1-6]$/.test(e.key)){
+    const id = pool[cur]; if (id === undefined) return;
+    const orig = order[id][+e.key - 1];
+    if (orig !== undefined) pick(id, orig);
+  }
+});
+
+/* ---------- submit → review is compulsory ---------- */
+function submitRound(){
+  wrongIds = []; leftIds = [];
+  let right = 0, slow = 0;
+  pool.forEach(id => {
+    const q = BY_ID[id], secs = spent[id] || 0, b = budget(q);
+    const has = (id in picked), ok = has && picked[id] === q.ans;
+    if (!has) leftIds.push(id);
+    else if (ok) right++;
+    else wrongIds.push(id);
+    if (ok && secs > b) slow++;
+    log.push({ round: round, id: id, pick: has ? picked[id] : null, ok: ok,
+               secs: secs, budget: b, over: secs > b });
+  });
+
+  const missed = wrongIds.concat(leftIds);
+  history.push({ round: round, asked: pool.length, right: right,
+                 wrong: wrongIds.length, left: leftIds.length, secs: roundSecs, slow: slow });
+  pool = pool.filter(id => missed.indexOf(id) !== -1);
+
+  if (pool.length === 0){ finish(); return; }
+
+  $("subTitle").textContent = "Round " + round + " submitted";
+  $("subScore").textContent = right + " / " + history[history.length - 1].asked + " correct";
+  $("subDetail").innerHTML =
+    "<b>" + wrongIds.length + "</b> answered wrong · <b>" + leftIds.length + "</b> left blank · " +
+    "<b>" + (selIds.length - pool.length) + "/" + selIds.length + "</b> of the selection now mastered.<br>" +
+    "Round time <b>" + fmt(roundSecs) + "</b> · <b>" + slow + "</b> correct answer" + (slow === 1 ? "" : "s") +
+    " ran over the time budget.";
+  $("subBtn").textContent = "Review the " + pool.length + " missed question(s) →";
+  show("sub");
+}
+
+function showReview(){
+  $("rvRound").textContent = round;
+  $("rvHead").innerHTML = "Showing the <b>" + wrongIds.length + " wrong</b> and <b>" +
+    leftIds.length + " unanswered</b> question(s). For each one: why the correct option is correct, and why every other option is wrong.";
+  $("rvBtn").textContent = "Re-quiz these " + pool.length + " question(s) →";
+
+  const list = $("rvlist");
+  list.innerHTML = "";
+
+  // correct but over budget — no solutions, just the flag
+  const slowOnes = log.filter(e => e.round === round && e.ok && e.over);
+  if (slowOnes.length){
+    const d = document.createElement("div");
+    d.className = "banner";
+    let h = '<h2>⏱ Correct, but over time (' + slowOnes.length + ')</h2>' +
+            '<div style="font-size:.88rem;color:var(--muted)">Right answer, slow route. Worth a second look at the ⚡ shortcut before the exam.</div>';
+    slowOnes.forEach(e => {
+      const q = BY_ID[e.id];
+      h += '<div class="slowrow"><span class="qlec">' + q.lec + '</span> ' + q.blk + ' · ' + q.topic +
+           ' — <span class="tover">' + fmt(e.secs) + '</span> of ' + fmt(e.budget) + '</div>';
+    });
+    d.innerHTML = h;
+    list.appendChild(d);
+  }
+
+  wrongIds.concat(leftIds).forEach(id => {
+    const q = BY_ID[id];
+    const wasLeft = leftIds.indexOf(id) !== -1;
+    const secs = spent[id] || 0, b = budget(q);
+    const div = document.createElement("div");
+    div.className = "rv" + (wasLeft ? " left" : "");
+    let h = '<div class="qhead"><span class="tagbad' + (wasLeft ? ' tagleft' : '') + '">' +
+            (wasLeft ? 'Left blank' : 'Wrong') + '</span>' +
+            '<span class="qlec">' + q.lec + '</span>' +
+            '<span class="qtopic">' + q.blk + ' · ' + q.topic + '</span></div>' +
+            '<div class="qtext">' + q.q + '</div>' +
+            '<div class="yourans">Your answer: <b>' +
+            (wasLeft ? "— nothing selected —" : q.opts[picked[id]]) + '</b> · ⏱ ' +
+            (secs > b ? '<span class="tover">' + fmt(secs) + '</span>' : fmt(secs)) + ' of ' + fmt(b) + ' budget</div>';
+    order[id].forEach((orig, k) => {
+      const isAns = (orig === q.ans);
+      const isYours = (!wasLeft && picked[id] === orig);
+      h += '<div class="orow' + (isAns ? " correct" : (isYours ? " yours" : "")) + '">' +
+           '<span class="mark">' + (isAns ? "✓" : (isYours ? "✗" : "·")) + '</span>' +
+           '<span class="txt">' + LETTERS[k] + '. ' + q.opts[orig] + '</span>' +
+           (isAns ? ' <b style="color:var(--good);font-size:.8rem">CORRECT</b>' : '') +
+           (isYours ? ' <b style="color:var(--bad);font-size:.8rem">YOUR PICK</b>' : '') +
+           '<span class="why">' + q.why[orig] + '</span></div>';
+    });
+    h += '<div class="sol"><span class="h">Full working</span>' + q.sol + '</div>';
+    div.innerHTML = h;
+    list.appendChild(div);
+  });
+  show("review");
+}
+
+function finish(){
+  const names = selected.map(k => k).join(", ");
+  $("dnTitle").textContent = (selected.length === LECTURES.length)
+    ? DONE_TITLE : "Selection mastered";
+  $("dnLine").innerHTML = "All <b>" + selIds.length + "</b> question(s) across <b>" + names +
+    "</b> answered correctly, in <b>" + round + "</b> round(s) and <b>" + fmt(totalSecs) + "</b>.";
+  $("dnHist").innerHTML = historyTable() + '<p style="margin-top:10px">' + summaryLine() +
+    (leaveCount ? ' <b style="color:var(--bad)">Left the quiz ' + leaveCount + ' time(s).</b>' : '') +
+    '</p><p style="margin-top:6px">A result page has been downloaded for later review — keep it in <b>Quiz/Results/</b>.</p>';
+  examStop();
+  show("done");
+  if (!autoSaved){ autoSaved = true; downloadResult(); }
+}
+
+function historyTable(){
+  let t = '<table><tr><th>Round</th><th>Asked</th><th>Correct</th><th>Wrong</th><th>Blank</th><th>Time</th><th>Correct but slow</th></tr>';
+  history.forEach(h => {
+    t += '<tr><td>' + h.round + '</td><td>' + h.asked + '</td><td>' + h.right +
+         '</td><td>' + h.wrong + '</td><td>' + h.left + '</td><td>' + fmt(h.secs) + '</td><td>' + h.slow + '</td></tr>';
+  });
+  return t + '</table>';
+}
+function summaryLine(){
+  const repeats = Object.keys(attempts).filter(k => attempts[k] > 1).length;
+  const overAny = selIds.filter(id => log.some(e => e.id === id && e.over)).length;
+  return repeats + ' of the ' + selIds.length + ' questions needed more than one attempt; ' +
+         overAny + ' went over the time budget at least once.';
+}
+
+/* ============================================================
+   RESULT PAGE — self-contained HTML, downloaded for later review
+   ============================================================ */
+function buildResultHTML(){
+  const now = new Date();
+  const when = now.toLocaleString();
+  const done = pool.length === 0 && history.length > 0;
+  const lecs = selected.map(k => lecName(k)).join(" · ");
+  const idx = {}; selIds.forEach((id, i) => idx[id] = i + 1);
+  const byId = {}; log.forEach(e => { (byId[e.id] = byId[e.id] || []).push(e); });
+
+  let h = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+    '<title>' + esc(CH_TAG) + ' Quiz Result · ' + esc(when) + '</title>' +
+    '<style>' + document.querySelector("style").textContent +
+    '\n.rs table{width:100%;border-collapse:collapse;font-size:.85rem;margin:8px 0}' +
+    '.rs th,.rs td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}' +
+    '.rs th{background:var(--card2);color:var(--brand2)}' +
+    'tr.miss td{background:var(--bad-bg)} tr.slowq td:first-child{box-shadow:inset 4px 0 0 var(--warn)}' +
+    '.ok{color:var(--good);font-weight:700}.bad{color:var(--bad);font-weight:700}.ovr{color:var(--warn);font-weight:700}' +
+    '.tag{display:inline-block;font-size:.68rem;font-weight:800;border-radius:6px;padding:1px 7px;color:#fff;margin-left:6px}' +
+    '</style></head><body><div class="wrap rs">';
+
+  h += '<header class="hero"><p>ICAD · Chapter Mastery Quiz · result sheet</p><h1>' + CH_TITLE + '</h1>' +
+       '<p>' + esc(when) + ' · ' + (done ? '🏆 mastered' : '⏳ in progress — ' + pool.length + ' question(s) still open') +
+       ' · ' + selIds.length + ' questions · ' + round + ' round(s) · total time ' + fmt(totalSecs) + '</p>' +
+       '<p style="font-size:.82rem">Lectures: ' + lecs + '</p></header>';
+
+  h += '<div class="banner"><h2>Rounds</h2>' + historyTable() + '<p style="margin:8px 0 0;font-size:.9rem">' + summaryLine() +
+       (leaveCount ? ' Left the quiz ' + leaveCount + ' time(s).' : '') + '</p></div>';
+
+  // per-lecture summary
+  h += '<div class="banner"><h2>By lecture</h2><table><tr><th>Lecture</th><th>Q</th><th>Right first time</th><th>Over budget (any round)</th><th>Avg time, 1st attempt</th><th>Total time</th></tr>';
+  selected.forEach(k => {
+    const ids = selIds.filter(id => BY_ID[id].lec === k);
+    if (!ids.length) return;
+    let first = 0, over = 0, firstSecs = 0, tot = 0;
+    ids.forEach(id => {
+      const es = byId[id] || [];
+      if (es.length && es[0].ok) first++;
+      if (es.some(e => e.over)) over++;
+      if (es.length) firstSecs += es[0].secs;
+      es.forEach(e => tot += e.secs);
+    });
+    h += '<tr><td>' + lecName(k) + '</td><td>' + ids.length + '</td><td>' + first + ' / ' + ids.length +
+         ' (' + Math.round(100 * first / ids.length) + '%)</td><td>' + over + '</td><td>' +
+         fmt(ids.length ? firstSecs / ids.length : 0) + '</td><td>' + fmt(tot) + '</td></tr>';
+  });
+  h += '</table></div>';
+
+  // per-question table
+  h += '<div class="banner"><h2>Every question</h2><table><tr><th>#</th><th>Lecture · topic</th><th>Budget</th><th>Round by round</th><th>Status</th></tr>';
+  selIds.forEach(id => {
+    const q = BY_ID[id], es = byId[id] || [];
+    const missed = es.some(e => !e.ok), slow = es.some(e => e.ok && e.over);
+    const cells = es.map(e => 'R' + e.round + ' ' + (e.pick === null ? '<span class="bad">— blank</span>' : (e.ok ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>')) +
+                               ' ' + (e.over ? '<span class="ovr">' + fmt(e.secs) + '</span>' : fmt(e.secs))).join(' · ');
+    const last = es[es.length - 1];
+    const status = !es.length ? 'not reached' : (last.ok ? '<span class="ok">mastered</span>' : '<span class="bad">open</span>');
+    h += '<tr class="' + (missed ? 'miss ' : '') + (slow ? 'slowq' : '') + '"><td>' + idx[id] + '</td><td><span class="qlec">' + q.lec +
+         '</span> ' + q.blk + ' · ' + q.topic + '</td><td>' + fmt(budget(q)) + '</td><td>' + (cells || '—') + '</td><td>' + status + '</td></tr>';
+  });
+  h += '</table><p style="font-size:.8rem;color:var(--muted)">Red rows were missed at least once; an amber bar marks a correct answer that ran over its budget.</p></div>';
+
+  // full revision cards for everything missed at least once
+  const missedIds = selIds.filter(id => (byId[id] || []).some(e => !e.ok));
+  h += '<div class="banner mix"><h2>Revision sheet · ' + missedIds.length + ' question(s) missed at least once</h2>' +
+       '<div style="font-size:.9rem">Options are in the book order here. Every option carries its reason, followed by the full working.</div></div>';
+  missedIds.forEach(id => {
+    const q = BY_ID[id], es = byId[id] || [];
+    h += '<div class="rv"><div class="qhead"><span class="qnum">#' + idx[id] + '</span><span class="qlec">' + q.lec + '</span>' +
+         '<span class="qtopic">' + q.blk + ' · ' + q.topic + ' · budget ' + fmt(budget(q)) + '</span></div>' +
+         '<div class="qtext">' + q.q + '</div>' +
+         '<div class="yourans">' + es.map(e => 'Round ' + e.round + ': ' + (e.pick === null ? 'left blank' : (e.ok ? 'correct' : 'wrong')) + ' in ' + fmt(e.secs)).join(' · ') + '</div>';
+    q.opts.forEach((o, k) => {
+      const isAns = (k === q.ans);
+      const yours = es.filter(e => e.pick === k && !e.ok).map(e => 'R' + e.round);
+      h += '<div class="orow' + (isAns ? ' correct' : (yours.length ? ' yours' : '')) + '">' +
+           '<span class="mark">' + (isAns ? '✓' : (yours.length ? '✗' : '·')) + '</span>' +
+           '<span class="txt">' + LETTERS[k] + '. ' + o + '</span>' +
+           (isAns ? ' <b style="color:var(--good);font-size:.8rem">CORRECT</b>' : '') +
+           (yours.length ? ' <b style="color:var(--bad);font-size:.8rem">YOUR PICK ' + yours.join(', ') + '</b>' : '') +
+           '<span class="why">' + q.why[k] + '</span></div>';
+    });
+    h += '<div class="sol"><span class="h">Full working</span>' + q.sol + '</div></div>';
+  });
+
+  h += '<div class="foot">Generated by ' + esc(CH_TAG) + ' mastery quiz · ' + esc(when) +
+       ' · started ' + esc(startedAt ? startedAt.toLocaleString() : '—') + '</div></div></body></html>';
+  return h;
+}
+
+function downloadResult(){
+  if (!history.length && !Object.keys(picked).length){ return; }
+  const html = buildResultHTML();
+  const d = new Date(), p = n => ("0" + n).slice(-2);
+  const stamp = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  const name = "Result_" + FILE_TAG + "_" + stamp + ".html";   // Result_M8A_Quiz_20261104_183045.html
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+/* ============================================================
+   EXAM LOCK — fullscreen + leave detection
+   Always on. Leaving is only scored if they stay away longer than
+   LEAVE_GRACE_MS. First scored leave warns; every one after that
+   clears the current round. Mastered questions are never touched.
+   ============================================================ */
+const LEAVE_GRACE_MS = 5000;   // come back inside this and it never happened
+
+let examActive = false, examPaused = false, strikes = 0, leaveCount = 0;
+let fsOk = false, dirty = false, pendingLeave = null;
+
+function enterFullscreen(){
+  const el = document.documentElement;
+  if (!el.requestFullscreen) return;                 // unsupported: lock still works, minus fullscreen
+  el.requestFullscreen().then(() => { fsOk = true; }).catch(() => {});
+}
+function examStart(){
+  examActive = true; examPaused = false;
+  strikes = 0; leaveCount = 0; fsOk = false; dirty = false;
+  cancelLeave();
+  enterFullscreen();
+}
+function examStop(){
+  examActive = false; examPaused = false; dirty = false;
+  cancelLeave();
+  $("lockOverlay").classList.add("hide");
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+function restartRound(){ picked = {}; renderPool(); }
+
+/* The single source of truth for "they are not sitting the quiz right now".
+   Alt-Tabbing to another app leaves the tab VISIBLE but unfocused, so
+   document.hidden alone is not enough — hasFocus() is what catches it. */
+function isAway(){
+  return document.hidden || !document.hasFocus() || (fsOk && !document.fullscreenElement);
+}
+function reassess(){
+  if (!examActive || examPaused) return;
+  isAway() ? scheduleLeave() : cancelLeave();
+}
+
+/* away → start the clock. One Alt-Tab fires blur + visibilitychange +
+   fullscreenchange together; the pendingLeave guard collapses them into one. */
+function scheduleLeave(){
+  if (!examActive || examPaused || pendingLeave) return;
+  pendingLeave = setTimeout(commitLeave, LEAVE_GRACE_MS);
+}
+function cancelLeave(){
+  if (pendingLeave){ clearTimeout(pendingLeave); pendingLeave = null; }
+}
+function commitLeave(){
+  pendingLeave = null;
+  if (!examActive || examPaused) return;
+  if (!isAway()) return;              // came back without firing an event — no penalty
+  leaveCount++; strikes++;
+  examPaused = true;
+
+  // the round can only be cleared while the question screen is up — not mid-review
+  const onQuiz  = !$("scr-quiz").classList.contains("hide");
+  const penalty = strikes >= 2 && onQuiz;
+  if (penalty) restartRound();
+
+  $("lockIcon").innerHTML  = penalty ? "&#9940;" : "&#9888;";
+  $("lockTitle").textContent = penalty ? "This round has been restarted" : "You left the quiz";
+  $("lockMsg").innerHTML = penalty
+    ? "You left again, so <b>every answer in this round has been cleared</b> and you sit it again. Questions you had already mastered in earlier rounds are untouched."
+    : "This quiz is meant to be sat in one go, without leaving the window. <b>Leave again and this round restarts</b> \u2014 every answer in it is cleared and you sit it again.";
+  $("lockSub").textContent = "Times you have left: " + leaveCount;
+  $("lockOverlay").classList.remove("hide");
+}
+function resumeQuiz(){
+  $("lockOverlay").classList.add("hide");
+  examPaused = false;
+  cancelLeave();
+  enterFullscreen();
+}
+
+window.addEventListener("blur",  reassess);
+window.addEventListener("focus", reassess);
+document.addEventListener("visibilitychange", reassess);
+document.addEventListener("fullscreenchange", reassess);
+window.addEventListener("beforeunload", e => {
+  if (examActive && dirty){ e.preventDefault(); e.returnValue = ""; return ""; }
+});
+
+renderPicker();
+</script>
+</body>
+</html>

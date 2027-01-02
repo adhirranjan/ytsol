@@ -7,7 +7,7 @@ nav covers the top of the row.
 Fix (per solution page):
   - CSS: [id^="q-"]{scroll-margin-top:64px} so the sticky nav does not hide the row.
   - JS: after load, after fonts are ready, and at 300 ms / 1.2 s, scroll the hash target into view.
-Idempotent (marker comment). Exam pages are skipped.
+Idempotent (marker comment). Exam pages are included (the Past-ICAD pack links to them).
 
 Usage: python hash_scroll.py            (dry run)
        python hash_scroll.py --write
@@ -30,7 +30,7 @@ BLOCK = (
 )
 
 files = [f for f in glob.glob(os.path.join(ROOT, "**", "*_YouTube_Solutions.html"), recursive=True)
-         if "ExamPapers_YouTube_Solutions" not in f and "exam_build" not in f and "PYQ_Audit" not in f]
+         if "exam_build" not in f and "PYQ_Audit" not in f]
 todo = 0
 for f in sorted(files):
     text = open(f, encoding="utf-8").read()
